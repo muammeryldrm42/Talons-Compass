@@ -1,0 +1,128 @@
+// Server-side CoinGecko Pro API client. The key never reaches the browser.
+const BASE = "https://pro-api.coingecko.com/api/v3";
+
+export class CgError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export function hasKey(): boolean {
+  return !!process.env.COINGECKO_API_KEY;
+}
+
+export async function cg<T = any>(path: string, revalidate = 60): Promise<T> {
+  const key = process.env.COINGECKO_API_KEY;
+  if (!key) throw new CgError("COINGECKO_API_KEY is not set", 500);
+  const res = await fetch(`${BASE}${path}`, {
+    headers: { "x-cg-pro-api-key": key, accept: "application/json" },
+    next: { revalidate },
+  });
+  if (!res.ok) {
+    let msg = `CoinGecko ${res.status}`;
+    try {
+      const j = await res.json();
+      msg = j?.status?.error_message || j?.error || msg;
+    } catch { /* keep default */ }
+    throw new CgError(msg, res.status);
+  }
+  return res.json() as Promise<T>;
+}
+
+// Large responses (over the 2MB data cache limit) are cached in memory instead.
+const memo = new Map<string, { at: number; data: any }>();
+export async function cgMemo<T = any>(path: string, ttlMs: number): Promise<T> {
+  const hit = memo.get(path);
+  if (hit && Date.now() - hit.at < ttlMs) return hit.data as T;
+  const key = process.env.COINGECKO_API_KEY;
+  if (!key) throw new CgError("COINGECKO_API_KEY is not set", 500);
+  const res = await fetch(`${BASE}${path}`, {
+    headers: { "x-cg-pro-api-key": key, accept: "application/json" },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new CgError(`CoinGecko ${res.status}`, res.status);
+  const data = await res.json();
+  memo.set(path, { at: Date.now(), data });
+  return data as T;
+}
+
+export const WSOL_MINT = "So11111111111111111111111111111111111111112";
+
+export interface PoolRow {
+  address: string;
+  name: string;
+  symbol: string;
+  mint: string;
+  dex: string;
+  priceUsd: number;
+  change24h: number;
+  volume24h: number;
+  liquidity: number;
+  createdAt: string | null;
+  buyers24: number;
+  sellers24: number;
+  risks: string[];
+}
+
+// Red flags seen on wash-traded or honeypot pools
+export const RISK_MIN_LIQUIDITY = 50_000;
+const RISK_MAX_VOL_TO_LIQ = 50;
+const RISK_MIN_SELLER_SHARE = 0.1;
+const STABLES = new Set(["usdc", "usdt", "usdg", "pyusd", "usd1", "usds", "usde", "fdusd", "dai", "usdh", "uxd", "eurc", "eurcv", "usdy", "ausd", "paxg", "xaut"]);
+
+export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: number; sellers24: number }): string[] {
+  const flags: string[] = [];
+  if (r.liquidity < RISK_MIN_LIQUIDITY) flags.push(r.liquidity < 1000 ? "Almost no liquidity in the pool" : "Low liquidity");
+  if (r.liquidity >= 1000 && r.volume24h / r.liquidity > RISK_MAX_VOL_TO_LIQ) flags.push(`24h volume is ${Math.round(r.volume24h / r.liquidity).toLocaleString("en-US")}x the liquidity, a sign of fake volume`);
+  else if (r.liquidity < 1000 && r.volume24h > 100_000) flags.push("Large trading volume on an empty pool, a sign of fake volume");
+  if (r.buyers24 >= 50 && r.sellers24 / r.buyers24 < RISK_MIN_SELLER_SHARE) flags.push(`${r.buyers24.toLocaleString("en-US")} buyers but only ${r.sellers24} sellers in 24h, holders may not be able to sell`);
+  return flags;
+}
+
+export const isStable = (symbol: string) => STABLES.has(symbol.replace(/^\$/, "").toLowerCase());
+
+// Normalizes a CoinGecko onchain pool object.
+export function toPoolRow(p: any): PoolRow | null {
+  const a = p?.attributes;
+  if (!a?.address) return null;
+  const baseId: string = p?.relationships?.base_token?.data?.id || "";
+  const mint = baseId.startsWith("solana_") ? baseId.slice(7) : "";
+  const name: string = a.name || "";
+  const symbol = name.split("/")[0]?.trim() || name;
+  const row: PoolRow = {
+    address: a.address,
+    name,
+    symbol,
+    mint,
+    dex: p?.relationships?.dex?.data?.id || "",
+    priceUsd: Number(a.base_token_price_usd) || 0,
+    change24h: Number(a.price_change_percentage?.h24) || 0,
+    volume24h: Number(a.volume_usd?.h24) || 0,
+    liquidity: Number(a.reserve_in_usd) || 0,
+    createdAt: a.pool_created_at || null,
+    buyers24: Number(a.transactions?.h24?.buyers) || 0,
+    sellers24: Number(a.transactions?.h24?.sellers) || 0,
+    risks: [],
+  };
+  row.risks = riskFlags(row);
+  return row;
+}
+
+// Picks the deepest pool for a token mint on Solana.
+export async function topPoolForMint(mint: string): Promise<PoolRow | null> {
+  const j = await cg<any>(`/onchain/networks/solana/tokens/${mint}/pools?page=1`, 3600);
+  const rows = ((j?.data || []) as any[]).map(toPoolRow).filter(Boolean) as PoolRow[];
+  // Keep pools where this token is the base, so OHLCV is quoted in this token.
+  const own = rows.filter((r) => r.mint === mint);
+  const list = own.length ? own : rows;
+  list.sort((a, b) => b.liquidity - a.liquidity);
+  return list[0] || null;
+}
+
+export function errorJson(e: unknown) {
+  const status = e instanceof CgError ? e.status : 500;
+  const message = e instanceof Error ? e.message : "Unknown error";
+  return Response.json({ error: message, missingKey: !hasKey() }, { status: status >= 400 ? status : 500 });
+}
