@@ -204,7 +204,19 @@ export default function DocsPage() {
             Under the read is a one or two sentence summary built from fixed rules, not AI: which charts say Buy or Sell, and whether the bigger trend
             (daily and 4 hour) and the short term (1 hour and 15 minute) agree. The token safety panel comes from CoinGecko&apos;s onchain token info:
             the GeckoTerminal score, whether mint and freeze authority are revoked, the honeypot flag, holder count and how much of the supply the largest
-            wallets hold. Top wallets can include liquidity pools and exchanges, so concentration is a warning sign, not a verdict.
+            wallets hold. The top 10 figure counts real wallets only: from CoinGecko&apos;s 40 largest holders it leaves out liquidity pools and other
+            program vaults (their addresses are program derived, so they sit off the ed25519 curve), burn addresses, and wallets CoinGecko labels as
+            exchanges.
+          </p>
+        </section>
+
+        <section id="treasuries">
+          <h2>SOL treasuries</h2>
+          <p>
+            The SOL treasuries tool, in the Tools menu, lists every public company CoinGecko tracks with SOL on its balance sheet. Profit or loss is the
+            current value of the SOL minus the total cost the company disclosed; companies with no disclosed cost are shown as not disclosed and left out
+            of the total. mNAV comes from CoinGecko: the company&apos;s market value divided by the value of its crypto. The history chart sums each
+            company&apos;s reported balance, carried forward between reports, and draws the SOL price over the last two years beside it.
           </p>
         </section>
 

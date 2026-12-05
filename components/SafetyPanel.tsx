@@ -11,6 +11,10 @@ interface Info {
   honeypot: boolean | null;
   holders: { count: number | null; top10: number | null; next10: number | null; next20: number | null; rest: number | null; updated: string | null };
   devHoldingPct: number | null;
+  realHolders: {
+    top10: number; walletsCounted: number; scanned: number;
+    pools: { count: number; pct: number }; exchanges: { count: number; pct: number }; burned: { count: number; pct: number };
+  } | null;
   description: string;
   links: { label: string; url: string }[];
 }
@@ -39,13 +43,28 @@ function checks(i: Info, isStock: boolean): Check[] {
     : i.honeypot
       ? { label: "Honeypot check", value: "Flagged", level: "bad", note: "CoinGecko flags this token as one holders may not be able to sell." }
       : { label: "Honeypot check", value: "Not flagged", level: "good" });
-  const t10 = i.holders.top10;
-  if (t10 !== null) {
+  const r = i.realHolders;
+  if (r && r.walletsCounted > 0) {
+    const parts: string[] = [];
+    if (r.pools.count) parts.push(`${r.pools.count} liquidity pool and program account${r.pools.count > 1 ? "s" : ""} (${pct(r.pools.pct)})`);
+    if (r.exchanges.count) parts.push(`${r.exchanges.count} exchange wallet${r.exchanges.count > 1 ? "s" : ""} (${pct(r.exchanges.pct)})`);
+    if (r.burned.count) parts.push(`burned tokens (${pct(r.burned.pct)})`);
     out.push({
-      label: "Top 10 holders", value: `${pct(t10)} of supply`,
-      level: t10 >= 80 ? "bad" : t10 >= 30 ? "warn" : "good",
-      note: "Top wallets can include liquidity pools and exchanges.",
+      label: "Top 10 holders", value: `${pct(r.top10)} of supply`,
+      level: r.top10 >= 50 ? "bad" : r.top10 >= 20 ? "warn" : "good",
+      note: parts.length
+        ? `Real wallets only. Left out: ${parts.join(", ")}.${r.walletsCounted < 10 ? ` Only ${r.walletsCounted} wallets in the top ${r.scanned}.` : ""}`
+        : "Real wallets only. No pools or exchange wallets among the largest holders.",
     });
+  } else {
+    const t10 = i.holders.top10;
+    if (t10 !== null) {
+      out.push({
+        label: "Top 10 holders", value: `${pct(t10)} of supply`,
+        level: t10 >= 80 ? "bad" : t10 >= 30 ? "warn" : "good",
+        note: "Includes liquidity pools and exchanges: CoinGecko's holder list wasn't available to separate them.",
+      });
+    }
   }
   if (i.devHoldingPct !== null) {
     out.push({ label: "Developer holds", value: pct(i.devHoldingPct), level: i.devHoldingPct >= 10 ? "warn" : "good" });
@@ -121,6 +140,7 @@ function SafetyBody({ info, isStock }: { info: Info; isStock: boolean }) {
         <div className="sc-row"><span>Holders</span><b className="num">{h.count !== null ? h.count.toLocaleString("en-US") : "Not reported"}</b></div>
         {segs.length > 0 && (
           <>
+            <div className="faint hold-cap">Supply spread across all addresses, pools and exchanges included</div>
             <div className="hold-bar" role="img" aria-label={segs.map((x) => `${x.k} ${pct(x.v)}`).join(", ")}>
               {segs.map((x) => <i key={x.k} className={x.c} style={{ width: `${(x.v / total) * 100}%` }} />)}
             </div>

@@ -227,9 +227,11 @@ async function callTool(name: string, args: any, origin: string): Promise<any> {
         freezeAuthority: yesNo(d.freezeAuthority, t.stockName ? "active (normal for tokenized stocks)" : "active (wallets can be frozen)", "revoked"),
         honeypot: yesNo(d.honeypot, "flagged", "not flagged"),
         holders: d.holders,
+        top10RealWalletsPct: d.realHolders?.top10 ?? null,
+        excludedFromTop10: d.realHolders ? { liquidityPoolsAndPrograms: d.realHolders.pools, exchanges: d.realHolders.exchanges, burned: d.realHolders.burned } : null,
         developerHoldingPct: d.devHoldingPct,
         links: d.links,
-        note: "Top holder wallets can include liquidity pools and exchanges.",
+        note: "top10RealWalletsPct leaves out liquidity pools, program vaults, burn addresses and labelled exchange wallets. holders.top10 counts every address.",
       };
     }
 

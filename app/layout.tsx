@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Tabs } from "@/components/Tabs";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ToolsMenu } from "@/components/ToolsMenu";
 import Script from "next/script";
 
 export const metadata: Metadata = {
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
             <div className="top-right">
               <div className="attr attr-top">Data by <CgLink /></div>
+              <ToolsMenu />
               <ThemeToggle />
             </div>
           </div>

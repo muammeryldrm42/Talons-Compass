@@ -19,6 +19,11 @@ Built for **Long Tail: a CoinGecko API Hackathon on Solana** (Superteam Earn).
 - **Honest data:** a timeframe with fewer than 60 candles is shown as `n/a`. Nothing is estimated or filled in.
 - **Fast loads:** a whole list is read on the server in one request (`/api/scan`) and cached on Vercel's CDN for two minutes, refreshing in the background, so most visitors see every read at once. Anything it misses is read token by token.
 
+### SOL treasuries (Tools menu)
+Every public company CoinGecko tracks with SOL on its balance sheet. The headline answers "how are SOL treasury companies doing?": the combined profit or loss of the companies that disclosed what they paid. The table shows SOL held, share of supply, value, average cost per SOL, profit or loss, and mNAV (the company's market value against its crypto); click a company to see every SOL purchase with the date, size, price and a link to the filing or press release. A chart puts the SOL held by all companies over time next to the SOL price, with the current Compass read on SOL. Companies that never disclosed a cost are shown as "Not disclosed" and left out of the profit or loss total, never counted as free.
+
+The **Tools** menu (top right) holds stand-alone tools like this one, apart from the main tabs.
+
 ### Solana map
 A heat map of the largest Solana tokens, grouped by sector (SOL and top volume, Memes, AI agents, DePIN, DeFi, Stocks). Each box is sized by 24h DEX volume and colored by its Compass read, so one look answers "which way is the market leaning, and where is the money?". The headline gives the share of traded volume in Buy, Sell and Neutral reads. Color can switch to 24h change and size to liquidity or equal boxes, and **Download image** saves a PNG with the date and CoinGecko attribution, ready to post.
 
@@ -35,7 +40,7 @@ Star any token (in the table, the wallet or its page) to follow it on the Watchl
 Clicking any token, in the table, the wallet or the search, opens its own page at `/token/<mint>`:
 - **Header:** token logo, price, 24h change, liquidity, volume, mint (click to copy), pool, and the overall read.
 - **Plain-language summary:** one or two sentences under the read, built from rules (no AI). For example: "The daily and 4 hour charts read Buy, the 15 minute chart reads Sell. The bigger trend points up, but the short term is pulling back."
-- **Token safety:** GeckoTerminal score, mint and freeze authority, honeypot flag, holder count and how supply is spread (top 10, 11 to 20, 21 to 40, everyone else), developer holdings, official links and a short description.
+- **Token safety:** GeckoTerminal score, mint and freeze authority, honeypot flag, holder count, the share held by the 10 largest real wallets (liquidity pools, program vaults, burn addresses and exchange wallets left out), how supply is spread (top 10, 11 to 20, 21 to 40, everyone else), developer holdings, official links and a short description.
 - **Price chart:** candlestick and volume chart drawn from CoinGecko OHLCV data. It follows the timeframe tabs above it.
 - **Signal arrows:** the chart marks where the Compass read for that timeframe changed side over the last 120 candles (Buy below the candle, Sell above). Each past bar is read with the same 300-candle window as the live read, nothing from later candles is used, and a change counts when the read holds ±0.30 or beyond on the new side for 2 candles in a row. Computed on the server and cached on Vercel's CDN, so everyone sees the same arrows.
 - **Trade in the page:** Jupiter's own swap (Jupiter Plugin, integrated mode) sits next to the chart with the token already selected, and you can switch between Buy and Sell. Jupiter routes and sends the trade with the user's wallet. Talons Compass does not run a DEX or an aggregator.
@@ -105,6 +110,12 @@ claude mcp add --transport http talons-compass https://compass-dusky-tau.vercel.
 | `/coins/markets?category=solana-ecosystem&order=volume_desc` | Top Volume list: CoinGecko-listed Solana tokens, mapped to their deepest pool |
 | `/onchain/search/pools?network=solana&include=base_token` | Token search |
 | `/onchain/networks/solana/tokens/{mint}/pools?include=base_token` | Deepest pool and logo for a token |
+| `/companies/public_treasury/solana` | SOL treasuries: companies, holdings, cost and value |
+| `/entities/list`, `/public_treasury/{entity_id}` | Company ids, mNAV, average cost, links |
+| `/public_treasury/{entity_id}/transaction_history?coin_ids=solana` | Every SOL purchase and sale, with sources |
+| `/public_treasury/{entity_id}/solana/holding_chart` | SOL held over time (falls back to the balances in the transaction history) |
+| `/coins/solana/market_chart` | SOL price line on the treasury chart |
+| `/onchain/networks/solana/tokens/{mint}/top_holders?holders=40` | Top 10 real holders: pools are found because their program derived addresses sit off the ed25519 curve, exchanges by CoinGecko's label |
 | `/onchain/networks/solana/tokens/{mint}/info` | Token safety panel: GeckoTerminal score, mint and freeze authority, honeypot flag, holders, links |
 | `/coins/markets?category=solana-meme-coins`, `ai-agents`, `depin`, `decentralized-finance-defi` | Sectors page |
 | `/coins/top_gainers_losers` | Gainers and Losers lists (coins with a Solana mint), filled out from `/coins/markets?category=solana-ecosystem` |
