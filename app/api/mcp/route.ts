@@ -235,6 +235,42 @@ async function callTool(name: string, args: any, origin: string): Promise<any> {
       };
     }
 
+    case "get_smart_money": {
+      const t = await resolveToken(origin, args.token);
+      const d = await api(origin, `/api/smart?mint=${t.mint}`);
+      const n = Math.min(20, Math.max(1, Number(args.limit) || 10));
+      const s = d.summary || {};
+      return {
+        token: tokenInfo(t, origin),
+        summary: s.count ? `${(s.holding || 0) + (s.trimming || 0)} of the ${s.count - (s.unknown || 0)} most profitable wallets still hold ${t.symbol} (${s.holding || 0} holding, ${s.trimming || 0} trimming, ${s.exited || 0} exited).` : "CoinGecko has no trader data for this token (it covers tokens created after September 2023).",
+        topWinners: (d.traders || []).slice(0, n).map((x: any) => ({
+          wallet: x.address, label: x.label || x.name || null, realizedPnlUsd: x.realized, unrealizedPnlUsd: x.unrealized,
+          avgBuyUsd: x.avgBuy, avgSellUsd: x.avgSell, status: x.status, keptShare: x.kept,
+        })),
+        page: `${origin}/smart?token=${t.mint}`,
+      };
+    }
+
+    case "get_insights": {
+      if (!args.token) {
+        const d = await api(origin, `/api/insights?feed=solana`);
+        return {
+          insights: (d.insights || []).slice(0, 10).map((i: any) => ({ title: i.title, summary: i.description, postedAt: i.postedAt, tokens: (i.related || []).map((c: any) => c.symbol) })),
+          news: (d.news || []).slice(0, 8).map((n: any) => ({ title: n.title, source: n.source, url: n.url, postedAt: n.postedAt })),
+          note: "Insights are AI-written by CoinGecko and can be wrong.",
+          page: `${origin}/briefing`,
+        };
+      }
+      const t = await resolveToken(origin, args.token);
+      const d = await api(origin, `/api/insights?mint=${t.mint}`);
+      return {
+        token: tokenInfo(t, origin),
+        insights: (d.insights || []).slice(0, 8).map((i: any) => ({ title: i.title, summary: i.description, postedAt: i.postedAt })),
+        news: (d.news || []).slice(0, 8).map((n: any) => ({ title: n.title, source: n.source, type: n.type, url: n.url, postedAt: n.postedAt })),
+        note: d.coinId ? "Insights are AI-written by CoinGecko and can be wrong." : "This token isn't listed on CoinGecko, so there are no insights or news.",
+      };
+    }
+
     case "get_trade_link": {
       const side = args.side === "sell" ? "sell" : "buy";
       const t = await resolveToken(origin, args.token);

@@ -19,6 +19,21 @@ Built for **Long Tail: a CoinGecko API Hackathon on Solana** (Superteam Earn).
 - **Honest data:** a timeframe with fewer than 60 candles is shown as `n/a`. Nothing is estimated or filled in.
 - **Fast loads:** a whole list is read on the server in one request (`/api/scan`) and cached on Vercel's CDN for two minutes, refreshing in the background, so most visitors see every read at once. Anything it misses is read token by token.
 
+### Narratives (Tools menu)
+Which stories is Solana trading today? CoinGecko groups DEX tokens into onchain categories: AI agents, cat, dog and frog coins, political coins, launchpads and more. Narratives lists the ones with at least three healthy Solana pools, ranked by how fast their volume is growing (1 hour, 6 hours, 24 hours), with their 24 hour volume, how much of it trades on Solana, and their biggest Solana tokens. The eight hottest get a Compass read: each token is read, and the narrative's read is their average. Headline: "Hottest narrative on Solana: Political Meme, volume +166% in 24 hours."
+
+### Compass Daily (Tools menu)
+The whole product in one report, written by rules from live data and refreshed every 30 minutes, so there is a new edition every day without anyone writing it. It reads every Compass tool at once: the SOL read, the five sectors, the top gainers and losers with their reads, stablecoin flows, SOL treasuries and CoinGecko's AI insights. It opens with a headline ("Solana leans Buy today: 3 of 5 sectors, SOL reads Strong buy") and one plain sentence per topic. One click copies a ready X thread (one tweet per topic, each under 280 characters), opens the first tweet on X, or downloads a 1200x675 share image with the date and CoinGecko attribution. A source that fails drops its section, not the report.
+
+### Solana AI briefing (Tools menu) and token news
+CoinGecko's AI-written coin insights about SOL and tokens whose home chain is Solana, each with the Compass read on every token it mentions, next to the latest Solana news. For example an insight on a Jupiter fee change shows a JUP chip with its current read, linked to the token page. Every token page also gets a "What's happening" section with CoinGecko's AI insights, news and guides for that token. Coins bridged to Solana from other chains, such as USDC, are not counted as Solana tokens. Insights are AI-written by CoinGecko and labelled as such.
+
+### Smart money (Tools menu)
+Who is making money on a token, and are they still in? For any Solana token, the 50 most profitable wallets from CoinGecko's onchain trader data: realized and unrealized profit, average buy and sell price, how much they bought and sold, and whether each one is still **Holding** (kept half or more of what it bought), **Trimming** or has **Exited**. The headline puts what the winners are doing next to the Compass read, for example "9 of the 20 most profitable wallets still hold WIF, and Compass reads Buy. Winners and strategies agree." Sort by realized profit, unrealized profit, biggest buyers, biggest sellers or largest holders. Click a wallet to open its Solana profit and loss, every token it holds now with the Compass read on each, its most profitable tokens and its last 7 days of trades with Solscan links. Pages are shareable (`/smart?token=...&wallet=...`), and each token page links to its smart money view. Trader data covers tokens created after September 1, 2023.
+
+### Stablecoin flows (Tools menu)
+How much stablecoin money is coming into or leaving Solana. The headline is the week's net flow ("$1.18B of stablecoins left Solana this week"), with 24 hour, 7 day and 30 day totals, Solana's rank and share among all chains, and the biggest movers. Charts put two years of daily stablecoin supply on Solana next to the SOL price, and the weekly net flow as green and red bars. The table lists every stablecoin with over $1M on Solana: supply, day, week and month flows, the share of each coin that lives on Solana, its CoinGecko price with an off-peg warning, and the amount minted on Solana read live from Solana RPC.
+
 ### SOL treasuries (Tools menu)
 Every public company CoinGecko tracks with SOL on its balance sheet. The headline answers "how are SOL treasury companies doing?": the combined profit or loss of the companies that disclosed what they paid. The table shows SOL held, share of supply, value, average cost per SOL, profit or loss, and mNAV (the company's market value against its crypto); click a company to see every SOL purchase with the date, size, price and a link to the filing or press release. A chart puts the SOL held by all companies over time next to the SOL price, with the current Compass read on SOL. Companies that never disclosed a cost are shown as "Not disclosed" and left out of the profit or loss total, never counted as free.
 
@@ -85,6 +100,8 @@ Compass is an MCP server at `/api/mcp` (Streamable HTTP, JSON-RPC 2.0), so agent
 | `search_tokens`, `list_tokens` | Find tokens and list the filtered token lists |
 | `get_backtest` | Backtest summary or one strategy's results |
 | `get_token_safety` | GeckoTerminal score, mint and freeze authority, honeypot flag, holder spread and links |
+| `get_smart_money` | The most profitable wallets on a token and whether they still hold |
+| `get_insights` | CoinGecko AI insights and news for a token, or the Solana briefing |
 | `get_trade_link` | Jupiter swap link and Compass page for a token |
 
 Symbols are resolved through CoinGecko-listed coins first, so look-alike tokens with the same ticker are not picked.
@@ -110,6 +127,11 @@ claude mcp add --transport http talons-compass https://compass-dusky-tau.vercel.
 | `/coins/markets?category=solana-ecosystem&order=volume_desc` | Top Volume list: CoinGecko-listed Solana tokens, mapped to their deepest pool |
 | `/onchain/search/pools?network=solana&include=base_token` | Token search |
 | `/onchain/networks/solana/tokens/{mint}/pools?include=base_token` | Deepest pool and logo for a token |
+| `/onchain/categories`, `/onchain/categories/{id}/pools` | Narratives: category volume change and each category's Solana pools |
+| `/insights`, `/news` | Solana AI briefing and the token page news section: CoinGecko's AI coin insights, news and guides |
+| `/onchain/networks/solana/tokens/{mint}/top_traders` | Smart money: the 50 most profitable wallets on a token |
+| `/onchain/wallets/{address}/pnl`, `/onchain/wallets/{address}/balances`, `/onchain/networks/solana/wallets/{address}/trades` | Smart money wallet view: profit and loss, holdings, recent trades |
+| `/coins/markets?ids=usd-coin,tether,...` | Stablecoin prices (peg check) |
 | `/companies/public_treasury/solana` | SOL treasuries: companies, holdings, cost and value |
 | `/entities/list`, `/public_treasury/{entity_id}` | Company ids, mNAV, average cost, links |
 | `/public_treasury/{entity_id}/transaction_history?coin_ids=solana` | Every SOL purchase and sale, with sources |
@@ -132,6 +154,12 @@ All calls run server-side in Next.js API routes, with response caching. The API 
 - Tokenized stocks are SPL tokens on Solana. They are resolved by Solana mint address and scanned on their Solana pools.
 - Each token shows its Solana pool chart in the app and can be bought or sold in place through the embedded Jupiter swap (Jupiter Plugin, Ultra), with the user's own Solana wallet.
 - **Wallet read:** connects to Solana wallets (Phantom, Solflare, Backpack) and reads balances with Solana RPC (`getBalance`, `getTokenAccountsByOwner` for both the SPL Token and Token-2022 programs).
+- **Stablecoin flows:** reads the live supply of each stablecoin minted on Solana with Solana RPC (`getTokenSupply`, SPL Token and Token-2022), next to the circulating supply history from DefiLlama.
+- **Real top holders:** liquidity pools, bonding curves and program vaults are told apart from wallets by checking whether the holder address is a program derived address (off the ed25519 curve).
+
+## Other data sources
+
+- **DefiLlama stablecoins API** (free, no key): stablecoin supply on Solana, day, week and month flows, and chain rankings, for the Stablecoin flows tool. CoinGecko supplies the stablecoin prices.
 
 ## Built during the hackathon (from December 1, 2026)
 

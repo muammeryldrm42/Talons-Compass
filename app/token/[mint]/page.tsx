@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Token, WSOL, fmtUsd, fmtPrice, fmtPct } from "@/lib/format";
@@ -10,6 +11,7 @@ import { StarButton } from "@/components/StarButton";
 import { TokenLogo } from "@/components/TokenLogo";
 import { DirResult, CALL, TfTabs, Breakdown } from "@/components/Reads";
 import { SafetyPanel } from "@/components/SafetyPanel";
+import { InsightsPanel } from "@/components/InsightsPanel";
 import { readSummary } from "@/lib/summary";
 
 const ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -123,6 +125,11 @@ export default function TokenPage({ params }: { params: { mint: string } }) {
           </section>
 
           <SafetyPanel mint={mint} isStock={!!token.stockName} />
+          <InsightsPanel mint={mint} symbol={token.symbol} />
+          <div className="sm-link">
+            <span>Who is making money on {token.symbol}, and are they still in?</span>
+            <Link className="btn" href={`/smart?token=${mint}`}>Open smart money</Link>
+          </div>
 
           <section className="tok-read" id="read">
             {readState === "loading" && <div className="muted loading">Running the strategies on every timeframe</div>}

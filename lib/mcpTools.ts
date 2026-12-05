@@ -59,6 +59,16 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { token: { type: "string", description: "Symbol, name or Solana mint address." } }, required: ["token"], additionalProperties: false },
   },
   {
+    name: "get_smart_money",
+    description: "The most profitable wallets on a Solana token from CoinGecko onchain trader data: realized and unrealized profit, average buy and sell price, and whether each wallet still holds, is trimming or has exited, with a one-line summary next to the Compass read. Covers tokens created after September 2023.",
+    inputSchema: { type: "object", properties: { token: { type: "string", description: "Symbol, name or Solana mint address." }, limit: { type: "number", description: "Wallets to return, 1 to 20. Default 10." } }, required: ["token"], additionalProperties: false },
+  },
+  {
+    name: "get_insights",
+    description: "CoinGecko's AI-written insights and news. With a token: insights, news and guides about that token. Without one: the Solana briefing, insights about SOL and Solana-only tokens plus the latest Solana news.",
+    inputSchema: { type: "object", properties: { token: { type: "string", description: "Optional symbol, name or Solana mint address. Leave out for the Solana briefing." } }, additionalProperties: false },
+  },
+  {
     name: "get_trade_link",
     description: "Links to trade a token: the Jupiter swap URL and the Compass token page (chart, read and embedded Jupiter swap). The agent never trades; the user opens the link and signs with their own wallet.",
     inputSchema: {

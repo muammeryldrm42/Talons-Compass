@@ -210,6 +210,58 @@ export default function DocsPage() {
           </p>
         </section>
 
+        <section id="narratives">
+          <h2>Narratives</h2>
+          <p>
+            Narratives starts from CoinGecko&apos;s onchain categories, sorted by volume and by 6 hour volume growth. Categories about stablecoins, wrapped or
+            staked assets, lending and real world assets are skipped, and so are those under $250K of daily volume. For each of up to 36 categories, its
+            20 busiest pools are fetched and the Solana ones kept, without high risk pools or stablecoins; a category needs at least three to be listed.
+            Volume change is CoinGecko&apos;s figure for the whole category across chains. The eight hottest narratives read up to eight of their Solana
+            tokens each and average the overall scores.
+          </p>
+        </section>
+
+        <section id="daily">
+          <h2>Compass Daily</h2>
+          <p>
+            Compass Daily calls the same endpoints the other tools use (SOL read, sector scans, gainers and losers, stablecoin flows, SOL treasuries and the
+            AI briefing) and writes the report from fixed rules: a sector average of ±0.15 or more is Buy or Sell, the market leans one way when more than
+            half of the sectors agree, and is mostly neutral when more than half show no direction. The report and its X thread are cached for 30
+            minutes. Every number in it links back to the tool it came from.
+          </p>
+        </section>
+
+        <section id="briefing">
+          <h2>Solana AI briefing and token news</h2>
+          <p>
+            The briefing reads CoinGecko&apos;s latest AI-generated coin insights and keeps the ones that mention SOL or a token whose home chain is Solana;
+            CoinGecko lists a coin&apos;s home chain first, so bridged coins like USDC are left out. Every Solana token an insight mentions gets the Compass
+            read. Solana news comes from CoinGecko&apos;s news feed. Token pages show the insights, news and guides CoinGecko has for that coin. Insights are
+            written by AI and can be wrong.
+          </p>
+        </section>
+
+        <section id="smart">
+          <h2>Smart money</h2>
+          <p>
+            Smart money lists the 50 most profitable wallets on a token from CoinGecko&apos;s onchain trader data (beta), which covers tokens created after
+            September 1, 2023 and leaves out stablecoins and wrapped SOL. A wallet is Holding when its balance is at least half of the tokens it bought,
+            Trimming when less than half but more than 2% is left, and Exited below that. The headline counts this for the 20 wallets with the highest
+            realized profit and sets it next to the Compass read. The wallet view uses CoinGecko&apos;s wallet profit and loss, balances and trades on
+            Solana; holdings worth at least $50K of pool liquidity get a Compass read.
+          </p>
+        </section>
+
+        <section id="stablecoins">
+          <h2>Stablecoin flows</h2>
+          <p>
+            Stablecoin supply on Solana and its daily, weekly and monthly change come from DefiLlama&apos;s free stablecoins API, counting coins in
+            circulation; non-dollar coins are converted at their price. The amount minted on Solana is read live from Solana RPC and also counts coins
+            the issuer holds but has not released, so it can be higher. Prices come from CoinGecko, and a price 0.5% or more away from $1 is marked as off
+            peg. The weekly flow chart is the change in total supply on Solana from one week to the next.
+          </p>
+        </section>
+
         <section id="treasuries">
           <h2>SOL treasuries</h2>
           <p>

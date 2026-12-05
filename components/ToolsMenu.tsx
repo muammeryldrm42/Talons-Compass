@@ -5,6 +5,11 @@ import { usePathname } from "next/navigation";
 
 // Stand-alone tools live here, apart from the main tabs
 export const TOOLS = [
+  { href: "/daily", label: "Compass Daily", desc: "Today's Solana market in one report, with a ready X thread and share image" },
+  { href: "/narratives", label: "Narratives", desc: "Which stories Solana is trading today: AI, cats, dogs, politics, launchpads, with their reads" },
+  { href: "/briefing", label: "Solana AI briefing", desc: "CoinGecko's AI insights and news on Solana, with the Compass read on every token they mention" },
+  { href: "/smart", label: "Smart money", desc: "The most profitable wallets on any token, whether they still hold, and what they hold now" },
+  { href: "/stablecoins", label: "Stablecoin flows", desc: "How much stablecoin money is coming into or leaving Solana, coin by coin" },
   { href: "/treasuries", label: "SOL treasuries", desc: "Public companies holding SOL: cost, profit or loss, mNAV and every purchase" },
 ];
 
