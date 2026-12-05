@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import type { Dir } from "@/lib/direction";
 import { fmtUsd, fmtPrice } from "@/lib/format";
 import { CompassDial } from "@/components/Compass";
+import { StarButton } from "@/components/StarButton";
+import { TokenLogo } from "@/components/TokenLogo";
 import { RowState, hasRead, TfCell, OverallCell, CALL } from "@/components/Reads";
 
 const TFS = ["15m", "1h", "4h", "1d"] as const;
@@ -13,7 +15,7 @@ const CONCURRENCY = 4;
 
 interface Holding {
   mint: string; symbol: string; name: string; amount: number;
-  priceUsd: number; valueUsd: number; pool: string | null; program: string;
+  priceUsd: number; valueUsd: number; pool: string | null; image?: string | null; program: string;
 }
 interface WalletData {
   address: string; holdings: Holding[]; totalUsd: number;
@@ -183,8 +185,8 @@ export default function WalletPage() {
                 <th>Token</th>
                 <th>Holding</th>
                 <th>Value</th>
-                <th>Share</th>
-                {TFS.map((tf) => <th key={tf}>{tf}</th>)}
+                <th className="hide-sm">Share</th>
+                {TFS.map((tf) => <th key={tf} className="hide-sm">{tf}</th>)}
                 <th>Overall</th>
               </tr>
             </thead>
@@ -195,17 +197,23 @@ export default function WalletPage() {
                 return (
                   <tr key={h.mint} className="row" tabIndex={h.pool ? 0 : -1} onClick={go} onKeyDown={(e) => { if (e.key === "Enter") go(); }}>
                     <td>
-                      {h.pool
-                        ? <Link href={`/token/${h.mint}`} className="tok tok-link" onClick={(e) => e.stopPropagation()}>{h.symbol || short(h.mint)}</Link>
-                        : <div className="tok">{h.symbol || short(h.mint)}</div>}
-                      <div className="tok-sub">{h.name || h.mint}</div>
+                      <div className="tok-cell">
+                        {h.pool ? <StarButton mint={h.mint} pool={h.pool} symbol={h.symbol || short(h.mint)} name={h.name || ""} /> : <span className="star-gap" />}
+                        <TokenLogo src={h.image} symbol={h.symbol || "?"} />
+                        <div>
+                          {h.pool
+                            ? <Link href={`/token/${h.mint}`} className="tok tok-link" onClick={(e) => e.stopPropagation()}>{h.symbol || short(h.mint)}</Link>
+                            : <div className="tok">{h.symbol || short(h.mint)}</div>}
+                          <div className="tok-sub">{h.name || h.mint}</div>
+                        </div>
+                      </div>
                     </td>
                     <td>{fmtAmount(h.amount)}<div className="tok-sub" style={{ marginLeft: "auto" }}>at {fmtPrice(h.priceUsd)}</div></td>
                     <td>{fmtUsd(h.valueUsd)}</td>
-                    <td className="muted">{pct(h.valueUsd).toFixed(1)}%</td>
+                    <td className="muted hide-sm">{pct(h.valueUsd).toFixed(1)}%</td>
                     {h.pool
-                      ? TFS.map((tf) => <td key={tf}><TfCell row={row} tf={tf} /></td>)
-                      : <td colSpan={4} className="faint">No Solana pool to read</td>}
+                      ? TFS.map((tf) => <td key={tf} className="hide-sm"><TfCell row={row} tf={tf} /></td>)
+                      : <td colSpan={4} className="faint hide-sm">No Solana pool to read</td>}
                     <td>{h.pool ? <OverallCell row={row} /> : <span className="faint">-</span>}</td>
                   </tr>
                 );

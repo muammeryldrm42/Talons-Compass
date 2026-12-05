@@ -6,18 +6,36 @@ Talons Compass runs 270+ trading strategies on live Solana DEX candles and turns
 
 Built for **Long Tail: a CoinGecko API Hackathon on Solana** (Superteam Earn).
 
+**Live app:** https://compass-dusky-tau.vercel.app  
+**MCP endpoint:** https://compass-dusky-tau.vercel.app/api/mcp
+
 ## Features
 
 ### 1. Direction table
-- **Token lists:** Trending, Top Volume and **Stocks**. Pools with fake volume, almost no liquidity or a honeypot pattern (many buyers, almost no sellers) are filtered out, and stablecoins are skipped (tokenized stocks on Solana, xStocks). You can also search any Solana token by name, symbol or mint.
+- **Token lists:** Trending, Top Volume, **Gainers**, **Losers** and **Stocks**. Gainers and Losers answer "is this move still going?": the Solana coins that moved the most in 24 hours, each with its read. Pools with fake volume, almost no liquidity or a honeypot pattern (many buyers, almost no sellers) are filtered out, and stablecoins are skipped (tokenized stocks on Solana, xStocks). You can also search any Solana token by name, symbol or mint.
 - **Per-timeframe reads:** each token gets a direction and strength on 15m, 1h, 4h and 1d.
 - **Overall read:** a weighted score from −1 to +1. When at least three timeframes agree, the read is marked **STRONG**.
 - **Filters and sorting:** show only Buy, Sell or Neutral tokens, and sort by conviction.
 - **Honest data:** a timeframe with fewer than 60 candles is shown as `n/a`. Nothing is estimated or filled in.
+- **Fast loads:** a whole list is read on the server in one request (`/api/scan`) and cached on Vercel's CDN for two minutes, refreshing in the background, so most visitors see every read at once. Anything it misses is read token by token.
+
+### Solana map
+A heat map of the largest Solana tokens, grouped by sector (SOL and top volume, Memes, AI agents, DePIN, DeFi, Stocks). Each box is sized by 24h DEX volume and colored by its Compass read, so one look answers "which way is the market leaning, and where is the money?". The headline gives the share of traded volume in Buy, Sell and Neutral reads. Color can switch to 24h change and size to liquidity or equal boxes, and **Download image** saves a PNG with the date and CoinGecko attribution, ready to post.
+
+### Screener
+Build your own filter on every Solana pool CoinGecko tracks: liquidity, 24h volume, FDV, pool age, 24h price change, holder count, top 10 holder share, and CoinGecko quality checks (GeckoTerminal score 75+, listed on CoinGecko, has social links). Matching pools come from CoinGecko's onchain megafilter, each one gets the full Compass read, and you can keep only Buy, Strong buy, Sell or Strong sell reads. Four presets (Fresh pools, Established, Momentum, Oversold), filters kept in the URL so a screen can be shared, and high risk pools hidden by default.
+
+### Sectors
+"Which side is Solana on today?" Memes, AI agents, DePIN, DeFi and tokenized stocks, each a CoinGecko category. The largest coins of each sector that trade actively on Solana get the full Compass read, and the sector score is their average. Dollar-pegged yield tokens, staked SOL and LP index tokens are left out, because they follow other assets.
+
+### Watchlist
+Star any token (in the table, the wallet or its page) to follow it on the Watchlist tab, with its latest read on every timeframe and a compass for the whole list. Saved in the browser only, no account.
 
 ### 2. Token page
 Clicking any token, in the table, the wallet or the search, opens its own page at `/token/<mint>`:
-- **Header:** price, 24h change, liquidity, volume, mint (click to copy), pool, and the overall read.
+- **Header:** token logo, price, 24h change, liquidity, volume, mint (click to copy), pool, and the overall read.
+- **Plain-language summary:** one or two sentences under the read, built from rules (no AI). For example: "The daily and 4 hour charts read Buy, the 15 minute chart reads Sell. The bigger trend points up, but the short term is pulling back."
+- **Token safety:** GeckoTerminal score, mint and freeze authority, honeypot flag, holder count and how supply is spread (top 10, 11 to 20, 21 to 40, everyone else), developer holdings, official links and a short description.
 - **Price chart:** candlestick and volume chart drawn from CoinGecko OHLCV data. It follows the timeframe tabs above it.
 - **Signal arrows:** the chart marks where the Compass read for that timeframe changed side over the last 120 candles (Buy below the candle, Sell above). Each past bar is read with the same 300-candle window as the live read, nothing from later candles is used, and a change counts when the read holds ±0.30 or beyond on the new side for 2 candles in a row. Computed on the server and cached on Vercel's CDN, so everyone sees the same arrows.
 - **Trade in the page:** Jupiter's own swap (Jupiter Plugin, integrated mode) sits next to the chart with the token already selected, and you can switch between Buy and Sell. Jupiter routes and sends the trade with the user's wallet. Talons Compass does not run a DEX or an aggregator.
@@ -50,6 +68,26 @@ COINGECKO_API_KEY=your_key npm run backtest -- --years=2 --parallel=4  # two yea
 
 More than 180 days of onchain history needs a CoinGecko Analyst plan or above.
 
+### 5. MCP server for AI agents
+Compass is an MCP server at `/api/mcp` (Streamable HTTP, JSON-RPC 2.0), so agents such as Claude can call it as a tool. It is read only: trades are handed to the user as a Jupiter link to sign with their own wallet.
+
+| Tool | What it does |
+|---|---|
+| `get_token_read` | Full Compass read for a token (symbol, name or mint): overall read, each timeframe's votes, strongest signals, risk flags |
+| `scan_market` | Reads a list (trending, top, stocks) and ranks tokens by conviction |
+| `read_wallet` | Reads every holding of a Solana wallet and the value-weighted wallet read |
+| `get_signal_history` | Where the read changed side over the last 120 candles (the chart arrows) |
+| `search_tokens`, `list_tokens` | Find tokens and list the filtered token lists |
+| `get_backtest` | Backtest summary or one strategy's results |
+| `get_token_safety` | GeckoTerminal score, mint and freeze authority, honeypot flag, holder spread and links |
+| `get_trade_link` | Jupiter swap link and Compass page for a token |
+
+Symbols are resolved through CoinGecko-listed coins first, so look-alike tokens with the same ticker are not picked.
+
+```bash
+claude mcp add --transport http talons-compass https://compass-dusky-tau.vercel.app/api/mcp
+```
+
 ## How direction is calculated
 
 1. For each token, the app picks its deepest Solana pool.
@@ -63,10 +101,14 @@ More than 180 days of onchain history needs a CoinGecko Analyst plan or above.
 | Endpoint | Used for |
 |---|---|
 | `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | Candles that every strategy runs on (15m, 1h, 4h, 1d), the in-app price chart and its signal arrows |
-| `/onchain/networks/solana/trending_pools` | Trending list |
+| `/onchain/networks/solana/trending_pools?include=base_token` | Trending list, with each token's logo |
 | `/coins/markets?category=solana-ecosystem&order=volume_desc` | Top Volume list: CoinGecko-listed Solana tokens, mapped to their deepest pool |
-| `/onchain/search/pools?network=solana` | Token search |
-| `/onchain/networks/solana/tokens/{mint}/pools` | Deepest pool for a token |
+| `/onchain/search/pools?network=solana&include=base_token` | Token search |
+| `/onchain/networks/solana/tokens/{mint}/pools?include=base_token` | Deepest pool and logo for a token |
+| `/onchain/networks/solana/tokens/{mint}/info` | Token safety panel: GeckoTerminal score, mint and freeze authority, honeypot flag, holders, links |
+| `/coins/markets?category=solana-meme-coins`, `ai-agents`, `depin`, `decentralized-finance-defi` | Sectors page |
+| `/coins/top_gainers_losers` | Gainers and Losers lists (coins with a Solana mint), filled out from `/coins/markets?category=solana-ecosystem` |
+| `/onchain/pools/megafilter?networks=solana` | Screener: pool filters, quality checks and sorting |
 | `/coins/markets?category=xstocks-ecosystem` | Tokenized stocks list |
 | `/coins/list?include_platform=true` | Mapping stock coins to their Solana mints |
 | `/onchain/networks/solana/tokens/multi/{mints}?include=top_pools` | Wallet holdings: USD price, name, symbol and top pool for each mint |
@@ -89,6 +131,7 @@ The **strategy library** (`lib/strategies`, `lib/registry.ts`, `lib/indicators.t
 - the Solana token lists, including tokenized stocks
 - the wallet read (`app/wallet`, `app/api/wallet`)
 - the in-app price chart
+- the MCP server (`app/api/mcp`, `lib/mcpTools.ts`)
 - the backtest engine and Docs page (`lib/backtest.ts`, `scripts/backtest.ts`, `app/docs`)
 - the token page (`app/token/[mint]`) with the embedded Jupiter swap (`components/TokenSwap.tsx`)
 - the whole app UI

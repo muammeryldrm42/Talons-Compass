@@ -10,6 +10,8 @@ export interface Token {
   liquidity: number;
   stockName?: string;
   risks?: string[];
+  image?: string | null;
+  createdAt?: string | null;
 }
 
 export const WSOL = "So11111111111111111111111111111111111111112";

@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="top">
           <div className="wrap top-inner">
-            <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
+            <div className="top-left">
               <a className="brand" href="/">
                 <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
                   <circle cx="11" cy="11" r="10" fill="none" style={{ stroke: "var(--ink)" }} strokeWidth="1.6" />

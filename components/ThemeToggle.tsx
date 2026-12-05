@@ -26,7 +26,7 @@ export function ThemeToggle() {
       ) : (
         <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" style={{ fill: "currentColor" }} /></svg>
       )}
-      {theme === null ? "Theme" : dark ? "Light" : "Dark"}
+      <span className="theme-label">{theme === null ? "Theme" : dark ? "Light" : "Dark"}</span>
     </button>
   );
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import bt from "@/data/backtest.json";
 import { BacktestTable, BtStrategy } from "@/components/BacktestTable";
+import { AgentConnect } from "@/components/AgentConnect";
+import { TOOLS } from "@/lib/mcpTools";
 
 export const metadata: Metadata = {
   title: "Docs | Talons Compass",
@@ -65,6 +67,7 @@ const SECTIONS = [
   ["token", "Token pages and trading"],
   ["wallet", "Wallet read"],
   ["data", "Data and endpoints"],
+  ["agents", "For AI agents (MCP)"],
   ["backtest", "Backtest"],
   ["coverage", "Tokens and data"],
   ["trend", "Trend filter and exits"],
@@ -197,6 +200,43 @@ export default function DocsPage() {
             voted and the strongest individual votes with their reasons. Next to the chart is Jupiter&apos;s own swap (Jupiter Plugin), with the token already selected.
             Jupiter finds the route and sends the trade from your wallet. Compass never holds funds and does not run a DEX or an aggregator.
           </p>
+          <p>
+            Under the read is a one or two sentence summary built from fixed rules, not AI: which charts say Buy or Sell, and whether the bigger trend
+            (daily and 4 hour) and the short term (1 hour and 15 minute) agree. The token safety panel comes from CoinGecko&apos;s onchain token info:
+            the GeckoTerminal score, whether mint and freeze authority are revoked, the honeypot flag, holder count and how much of the supply the largest
+            wallets hold. Top wallets can include liquidity pools and exchanges, so concentration is a warning sign, not a verdict.
+          </p>
+        </section>
+
+        <section id="map">
+          <h2>Solana map</h2>
+          <p>
+            The map reuses the cached sector and top volume scans plus SOL, so it loads as fast as those pages. Each token sits in one group: its sector
+            if it has one, otherwise SOL and top volume. Box area grows with the square root of 24 hour volume in the token&apos;s deepest Solana pool, so a
+            few giants do not hide everything else. Inside the ±0.15 Neutral band boxes stay pale; Buy and Sell reads start clearly colored and get
+            darker toward ±0.60. The headline weights every read by volume.
+          </p>
+        </section>
+
+        <section id="screener">
+          <h2>Screener and movers</h2>
+          <p>
+            The Screener sends your pool filters (liquidity, volume, FDV, pool age, price change, holders, top 10 share and CoinGecko&apos;s quality checks)
+            to CoinGecko&apos;s onchain megafilter, 20 pools at a time, and reads every match. The read and the high risk filter then run in the browser,
+            so the page says how many pools each one hid. Gainers and Losers on the Direction page start from CoinGecko&apos;s top gainers and losers,
+            keep the coins that have a Solana mint, and fill the list from the Solana ecosystem category, because only a few of the biggest movers on
+            all chains trade on Solana. Coins need $50K of daily volume and a Solana pool with no risk flags.
+          </p>
+        </section>
+
+        <section id="sectors">
+          <h2>Sectors</h2>
+          <p>
+            The Sectors tab reads five CoinGecko categories: Solana meme coins, AI agents, DePIN, DeFi and tokenized stocks. For each, the largest coins by
+            market cap that trade on Solana with at least $50K of daily pool volume and no risk flags get the full read, up to eight per sector. The sector
+            score is the average of their overall scores, with the same ±0.15 cut-off for Buy and Sell. Dollar-pegged yield tokens, staked SOL and LP index
+            tokens are skipped because their price follows other assets.
+          </p>
         </section>
 
         <section id="wallet">
@@ -226,6 +266,16 @@ export default function DocsPage() {
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section id="agents">
+          <h2>For AI agents (MCP)</h2>
+          <p>
+            Compass is also an MCP server, so AI agents such as Claude can call it as a tool: read any Solana token, scan the market for the strongest reads,
+            read a wallet, pull the signal history behind the chart arrows, or check the backtest. It is read only. For trades it returns a Jupiter link that
+            the user opens and signs with their own wallet; it never asks for keys or holds funds.
+          </p>
+          <AgentConnect tools={TOOLS.map((t) => ({ name: t.name, description: t.description }))} />
         </section>
 
         <section id="backtest">

@@ -64,6 +64,7 @@ export interface PoolRow {
   buyers24: number;
   sellers24: number;
   risks: string[];
+  image: string | null;
 }
 
 // Red flags seen on wash-traded or honeypot pools
@@ -72,8 +73,9 @@ const RISK_MAX_VOL_TO_LIQ = 50;
 const RISK_MIN_SELLER_SHARE = 0.1;
 const STABLES = new Set(["usdc", "usdt", "usdg", "pyusd", "usd1", "usds", "usde", "fdusd", "dai", "usdh", "uxd", "eurc", "eurcv", "usdy", "ausd", "paxg", "xaut"]);
 
-export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: number; sellers24: number }): string[] {
+export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: number; sellers24: number; change24h?: number }): string[] {
   const flags: string[] = [];
+  if ((r.change24h ?? 0) <= -90) flags.push(`Price fell ${Math.abs(Math.round(r.change24h!))}% in 24 hours`);
   if (r.liquidity < RISK_MIN_LIQUIDITY) flags.push(r.liquidity < 1000 ? "Almost no liquidity in the pool" : "Low liquidity");
   if (r.liquidity >= 1000 && r.volume24h / r.liquidity > RISK_MAX_VOL_TO_LIQ) flags.push(`24h volume is ${Math.round(r.volume24h / r.liquidity).toLocaleString("en-US")}x the liquidity, a sign of fake volume`);
   else if (r.liquidity < 1000 && r.volume24h > 100_000) flags.push("Large trading volume on an empty pool, a sign of fake volume");
@@ -83,8 +85,25 @@ export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: n
 
 export const isStable = (symbol: string) => STABLES.has(symbol.replace(/^\$/, "").toLowerCase());
 
+// Token logos from a response fetched with include=base_token: mint -> image URL
+export function tokenImages(j: any): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const t of j?.included || []) {
+    if (t?.type !== "token" || typeof t?.id !== "string" || !t.id.startsWith("solana_")) continue;
+    const url = cleanImage(t?.attributes?.image_url);
+    if (url) m.set(t.id.slice(7), url);
+  }
+  return m;
+}
+
+// CoinGecko returns "missing.png" when a token has no logo
+export function cleanImage(u: unknown): string | null {
+  if (typeof u !== "string" || !/^https:\/\//.test(u) || /missing/i.test(u)) return null;
+  return u;
+}
+
 // Normalizes a CoinGecko onchain pool object.
-export function toPoolRow(p: any): PoolRow | null {
+export function toPoolRow(p: any, images?: Map<string, string>): PoolRow | null {
   const a = p?.attributes;
   if (!a?.address) return null;
   const baseId: string = p?.relationships?.base_token?.data?.id || "";
@@ -105,6 +124,7 @@ export function toPoolRow(p: any): PoolRow | null {
     buyers24: Number(a.transactions?.h24?.buyers) || 0,
     sellers24: Number(a.transactions?.h24?.sellers) || 0,
     risks: [],
+    image: (mint && images?.get(mint)) || null,
   };
   row.risks = riskFlags(row);
   return row;
@@ -112,8 +132,9 @@ export function toPoolRow(p: any): PoolRow | null {
 
 // Picks the deepest pool for a token mint on Solana.
 export async function topPoolForMint(mint: string): Promise<PoolRow | null> {
-  const j = await cg<any>(`/onchain/networks/solana/tokens/${mint}/pools?page=1`, 3600);
-  const rows = ((j?.data || []) as any[]).map(toPoolRow).filter(Boolean) as PoolRow[];
+  const j = await cg<any>(`/onchain/networks/solana/tokens/${mint}/pools?include=base_token&page=1`, 3600);
+  const imgs = tokenImages(j);
+  const rows = ((j?.data || []) as any[]).map((p) => toPoolRow(p, imgs)).filter(Boolean) as PoolRow[];
   // Keep pools where this token is the base, so OHLCV is quoted in this token.
   const own = rows.filter((r) => r.mint === mint);
   const list = own.length ? own : rows;

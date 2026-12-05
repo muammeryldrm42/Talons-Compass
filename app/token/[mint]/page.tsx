@@ -6,7 +6,11 @@ import { CompassDial } from "@/components/Compass";
 import { PriceChart } from "@/components/PriceChart";
 import { TokenSwap } from "@/components/TokenSwap";
 import { Search } from "@/components/Search";
+import { StarButton } from "@/components/StarButton";
+import { TokenLogo } from "@/components/TokenLogo";
 import { DirResult, CALL, TfTabs, Breakdown } from "@/components/Reads";
+import { SafetyPanel } from "@/components/SafetyPanel";
+import { readSummary } from "@/lib/summary";
 
 const ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
@@ -54,6 +58,7 @@ export default function TokenPage({ params }: { params: { mint: string } }) {
 
   const o = read?.overall;
   const call = o ? CALL[o.dir] : null;
+  const summary = read && o ? readSummary(read.timeframes, o) : "";
 
   return (
     <>
@@ -72,13 +77,18 @@ export default function TokenPage({ params }: { params: { mint: string } }) {
         <>
           <section className="tok-head">
             <div>
-              <h1 className="tok-title">{token.symbol}</h1>
+              <div className="tok-title-row">
+                <TokenLogo src={token.image} symbol={token.symbol} size={40} />
+                <h1 className="tok-title">{token.symbol}</h1>
+                <StarButton mint={mint} pool={token.address} symbol={token.symbol} name={token.stockName || token.name} size="lg" />
+              </div>
               <div className="muted">{token.stockName || token.name}</div>
               {readState === "ready" && o && o.tfAvailable > 0 && call && (
                 <a href="#read" className={`call ${call.cls} tok-call`}>
                   {o.strong ? `Strong ${call.label.toLowerCase()}` : call.label} <span className="call-pct num">{o.score >= 0 ? "+" : ""}{o.score.toFixed(2)}</span>
                 </a>
               )}
+              {readState === "ready" && summary && <p className="tok-summary">{summary}</p>}
               {readState === "loading" && <div className="faint loading tok-call">Reading</div>}
             </div>
             <dl className="stats num">
@@ -111,6 +121,8 @@ export default function TokenPage({ params }: { params: { mint: string } }) {
               <TokenSwap mint={mint} symbol={token.symbol} />
             </aside>
           </section>
+
+          <SafetyPanel mint={mint} isStock={!!token.stockName} />
 
           <section className="tok-read" id="read">
             {readState === "loading" && <div className="muted loading">Running the strategies on every timeframe</div>}

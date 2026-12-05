@@ -5,15 +5,19 @@ import { useRouter } from "next/navigation";
 import type { Dir } from "@/lib/direction";
 import { Token, fmtUsd, fmtPrice, fmtPct } from "@/lib/format";
 import { Search } from "@/components/Search";
+import { StarButton } from "@/components/StarButton";
+import { TokenLogo } from "@/components/TokenLogo";
 import { CompassDial } from "@/components/Compass";
 import { RowState, Filter, hasRead, TfCell, OverallCell } from "@/components/Reads";
 
-type Universe = "trending" | "top" | "stocks";
+type Universe = "trending" | "top" | "gainers" | "losers" | "stocks";
 const TFS = ["15m", "1h", "4h", "1d"] as const;
 
 const UNIVERSES: { key: Universe; label: string; noun: string; hint: string }[] = [
   { key: "trending", label: "Trending", noun: "Trending Solana tokens", hint: "Solana pools trending over the last 24 hours. Pools with fake volume or almost no liquidity are left out." },
   { key: "top", label: "Top volume", noun: "The most traded Solana tokens", hint: "The most traded Solana tokens listed on CoinGecko. Stablecoins and pools with fake volume or almost no liquidity are left out." },
+  { key: "gainers", label: "Gainers", noun: "Today's biggest Solana gainers", hint: "The Solana coins up the most in 24 hours (CoinGecko top gainers and the Solana ecosystem category). Is the move still going? Each read says what the strategies see now." },
+  { key: "losers", label: "Losers", noun: "Today's biggest Solana losers", hint: "The Solana coins down the most in 24 hours (CoinGecko top losers and the Solana ecosystem category). Is the drop still going? Each read says what the strategies see now." },
   { key: "stocks", label: "Stocks", noun: "Tokenized stocks on Solana", hint: "Tokenized stocks (xStocks) trading in Solana pools." },
 ];
 
@@ -70,7 +74,25 @@ export default function DirectionPage() {
       setTokens(list);
       setRows(Object.fromEntries(list.map((t) => [t.address, { status: "queued" } as RowState])));
       setLoadingList(false);
-      scanTokens(list, id);
+      // One cached request for the whole list; anything it misses is read one by one
+      setRows(Object.fromEntries(list.map((t) => [t.address, { status: "loading" } as RowState])));
+      let missing = list;
+      try {
+        const sr = await fetch(`/api/scan?list=${u}&limit=20`);
+        if (id !== runId.current) return;
+        if (sr.ok) {
+          const sd = await sr.json();
+          if (id !== runId.current) return;
+          const got: Record<string, RowState> = {};
+          for (const t of list) {
+            const r = sd.reads?.[t.address];
+            if (r && !r.error && r.overall) got[t.address] = { status: "done", data: r };
+          }
+          setRows((prev) => ({ ...prev, ...got }));
+          missing = list.filter((t) => !got[t.address]);
+        }
+      } catch { /* fall back to one by one */ }
+      if (missing.length && id === runId.current) scanTokens(missing, id);
     } catch {
       if (id === runId.current) { setError("Couldn't reach the server. Check your connection and reload."); setLoadingList(false); }
     }
@@ -153,10 +175,10 @@ export default function DirectionPage() {
             <thead>
               <tr>
                 <th>Token</th>
-                <th>Price</th>
+                <th className="hide-sm">Price</th>
                 <th>24h</th>
-                <th>Liquidity</th>
-                {TFS.map((tf) => <th key={tf}>{tf}</th>)}
+                <th className="hide-sm">Liquidity</th>
+                {TFS.map((tf) => <th key={tf} className="hide-sm">{tf}</th>)}
                 <th>Overall</th>
               </tr>
             </thead>
@@ -165,13 +187,19 @@ export default function DirectionPage() {
                 <tr key={t.address} className="row" tabIndex={0} onClick={() => openToken(t)}
                   onKeyDown={(e) => { if (e.key === "Enter") openToken(t); }}>
                   <td>
-                    <Link href={`/token/${t.mint || t.address}`} className="tok tok-link" onClick={(e) => e.stopPropagation()}>{t.symbol}</Link>
-                    <div className="tok-sub">{t.stockName || t.name}</div>
+                    <div className="tok-cell">
+                      <StarButton mint={t.mint} pool={t.address} symbol={t.symbol} name={t.stockName || t.name} />
+                      <TokenLogo src={t.image} symbol={t.symbol} />
+                      <div>
+                        <Link href={`/token/${t.mint || t.address}`} className="tok tok-link" onClick={(e) => e.stopPropagation()}>{t.symbol}</Link>
+                        <div className="tok-sub">{t.stockName || t.name}</div>
+                      </div>
+                    </div>
                   </td>
-                  <td>{fmtPrice(t.priceUsd)}</td>
+                  <td className="hide-sm">{fmtPrice(t.priceUsd)}</td>
                   <td className={t.change24h >= 0 ? "up" : "down"}>{fmtPct(t.change24h)}</td>
-                  <td className="muted">{fmtUsd(t.liquidity)}</td>
-                  {TFS.map((tf) => <td key={tf}><TfCell row={row} tf={tf} /></td>)}
+                  <td className="muted hide-sm">{fmtUsd(t.liquidity)}</td>
+                  {TFS.map((tf) => <td key={tf} className="hide-sm"><TfCell row={row} tf={tf} /></td>)}
                   <td><OverallCell row={row} /></td>
                 </tr>
               ))}

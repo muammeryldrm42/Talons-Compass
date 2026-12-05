@@ -1,0 +1,74 @@
+// Tool definitions of the Talons Compass MCP server (used by the server and the Docs page)
+export const LISTS = ["trending", "top", "gainers", "losers", "stocks"] as const;
+
+export const TOOLS = [
+  {
+    name: "get_token_read",
+    description: "Compass read for one Solana token: 270+ trading strategies vote on 15m, 1h, 4h and 1d candles (CoinGecko onchain data). Returns the overall Buy/Sell/Neutral read with a -1..+1 score, each timeframe's votes, the strongest signals with reasons, token stats and risk flags. Accepts a symbol, name or mint address.",
+    inputSchema: { type: "object", properties: { token: { type: "string", description: "Symbol (JUP), name (Jupiter) or Solana mint address." } }, required: ["token"], additionalProperties: false },
+  },
+  {
+    name: "scan_market",
+    description: "Read every token in a Solana list and rank them by conviction. The 'what has the strongest Buy or Sell read right now?' tool.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        list: { type: "string", enum: [...LISTS], description: "trending (24h trending pools), top (most traded CoinGecko-listed Solana tokens), gainers or losers (biggest 24h movers on Solana) or stocks (tokenized stocks, xStocks). Default trending." },
+        direction: { type: "string", enum: ["buy", "sell", "any"], description: "Only Buy reads, only Sell reads, or both (default any)." },
+        limit: { type: "number", description: "How many tokens to read, 1 to 15 (default 10)." },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "read_wallet",
+    description: "Read a Solana wallet: its holdings (SOL, SPL and Token-2022 tokens, priced by CoinGecko), the Compass read of each, and the wallet's overall read weighted by dollar value. Read only.",
+    inputSchema: { type: "object", properties: { address: { type: "string", description: "Solana wallet address." } }, required: ["address"], additionalProperties: false },
+  },
+  {
+    name: "get_signal_history",
+    description: "Where the Compass read for one timeframe changed side over the last 120 candles (the arrows on the Compass chart), plus the current read. Each past candle is read with the same window as the live read, without later data.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        token: { type: "string", description: "Symbol, name or Solana mint address." },
+        timeframe: { type: "string", enum: ["15m", "1h", "4h", "1d"], description: "Default 4h." },
+      },
+      required: ["token"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "search_tokens",
+    description: "Find Solana tokens by symbol, name or mint. Returns pools with liquidity, 24h volume and risk flags.",
+    inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"], additionalProperties: false },
+  },
+  {
+    name: "list_tokens",
+    description: "List the tokens in a Compass list without reading them: trending, top volume or tokenized stocks. Wash-traded and near-empty pools are already filtered out.",
+    inputSchema: { type: "object", properties: { list: { type: "string", enum: [...LISTS] }, limit: { type: "number", description: "1 to 30, default 20." } }, required: ["list"], additionalProperties: false },
+  },
+  {
+    name: "get_backtest",
+    description: "Results of the Compass backtest (19 Solana tokens, every strategy, trend filter): overall summary, or one strategy's numbers when a name is given (win rate, return per token, t-stat, first 70% vs last 30%, robust flag).",
+    inputSchema: { type: "object", properties: { strategy: { type: "string", description: "Optional strategy name or id, e.g. 'Williams %R'." } }, additionalProperties: false },
+  },
+  {
+    name: "get_token_safety",
+    description: "Safety check for one Solana token from CoinGecko onchain token info: GeckoTerminal score (0-100), mint and freeze authority, honeypot flag, holder count and top-holder concentration, developer holdings and official links. Use before suggesting a trade on an unfamiliar token.",
+    inputSchema: { type: "object", properties: { token: { type: "string", description: "Symbol, name or Solana mint address." } }, required: ["token"], additionalProperties: false },
+  },
+  {
+    name: "get_trade_link",
+    description: "Links to trade a token: the Jupiter swap URL and the Compass token page (chart, read and embedded Jupiter swap). The agent never trades; the user opens the link and signs with their own wallet.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        token: { type: "string", description: "Symbol, name or Solana mint address." },
+        side: { type: "string", enum: ["buy", "sell"], description: "Default buy." },
+      },
+      required: ["token"],
+      additionalProperties: false,
+    },
+  },
+];

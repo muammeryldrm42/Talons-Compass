@@ -1,4 +1,4 @@
-import { cg, errorJson, WSOL_MINT } from "@/lib/cg";
+import { cg, errorJson, WSOL_MINT, cleanImage } from "@/lib/cg";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -32,6 +32,7 @@ export interface Holding {
   priceUsd: number;
   valueUsd: number;
   pool: string | null;
+  image: string | null;
   program: "spl" | "token-2022" | "native";
 }
 
@@ -69,7 +70,7 @@ export async function GET(req: Request) {
 
     // 2. Prices, names and top pools from CoinGecko onchain
     const mints = Array.from(amounts.keys());
-    const meta = new Map<string, { symbol: string; name: string; price: number; pool: string | null }>();
+    const meta = new Map<string, { symbol: string; name: string; price: number; pool: string | null; image: string | null }>();
     for (let i = 0; i < mints.length; i += BATCH) {
       const chunk = mints.slice(i, i + BATCH);
       try {
@@ -83,6 +84,7 @@ export async function GET(req: Request) {
             name: a.name || "",
             price: Number(a.price_usd) || 0,
             pool: poolId && poolId.startsWith("solana_") ? poolId.slice(7) : null,
+            image: cleanImage(a.image_url),
           });
         }
       } catch (e) {
@@ -98,7 +100,7 @@ export async function GET(req: Request) {
       const valueUsd = amount * m.price;
       if (valueUsd < MIN_VALUE_USD) continue;
       holdings.push({
-        mint, amount, program, priceUsd: m.price, valueUsd, pool: m.pool,
+        mint, amount, program, priceUsd: m.price, valueUsd, pool: m.pool, image: m.image,
         symbol: mint === WSOL_MINT ? "SOL" : m.symbol,
         name: mint === WSOL_MINT ? "Solana" : m.name,
       });
