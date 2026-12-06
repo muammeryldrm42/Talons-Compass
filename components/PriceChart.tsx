@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { createChart, ColorType, IChartApi, ISeriesApi, SeriesMarker, Time, UTCTimestamp } from "lightweight-charts";
+import { createChart, ColorType, IChartApi, ISeriesApi, IPriceLine, LineStyle, SeriesMarker, Time, UTCTimestamp } from "lightweight-charts";
+import { findLevels, Level } from "@/lib/levels";
 
 interface Candle { time: number; open: number; high: number; low: number; close: number; volume: number }
 interface Marker { time: number; side: "buy" | "sell"; score: number }
@@ -31,6 +32,10 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340 }: { pool: str
   const [sig, setSig] = useState<{ state: "loading" | "ready" | "error"; count: number; bars?: number; rule?: { threshold: number; confirm: number } }>({ state: "loading", count: 0 });
   const [state, setState] = useState<"loading" | "ready" | "empty" | "error">("loading");
   const [msg, setMsg] = useState("");
+  const [levels, setLevels] = useState<Level[]>([]);
+  const [showLevels, setShowLevels] = useState(false); // off until the user turns them on
+  const linesRef = useRef<IPriceLine[]>([]);
+  const showRef = useRef(false);
 
   useEffect(() => {
     let alive = true;
@@ -44,6 +49,8 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340 }: { pool: str
         const candles: Candle[] = d.candles || [];
         if (candles.length < 2) { setState("empty"); return; }
         dataRef.current = candles;
+        const lv = findLevels(candles);
+        setLevels(lv ? lv.levels : []);
         draw(candles);
         setState("ready");
       } catch {
@@ -124,13 +131,47 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340 }: { pool: str
     vol.setData(candles.map((c) => ({ time: c.time as UTCTimestamp, value: c.volume, color: c.close >= c.open ? "rgba(12,127,98,0.28)" : "rgba(192,53,72,0.28)" })));
     chart.timeScale().fitContent();
     chartRef.current = chart;
+    linesRef.current = [];
     applyMarkers();
+    applyLevels();
   }
+
+  // Support and resistance as dashed price lines
+  function applyLevels() {
+    const series = seriesRef.current, data = dataRef.current;
+    if (!series || !data?.length) return;
+    for (const l of linesRef.current) { try { series.removePriceLine(l); } catch { /* chart was redrawn */ } }
+    linesRef.current = [];
+    if (!showRef.current) return;
+    const lv = findLevels(data);
+    if (!lv) return;
+    const c = themeColors();
+    // Number each side from the price outward: R1 and S1 are the nearest
+    const near = (k: Level["kind"]) => lv.levels.filter((x) => x.kind === k).sort((x, y) => Math.abs(x.distancePct) - Math.abs(y.distancePct));
+    const rank = new Map<Level, string>();
+    near("resistance").forEach((x, i) => rank.set(x, `R${i + 1}`));
+    near("support").forEach((x, i) => rank.set(x, `S${i + 1}`));
+    for (const l of lv.levels) {
+      const name = rank.get(l) || "";
+      linesRef.current.push(series.createPriceLine({
+        price: l.price, color: l.kind === "support" ? c.up : c.down, lineWidth: 1,
+        lineStyle: l.edge ? LineStyle.SparseDotted : LineStyle.Dashed, axisLabelVisible: true,
+        title: l.edge ? `${name} range ${l.kind === "support" ? "low" : "high"}` : `${name} ${l.touches}x`,
+      }));
+    }
+  }
+
+  useEffect(() => { showRef.current = showLevels; applyLevels(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [showLevels]);
 
   return (
     <div className="chart">
       <div className="chart-head">
         <span><b>{symbol}</b> in USD, {tf} candles</span>
+        {levels.length > 0 && (
+          <button className={`btn lv-toggle ${showLevels ? "lv-on" : ""}`} aria-pressed={showLevels} onClick={() => setShowLevels((v) => !v)}>
+            Support and resistance
+          </button>
+        )}
         <span className="attr">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">Coingecko API</a></span>
       </div>
       <div className="chart-body" style={{ height }}>
@@ -154,6 +195,30 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340 }: { pool: str
         )}
         {sig.state === "error" && <span>Past signals couldn&apos;t load right now.</span>}
       </div>
+      {showLevels && state === "ready" && <LevelsSummary levels={levels} tf={tf} precision={precisionFor(dataRef.current?.[dataRef.current.length - 1]?.close || 1)} />}
+    </div>
+  );
+}
+
+// One line under the chart: where the price sits between its nearest levels
+function LevelsSummary({ levels, tf, precision }: { levels: Level[]; tf: string; precision: number }) {
+  if (!levels.length) return <div className="lv-sum faint">No price level repeats on the {tf} chart yet.</div>;
+  const f = (n: number) => `$${n.toFixed(precision)}`;
+  const sup = levels.filter((l) => l.kind === "support");
+  const res = levels.filter((l) => l.kind === "resistance").sort((a, b) => a.price - b.price);
+  const s1 = sup[0], r1 = res[0];
+  const sTxt = s1 ? (s1.edge ? `no support repeats below the price, the range low is ${f(s1.price)} (${s1.distancePct.toFixed(1)}%)` : `support ${f(s1.price)} (${s1.distancePct.toFixed(1)}%)`) : "no support below the price";
+  const rTxt = r1 ? (r1.edge ? `no resistance repeats above the price, the range high is ${f(r1.price)} (+${r1.distancePct.toFixed(1)}%)` : `resistance ${f(r1.price)} (+${r1.distancePct.toFixed(1)}%)`) : "no resistance above the price";
+  const both = s1 && r1 && !s1.edge && !r1.edge;
+  const lead = both ? `Price sits between ${sTxt} and ${rTxt}.` : `${rTxt.charAt(0).toUpperCase() + rTxt.slice(1)}; ${sTxt}.`;
+  return (
+    <div className="lv-sum">
+      <span>{lead}</span>
+      <span className="lv-list">
+        {[...res].reverse().map((l, i) => <span key={`r${i}`} className="down">R{res.length - i} {f(l.price)} {l.edge ? "(range high)" : `(${l.touches} touches)`}</span>)}
+        {sup.map((l, i) => <span key={`s${i}`} className="up">S{i + 1} {f(l.price)} {l.edge ? "(range low)" : `(${l.touches} touches)`}</span>)}
+      </span>
+      <span className="faint">Levels are prices where the {tf} chart turned at least twice. They describe the past, not a forecast.</span>
     </div>
   );
 }

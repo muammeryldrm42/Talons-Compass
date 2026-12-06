@@ -29,6 +29,19 @@ async function coinIndex() {
   return { byId, byMint };
 }
 
+// A Solana-native coin listed on CoinGecko for this symbol (home chain Solana), best ranked first
+export async function nativeCoinsForSymbol(symbol: string): Promise<{ id: string; mint: string }[]> {
+  const { byId } = await coinIndex();
+  const j = await cg<any>(`/search?query=${encodeURIComponent(symbol.slice(0, 20))}`, 3600);
+  const want = symbol.replace(/^\$/, "").toLowerCase();
+  return ((j?.coins || []) as any[])
+    .filter((c) => String(c.symbol || "").toLowerCase() === want)
+    .sort((a, b) => (a.market_cap_rank ?? 1e9) - (b.market_cap_rank ?? 1e9))
+    .map((c) => byId.get(c.id))
+    .filter((m): m is CoinMeta => !!m && !!m.mint && m.solanaOnly)
+    .map((m) => ({ id: m.id, mint: m.mint! }));
+}
+
 export async function coinIdForMint(mint: string): Promise<string | null> {
   const { byMint } = await coinIndex();
   return byMint.get(mint) || null;

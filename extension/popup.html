@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talons Compass</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/32.png" alt="" width="22" height="22">
+    <b>Talons Compass</b>
+    <a id="site" target="_blank" rel="noopener">Open site</a>
+  </header>
+  <section id="today" aria-live="polite"><span class="muted">Loading today's report</span></section>
+  <form id="search">
+    <input id="q" placeholder="Symbol or mint, for example WIF" aria-label="Token symbol or mint address" autocomplete="off">
+    <button type="submit">Read</button>
+  </form>
+  <div id="result"></div>
+  <label class="toggle"><input type="checkbox" id="here"> <span id="here-label">Badges on this site</span></label>
+  <footer><a href="options.html" target="_blank">Settings</a><span>Data by CoinGecko API</span></footer>
+  <script src="card.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

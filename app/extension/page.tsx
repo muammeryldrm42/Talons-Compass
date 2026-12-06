@@ -1,0 +1,64 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Compass Everywhere, the browser extension | Talons Compass",
+  description: "See the Compass read, safety check and smart money on any Solana token where you already see it: X, DexScreener, Birdeye, Solscan, GeckoTerminal and Telegram Web.",
+};
+
+const SITES = ["X (Twitter)", "DexScreener", "Birdeye", "Solscan", "GeckoTerminal", "CoinGecko", "Telegram Web", "Discord", "Reddit"];
+
+export default function ExtensionPage() {
+  return (
+    <>
+      <section className="tr-head">
+        <h1>The Compass read, next to every Solana token you see</h1>
+        <p>
+          Compass Everywhere puts a small colored dot after every $CASHTAG and Solana token address on X, DexScreener, Birdeye, Solscan,
+          GeckoTerminal, Telegram Web and more. Green means Buy, red means Sell, grey means Neutral. Hover the dot for the full card: price,
+          the read on 4 timeframes, a plain-language summary, the safety check, what the most profitable wallets are doing, and one click to
+          open it in Compass or buy on Jupiter.
+        </p>
+        <div className="ext-cta">
+          <a className="btn btn-ink" href="/talons-compass-extension.zip" download>Download the extension</a>
+          <span className="faint">Chrome, Brave, Edge and Arc. Free, no account.</span>
+        </div>
+      </section>
+
+      <section className="ext-grid">
+        <div className="ext-panel">
+          <h2>Install in a minute</h2>
+          <ol className="ext-steps">
+            <li>Download the ZIP above and unzip it.</li>
+            <li>Open <code>chrome://extensions</code> in a new tab.</li>
+            <li>Turn on <b>Developer mode</b> in the top right corner.</li>
+            <li>Click <b>Load unpacked</b> and pick the unzipped <code>extension</code> folder.</li>
+            <li>Pin Talons Compass from the puzzle icon, then open any $WIF or $BONK post on X.</li>
+          </ol>
+          <p className="faint">The Chrome Web Store listing is on its way. Until then, load unpacked works the same.</p>
+        </div>
+        <div className="ext-panel">
+          <h2>What you get</h2>
+          <ul className="ext-list">
+            <li><b>Dots on cashtags and addresses.</b> Only real Solana-native tokens get one. Look-alike tickers on other chains and scam copies are skipped.</li>
+            <li><b>A card on hover.</b> The read on 15m, 1h, 4h and 1d, the summary, GeckoTerminal score, mint and freeze authority, real top 10 wallets and smart money.</li>
+            <li><b>A pill on token pages.</b> On DexScreener, Birdeye, Solscan and GeckoTerminal a corner pill shows the read for the token you are looking at.</li>
+            <li><b>Toolbar button.</b> Search any token, see today&apos;s Compass Daily headline, and turn the dots off for the site you are on.</li>
+          </ul>
+        </div>
+        <div className="ext-panel">
+          <h2>Works on</h2>
+          <ul className="ext-sites">{SITES.map((s) => <li key={s}>{s}</li>)}</ul>
+        </div>
+        <div className="ext-panel">
+          <h2>Private by design</h2>
+          <p>
+            The extension reads the page in your browser and only sends the token symbols and addresses it finds to Compass. No page text, no
+            history, no wallet, no tracking. Every number comes from the CoinGecko API through the same engine as this site.{" "}
+            <Link href="/privacy">Privacy policy</Link>
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}

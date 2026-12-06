@@ -47,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="wrap foot">
           <span className="attr">Data by <CgLink /></span>
           <span className="attr">Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView Lightweight Charts</a>. Solana onchain data. Not financial advice.</span>
+          <span className="attr"><a href="/extension">Browser extension</a> · <a href="/privacy">Privacy</a></span>
         </footer>
       </body>
     </html>

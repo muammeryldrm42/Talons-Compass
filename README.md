@@ -19,6 +19,9 @@ Built for **Long Tail: a CoinGecko API Hackathon on Solana** (Superteam Earn).
 - **Honest data:** a timeframe with fewer than 60 candles is shown as `n/a`. Nothing is estimated or filled in.
 - **Fast loads:** a whole list is read on the server in one request (`/api/scan`) and cached on Vercel's CDN for two minutes, refreshing in the background, so most visitors see every read at once. Anything it misses is read token by token.
 
+### Compass Everywhere browser extension (Tools menu)
+A Chrome extension (`extension/`, Manifest V3) that brings the read to the places traders already are. It puts a colored dot after every $CASHTAG and Solana token or pool address on X, DexScreener, Birdeye, Solscan, GeckoTerminal, CoinGecko, Telegram Web, Discord and Reddit: green for Buy, red for Sell, grey for Neutral. Hovering opens a card with price, the read on four timeframes, the plain-language summary, the safety check (GeckoTerminal score, mint and freeze authority, real top 10), smart money, liquidity, and buttons to open Compass or buy on Jupiter. Token pages on DexScreener, Birdeye, Solscan and GeckoTerminal get a corner pill. A cashtag only gets a dot when CoinGecko lists a coin with that symbol whose home chain is Solana, so look-alikes are skipped. It calls one endpoint, `/api/badge?q=<cashtag|mint|pool>`, cached on the CDN, and only asks for dots the reader can see. Install from `/extension` (load unpacked) until the Chrome Web Store listing is live; store text and graphics are in `store/`.
+
 ### Narratives (Tools menu)
 Which stories is Solana trading today? CoinGecko groups DEX tokens into onchain categories: AI agents, cat, dog and frog coins, political coins, launchpads and more. Narratives lists the ones with at least three healthy Solana pools, ranked by how fast their volume is growing (1 hour, 6 hours, 24 hours), with their 24 hour volume, how much of it trades on Solana, and their biggest Solana tokens. The eight hottest get a Compass read: each token is read, and the narrative's read is their average. Headline: "Hottest narrative on Solana: Political Meme, volume +166% in 24 hours."
 
@@ -54,6 +57,7 @@ Star any token (in the table, the wallet or its page) to follow it on the Watchl
 ### 2. Token page
 Clicking any token, in the table, the wallet or the search, opens its own page at `/token/<mint>`:
 - **Header:** token logo, price, 24h change, liquidity, volume, mint (click to copy), pool, and the overall read.
+- **Support and resistance (off by default):** the "Support and resistance" button on the chart draws the nearest prices where that timeframe turned at least twice, as dashed lines numbered from the price outward (R1, S1 nearest), with how many times each was tested and its distance from the price. If no level repeats on one side, the window's low or high is shown as a dotted "range low" or "range high". Computed from the chart's own CoinGecko candles; the strategy engine is untouched.
 - **Plain-language summary:** one or two sentences under the read, built from rules (no AI). For example: "The daily and 4 hour charts read Buy, the 15 minute chart reads Sell. The bigger trend points up, but the short term is pulling back."
 - **Token safety:** GeckoTerminal score, mint and freeze authority, honeypot flag, holder count, the share held by the 10 largest real wallets (liquidity pools, program vaults, burn addresses and exchange wallets left out), how supply is spread (top 10, 11 to 20, 21 to 40, everyone else), developer holdings, official links and a short description.
 - **Price chart:** candlestick and volume chart drawn from CoinGecko OHLCV data. It follows the timeframe tabs above it.
@@ -126,6 +130,7 @@ claude mcp add --transport http talons-compass https://compass-dusky-tau.vercel.
 | `/onchain/networks/solana/trending_pools?include=base_token` | Trending list, with each token's logo |
 | `/coins/markets?category=solana-ecosystem&order=volume_desc` | Top Volume list: CoinGecko-listed Solana tokens, mapped to their deepest pool |
 | `/onchain/search/pools?network=solana&include=base_token` | Token search |
+| `/search`, `/onchain/networks/solana/pools/{pool}` | Browser extension: matching a cashtag to the Solana-native coin with that symbol, and reading a pool address from a DexScreener or GeckoTerminal link |
 | `/onchain/networks/solana/tokens/{mint}/pools?include=base_token` | Deepest pool and logo for a token |
 | `/onchain/categories`, `/onchain/categories/{id}/pools` | Narratives: category volume change and each category's Solana pools |
 | `/insights`, `/news` | Solana AI briefing and the token page news section: CoinGecko's AI coin insights, news and guides |

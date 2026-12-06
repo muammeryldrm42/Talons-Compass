@@ -11,6 +11,7 @@ export const TOOLS = [
   { href: "/smart", label: "Smart money", desc: "The most profitable wallets on any token, whether they still hold, and what they hold now" },
   { href: "/stablecoins", label: "Stablecoin flows", desc: "How much stablecoin money is coming into or leaving Solana, coin by coin" },
   { href: "/treasuries", label: "SOL treasuries", desc: "Public companies holding SOL: cost, profit or loss, mNAV and every purchase" },
+  { href: "/extension", label: "Browser extension", desc: "The Compass read next to every Solana token on X, DexScreener, Birdeye and more" },
 ];
 
 export function ToolsMenu() {

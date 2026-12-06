@@ -210,6 +210,19 @@ export default function DocsPage() {
           </p>
         </section>
 
+        <section id="extension">
+          <h2>Browser extension</h2>
+          <p>
+            The Compass Everywhere extension scans the text of the pages it runs on for cashtags (uppercase, two to ten characters) and base58 strings
+            of 32 to 44 characters, skipping inputs, editable fields and code. Fiat, stablecoins and well known coins from other chains are never looked
+            up. Each match visible on screen sends one request to <code>/api/badge</code>: an address is tried as a token mint, then as a pool; a
+            cashtag goes through CoinGecko search and is accepted only when the matching coin&apos;s home chain is Solana, best market cap rank first.
+            The answer is the same read, summary and pool risk flags as the token page, cached for two minutes on the CDN and three minutes in the
+            extension. Hovering a dot also loads the safety panel and smart money for that token.{" "}
+            <a href="/extension">Install it</a>.
+          </p>
+        </section>
+
         <section id="narratives">
           <h2>Narratives</h2>
           <p>
@@ -293,6 +306,17 @@ export default function DocsPage() {
           </p>
         </section>
 
+        <section id="levels">
+          <h2>Support and resistance</h2>
+          <p>
+            Turned on from the chart, levels come from the candles of the timeframe on screen. A swing high or low is a candle higher or lower than the
+            three or four candles on each side. Swing points within a tolerance of 0.6 times the average true range (at least 0.4% of the price) are
+            grouped, and a group needs two or more points to count. The three nearest levels on each side of the price are drawn. When no level repeats
+            on one side, the lowest low or highest high of the window is shown instead and labelled as a range edge. Levels describe where the price
+            turned before; they are not a forecast.
+          </p>
+        </section>
+
         <section id="sectors">
           <h2>Sectors</h2>
           <p>
@@ -323,6 +347,7 @@ export default function DocsPage() {
                 <tr><td><code>/onchain/networks/solana/trending_pools</code></td><td>Trending list</td></tr>
                 <tr><td><code>/coins/markets?category=solana-ecosystem&amp;order=volume_desc</code></td><td>Top volume list (CoinGecko-listed tokens only)</td></tr>
                 <tr><td><code>/onchain/search/pools</code></td><td>Search</td></tr>
+                <tr><td><code>/search</code>, <code>/onchain/networks/solana/pools/&#123;pool&#125;</code></td><td>Browser extension: cashtag to Solana-native coin, pool links to tokens</td></tr>
                 <tr><td><code>/onchain/networks/solana/tokens/&#123;mint&#125;/pools</code></td><td>Deepest pool for a token</td></tr>
                 <tr><td><code>/onchain/networks/solana/tokens/multi/&#123;mints&#125;</code></td><td>Wallet holdings: price, name and pool</td></tr>
                 <tr><td><code>/coins/markets?category=xstocks-ecosystem</code></td><td>Tokenized stocks</td></tr>
