@@ -100,9 +100,10 @@
     card.append(rows);
 
     const btns = el("div", "btns");
-    const open = el("a", "btn ink", "Open in Compass"); open.href = d.url; open.target = "_blank"; open.rel = "noopener";
+    const open = el("a", "btn ink", "Open"); open.href = d.url; open.target = "_blank"; open.rel = "noopener";
     const buy = el("a", "btn", "Buy on Jupiter"); buy.href = "https://jup.ag/swap/SOL-" + d.mint; buy.target = "_blank"; buy.rel = "noopener noreferrer";
-    btns.append(open, buy); card.append(btns);
+    const check = el("a", "btn", "Full check"); check.href = d.url.replace(/\/token\/.*/, "/check?q=" + d.mint); check.target = "_blank"; check.rel = "noopener";
+    btns.append(open, check, buy); card.append(btns);
     const foot = el("div", "foot"); foot.append(el("span", null, "Talons Compass"), el("span", null, "Data by CoinGecko API")); card.append(foot);
     root.append(card);
     return card;

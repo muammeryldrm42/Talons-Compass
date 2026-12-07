@@ -91,6 +91,9 @@ const ENDPOINTS: [string, string][] = [
   ["/onchain/networks/solana/pools/{pool}", "Reading a pool address from a DexScreener or GeckoTerminal link"],
   ["/onchain/networks/solana/pools?sort=h24_volume_usd_desc", "DEX share: the 200 busiest pools"],
   ["/onchain/search/pools", "Token search"],
+  ["wss://stream.coingecko.com/v1 (OnchainNewToken)", "Live launches: new tokens and graduations as they happen"],
+  ["/onchain/networks/solana/pools/{pool}/liquidity_events", "Live launches: liquidity pulled out of a new pool"],
+  ["/onchain/networks/solana/new_pools", "Live launches: fallback when the stream can't be reached"],
   ["/onchain/pools/megafilter", "Screener, Fresh and safe, and Launchpads (each launchpad is its own DEX id)"],
   ["/onchain/networks/solana/tokens/{mint}/info", "Safety: GeckoTerminal score, mint and freeze authority, honeypot flag, holders, links"],
   ["/onchain/networks/solana/tokens/{mint}/top_holders", "The 10 largest real wallets"],
@@ -99,6 +102,10 @@ const ENDPOINTS: [string, string][] = [
   ["/onchain/wallets/{address}/pnl, /balances, /networks/solana/wallets/{address}/trades", "Smart money wallet view"],
   ["/onchain/categories, /onchain/categories/{id}/pools", "Narratives"],
   ["/coins/markets", "Top volume, Sectors, Stocks, Distance from high, New on CoinGecko prices, stablecoin peg check"],
+  ["/onchain/networks/solana/tokens/{mint}/holders_chart", "Holder growth: holder count over 7 days"],
+  ["/coins/{id}/supply_breakdown", "Insider wallets: the wallets holding non-circulating supply"],
+  ["/onchain/networks/solana/wallets/{address}/transfers", "Insider wallets: what those wallets did with the token in 30 days"],
+  ["/derivatives/underlyings", "Futures: open interest, its change, funding and volume per Solana token"],
   ["/coins/top_gainers_losers", "Gainers and Losers"],
   ["/coins/list?include_platform=true", "Mapping coins to Solana mints and their home chain"],
   ["/coins/list/new, /coins/{id}", "New on CoinGecko"],
@@ -220,17 +227,21 @@ export default function DocsPage() {
           </ul>
           <h3>New tokens</h3>
           <ul>
+            <li><a href="/launches">Live launches</a>: new Solana tokens as they launch, with rug signs as they trade.</li>
             <li><a href="/fresh">Fresh and safe</a>: launches from the last 24 hours, safety checked, with every reason written out.</li>
             <li><a href="/new-listings">New on CoinGecko</a>: Solana-native tokens CoinGecko listed this week.</li>
             <li><a href="/launchpads">Launchpads</a>: Pump.fun, LetsBonk, Meteora DBC and Boop.fun compared, including how many launches survive a day.</li>
           </ul>
           <h3>Trader tools</h3>
           <ul>
+            <li><a href="/check">Check before buying</a>: paste a contract and your trade size for one report on what could go wrong.</li>
+            <li><a href="/plan">Position planner</a>: take-profit and stop levels from the chart, sized to the risk you accept.</li>
+            <li><a href="/positions">Your positions</a>: alerts when a plan&apos;s target or stop is hit, or a token starts to look like a rug.</li>
             <li><a href="/multi">Multi chart</a>, <a href="/smart">Smart money</a> and the <a href="/briefing">Solana AI briefing</a>.</li>
           </ul>
           <h3>Market</h3>
           <ul>
-            <li><a href="/daily">Compass Daily</a>, <a href="/searched">Most searched</a>, <a href="/narratives">Narratives</a>, <a href="/dexes">DEX share</a>, <a href="/ath">Distance from high</a>,{" "}
+            <li><a href="/daily">Compass Daily</a>, <a href="/searched">Most searched</a>, <a href="/narratives">Narratives</a>, <a href="/holders">Holder growth</a>, <a href="/dilution">Supply and dilution</a>, <a href="/insiders">Insider wallets</a>, <a href="/futures">Futures</a>, <a href="/dexes">DEX share</a>, <a href="/ath">Distance from high</a>,{" "}
               <a href="/stablecoins">Stablecoin flows</a> and <a href="/treasuries">SOL treasuries</a>.</li>
           </ul>
           <h3>Everywhere else</h3>
@@ -291,6 +302,60 @@ export default function DocsPage() {
           <p>The sections below explain how every tool picks its tokens, what it counts and where its limits are.</p>
         </section>
 
+        <section id="launches">
+          <h2>Live launches</h2>
+          <p>
+            The page opens a server-sent event stream from <code>/api/launches/stream</code>. That route connects to CoinGecko&apos;s WebSocket
+            (<code>wss://stream.coingecko.com/v1</code>), subscribes to the <code>OnchainNewToken</code> channel filtered to Solana, and passes on
+            each <code>launchpad_new</code>, <code>launchpad_graduated</code> and <code>dex_new</code> event. The key stays on the server. Each
+            connection lasts 50 seconds and the browser reconnects on its own. If the WebSocket can&apos;t be reached within 6 seconds, the same route polls
+            the newest Solana pools every 10 seconds instead, and the page says which mode it is in.
+          </p>
+          <p>
+            Each card is checked 40 seconds after launch and then every 90 seconds for 15 minutes: the pool (liquidity, volume, buyers and sellers), token
+            info (mint and freeze authority, honeypot flag) and the pool&apos;s liquidity removals over $100. Liquidity counts as pulled when removals add
+            up to half or more of what the pool held. Counters count each token once since the page was opened.
+          </p>
+        </section>
+
+        <section id="check">
+          <h2>Check before buying</h2>
+          <p>
+            The report resolves the input the same way as the browser extension, then runs nine checks on the token&apos;s deepest pool. Mint authority,
+            freeze authority and the honeypot flag come from onchain token info; a failure on any of the three marks the report as red flags. The 10
+            largest real wallets leave out pools, exchanges and burn addresses (30% or more is a caution, 50% fails). Liquidity under $50K is a caution,
+            under $10K fails. Price impact treats the pool as constant product: buying $A against $R on the quote side (half the liquidity) pays about
+            A / R above the current price, so under 1% passes and 3% or more fails; concentrated liquidity pools and Jupiter routing are usually better
+            than this estimate, and pool fees come on top. Trading quality fails on fake volume or one-sided trading. Smart money looks at the 20 most
+            profitable wallets: half or more still holding passes, under a quarter fails. A Buy read passes, Neutral is a caution, Sell fails. Sniper and
+            bundle wallets are not reported by CoinGecko and are not checked. Cached for 1 minute.
+          </p>
+        </section>
+
+        <section id="plan">
+          <h2>Position planner</h2>
+          <p>
+            The planner finds support and resistance on the 1h and 4h charts (prices where the chart turned at least twice) and measures them from the
+            entry, the current price unless one is given. The stop sits 0.5% under the nearest support between 1.5% and 25% below the entry, or a fixed
+            15% below when there is none. The first target is the nearest resistance at least 1.5% above the entry, the second the next one at least 1%
+            higher; with no resistance the targets are 2 and 3 times the risk. Half is sold at each target, so risk to reward is the average of the two
+            gains over the distance to the stop. The size is the dollars at risk divided by that distance, capped at the bankroll. Exit slippage uses the
+            same constant-product estimate as Check before buying.
+          </p>
+        </section>
+
+        <section id="positions">
+          <h2>Your positions</h2>
+          <p>
+            A watched position keeps its plan (entry, size, targets, stop) and the token&apos;s state when watching began, in the browser&apos;s local storage.
+            Once a minute, while a Compass tab is open, the page asks <code>/api/watch</code> for the token&apos;s price, liquidity, authorities, honeypot
+            flag, real top 10 share, pool flags, smart money and read, and compares. An alert fires once when the price crosses a target or the stop,
+            liquidity falls 30% below its high since watching began, mint or freeze authority turns back on, the honeypot flag appears, the 10 largest
+            real wallets gain 10 points, a new pool flag appears, five or more of the most profitable wallets sell out, or the overall or 4 hour read turns
+            to or from Sell. Nothing is sent anywhere else, and alerts stop when every Compass tab is closed.
+          </p>
+        </section>
+
         <section id="searched">
           <h2>Most searched</h2>
           <p>
@@ -317,6 +382,46 @@ export default function DocsPage() {
             The list comes from CoinGecko markets for the Solana ecosystem, by market cap, kept to coins whose home chain is Solana, without stablecoins
             and wrapped tokens, over $10M market cap. Distance is CoinGecko&apos;s all-time-high change; &ldquo;back to high&rdquo; is the all-time high
             divided by the price. Reads load token by token from the same endpoint as the browser extension. Cached for 10 minutes.
+          </p>
+        </section>
+
+        <section id="holders">
+          <h2>Holder growth and dilution</h2>
+          <p>
+            Holder growth reads CoinGecko&apos;s onchain holder history (7 days, in beta) for up to 60 trending and most traded Solana tokens. The change
+            over 24 hours compares the latest count with the last point at least a day earlier; the 7 day change uses the first point when the history
+            covers six days or more. Tokens without history are left out. Supply and dilution uses CoinGecko markets: circulating supply over total supply
+            (max supply when total is missing), and fully diluted value over market cap. Under 50% circulating or a ratio of 3x or more is flagged.
+            Tokens under $5M market cap or without a verified circulating supply are left out. Both are cached for 30 minutes.
+          </p>
+          <p>
+            Every token page also has a link preview image: the logo, price, 24 hour change and the read on all four timeframes, drawn on the server when
+            the link is shared and cached for 10 minutes.
+          </p>
+        </section>
+
+        <section id="insiders">
+          <h2>Insider wallets</h2>
+          <p>
+            For the 80 largest Solana-native tokens, Compass asks CoinGecko&apos;s supply breakdown for the wallets that hold non-circulating supply and keeps
+            those with Solana addresses; coins without a breakdown are remembered for 6 hours. For each token with wallets, the 6 largest are checked with
+            onchain transfers by wallet, filtered to the token, over the last 30 days. A move out goes to another insider wallet, to an exchange (when the
+            receiver is labelled as an exchange among the token&apos;s 40 largest holders) or elsewhere. Supply leaving means moves out of the insider set add
+            up to 1% of total supply or more, or any amount went to an exchange; moves only between insider wallets are shown as moving between insiders.
+            Dollar values use the coin&apos;s current price. The transfer data has no address labels, so exchange deposits that aren&apos;t among the top
+            holders show as other addresses. Cached for 30 minutes.
+          </p>
+        </section>
+
+        <section id="futures">
+          <h2>Futures</h2>
+          <p>
+            The list asks CoinGecko&apos;s derivatives data per underlying coin for SOL and every Solana-native coin in the Solana ecosystem category, and
+            keeps those with open interest. Open interest, its 1 hour and 24 hour change, funding and futures volume are CoinGecko&apos;s totals across the
+            exchanges it tracks. CoinGecko doesn&apos;t say whether funding comes as a percent or a fraction; when the middle value is under 0.002 it is
+            read as a fraction and shown as a percent. Funding of +0.02% or more counts as crowded long and -0.01% or less as crowded short; with a Sell or
+            Buy read against it, the token is flagged. An open interest rise of 25% or more in 24 hours is noted. There is no liquidation data in the API, so
+            none is shown. Cached for 5 minutes.
           </p>
         </section>
 
@@ -512,9 +617,9 @@ export default function DocsPage() {
             <li>the direction table, token lists, tokenized stocks, search and watchlist</li>
             <li>the token page: chart, signal arrows, support and resistance, summary, safety panel and Jupiter swap</li>
             <li>the wallet read, Solana map, Sectors and Screener</li>
-            <li>Fresh and safe, New on CoinGecko and Launchpads</li>
-            <li>Multi chart, Smart money and the Solana AI briefing</li>
-            <li>Compass Daily, Most searched, Narratives, DEX share, Distance from high, Stablecoin flows and SOL treasuries</li>
+            <li>Live launches, Fresh and safe, New on CoinGecko and Launchpads</li>
+            <li>Check before buying, the Position planner, the position watcher, Multi chart, Smart money and the Solana AI briefing</li>
+            <li>Compass Daily, Most searched, Narratives, Holder growth, Supply and dilution, Insider wallets, Futures, DEX share, Distance from high, Stablecoin flows and SOL treasuries</li>
             <li>the read band, the grouped Tools menu and the browser extension</li>
             <li>the MCP server, the backtest engine and this page</li>
           </ul>

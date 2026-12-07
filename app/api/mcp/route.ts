@@ -251,6 +251,40 @@ async function callTool(name: string, args: any, origin: string): Promise<any> {
       };
     }
 
+    case "check_before_buy": {
+      const t = String(args.token || "").trim();
+      const q = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t) ? t : `$${t.replace(/^\$/, "").toUpperCase()}`;
+      const amount = Math.min(10_000_000, Math.max(1, Math.round(Number(args.usd) || 500)));
+      const d = await api(origin, `/api/check?q=${encodeURIComponent(q)}&usd=${amount}`);
+      if (!d.found) return { found: false, note: d.reason === "stablecoin" ? "That is a stablecoin." : `No Solana token found for ${t}.` };
+      return {
+        summary: `${d.symbol}: ${d.passed} of ${d.total} checks passed for a $${amount} buy (${d.verdict.replace("-", " ")}).`,
+        token: { symbol: d.symbol, mint: d.mint, pool: d.pool, priceUsd: d.price, change24hPct: d.change24h },
+        checks: Object.fromEntries(d.checks.map((c: any) => [c.key, { result: c.state, value: c.value, note: c.note }])),
+        levels1h: d.levels, poolAgeDays: d.ageDays === null ? null : Math.round(d.ageDays * 10) / 10, listedOnCoinGecko: d.listed, latestNews: d.news,
+        links: d.links,
+        notChecked: "Sniper and bundle wallets are not reported by CoinGecko and are not checked. Not financial advice.",
+      };
+    }
+
+    case "get_futures": {
+      const d = await api(origin, `/api/futures`);
+      const n = Math.min(50, Math.max(1, Number(args.limit) || 15));
+      const list = (d.tokens || []).slice(0, n);
+      const reads = await Promise.all(list.map((t: any) => (t.mint ? api(origin, `/api/badge?q=${t.mint}`).catch(() => null) : null)));
+      const withF = (d.tokens || []).filter((t: any) => t.funding !== null);
+      return {
+        summary: `${withF.filter((t: any) => t.funding > 0).length} of ${withF.length} Solana tokens with futures have positive funding (longs paying shorts).`,
+        tokens: list.map((t: any, i: number) => {
+          const r = reads[i]?.read?.dir || null;
+          const crowd = t.funding !== null && t.funding >= 0.02 && r === "bearish" ? "crowded long, chart reads Sell" : t.funding !== null && t.funding <= -0.01 && r === "bullish" ? "crowded short, chart reads Buy" : null;
+          return { symbol: reads[i]?.symbol || t.symbol, mint: t.mint, openInterestUsd: t.openInterest, openInterestChange24hPct: t.oiChange24h, fundingPct: t.funding, futuresVolumeUsd: t.volume, compassRead: r, warning: crowd };
+        }),
+        note: "CoinGecko aggregates across exchanges; it has no liquidation data. Not financial advice.",
+        page: `${origin}/futures`,
+      };
+    }
+
     case "get_fresh_tokens": {
       const d = await api(origin, `/api/fresh`);
       const v = ["safe", "caution", "danger", "all"].includes(args.verdict) ? args.verdict : "safe";

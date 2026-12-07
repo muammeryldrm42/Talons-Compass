@@ -11,6 +11,9 @@ import { StarButton } from "@/components/StarButton";
 import { TokenLogo } from "@/components/TokenLogo";
 import { DirResult, CALL, TfTabs, Breakdown } from "@/components/Reads";
 import { SafetyPanel } from "@/components/SafetyPanel";
+import { FuturesBox } from "@/components/FuturesBox";
+import { InsiderBox } from "@/components/InsiderBox";
+import { SupplyBox } from "@/components/SupplyBox";
 import { InsightsPanel } from "@/components/InsightsPanel";
 import { readSummary } from "@/lib/summary";
 
@@ -125,11 +128,20 @@ export default function TokenPage({ params }: { params: { mint: string } }) {
           </section>
 
           <SafetyPanel mint={mint} isStock={!!token.stockName} />
+          {!token.stockName && <SupplyBox mint={mint} symbol={token.symbol} />}
+          {!token.stockName && <InsiderBox mint={mint} symbol={token.symbol} />}
+          {!token.stockName && <FuturesBox mint={mint} symbol={token.symbol} read={readState === "ready" && read?.overall?.tfAvailable ? read.overall.dir : null} />}
           <InsightsPanel mint={mint} symbol={token.symbol} />
           <div className="sm-link">
             <span>Who is making money on {token.symbol}, and are they still in?</span>
             <Link className="btn" href={`/smart?token=${mint}`}>Open smart money</Link>
           </div>
+          {!token.stockName && (
+            <div className="sm-link">
+              <span>Thinking of buying {token.symbol}? Every check and what your trade does to the price, in one report.</span>
+              <Link className="btn" href={`/check?q=${mint}`}>Check before buying</Link>
+            </div>
+          )}
 
           <section className="tok-read" id="read">
             {readState === "loading" && <div className="muted loading">Running the strategies on every timeframe</div>}

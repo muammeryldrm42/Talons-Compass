@@ -64,6 +64,16 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { token: { type: "string", description: "Symbol, name or Solana mint address." }, limit: { type: "number", description: "Wallets to return, 1 to 20. Default 10." } }, required: ["token"], additionalProperties: false },
   },
   {
+    name: "check_before_buy",
+    description: "One report before buying a Solana token for a given trade size: mint and freeze authority, honeypot flag, share of the 10 largest real wallets, liquidity, estimated price impact of the trade, trading quality (fake volume, one-sided trading), whether the most profitable wallets still hold, and the Compass read. Also the nearest support and resistance on the 1h chart, pool age, CoinGecko listing and the latest news.",
+    inputSchema: { type: "object", properties: { token: { type: "string", description: "Solana token mint, pool address or symbol (like WIF)" }, usd: { type: "number", description: "Trade size in US dollars. Default 500." } }, required: ["token"], additionalProperties: false },
+  },
+  {
+    name: "get_futures",
+    description: "Leverage on Solana tokens that have futures: open interest in USD, its 1h and 24h change, funding rate (percent per funding period, positive means longs pay shorts) and futures volume, aggregated by CoinGecko across exchanges. Flags tokens where the crowd leans against the Compass read (crowded long with a Sell read, crowded short with a Buy read).",
+    inputSchema: { type: "object", properties: { limit: { type: "number", description: "Tokens to return, 1 to 50. Default 15." } }, additionalProperties: false },
+  },
+  {
     name: "get_fresh_tokens",
     description: "Solana tokens launched in the last 24 hours (first pool under a day old, $10K+ liquidity and volume, not yet listed on CoinGecko), each run through a safety check: mint and freeze authority, honeypot flag, fake volume or one-sided trading, liquidity, and the share of the 10 largest real wallets. Tokens that pass get the Compass read when they have enough history.",
     inputSchema: { type: "object", properties: { verdict: { type: "string", enum: ["safe", "caution", "danger", "all"], description: "safe: passed every check (default). caution: one open question. danger: failed a check." }, limit: { type: "number", description: "Tokens to return, 1 to 30. Default 10." } }, additionalProperties: false },

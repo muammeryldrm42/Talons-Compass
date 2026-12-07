@@ -8,6 +8,7 @@ type Tool = { href: string; label: string; desc: string };
 export const TOOL_GROUPS: { title: string; col: 0 | 1; tools: Tool[] }[] = [
   {
     title: "New tokens", col: 0, tools: [
+      { href: "/launches", label: "Live launches", desc: "Every new Solana token the moment it launches, checked for rug signs as it trades" },
       { href: "/fresh", label: "Fresh and safe", desc: "Launched in the last 24 hours, safety checked, read once they have history" },
       { href: "/new-listings", label: "New on CoinGecko", desc: "Solana tokens CoinGecko listed this week, with checks and reads" },
       { href: "/launchpads", label: "Launchpads", desc: "Pump.fun, LetsBonk, Meteora DBC, Boop.fun: pace, volume, survival" },
@@ -15,6 +16,9 @@ export const TOOL_GROUPS: { title: string; col: 0 | 1; tools: Tool[] }[] = [
   },
   {
     title: "Trader tools", col: 0, tools: [
+      { href: "/check", label: "Check before buying", desc: "Paste a contract and your trade size: one report on safety, holders, price impact and the read" },
+      { href: "/plan", label: "Position planner", desc: "Take-profit and stop levels from the chart, and a position size from your risk" },
+      { href: "/positions", label: "Your positions", desc: "Alerts when a target or stop is hit, or a token starts to look like a rug" },
       { href: "/multi", label: "Multi chart", desc: "Up to four charts side by side, each with its Compass read" },
       { href: "/smart", label: "Smart money", desc: "The most profitable wallets on a token, and whether they still hold" },
       { href: "/briefing", label: "Solana AI briefing", desc: "CoinGecko's AI insights and news, with a read on every token named" },
@@ -30,6 +34,10 @@ export const TOOL_GROUPS: { title: string; col: 0 | 1; tools: Tool[] }[] = [
       { href: "/daily", label: "Compass Daily", desc: "Today's Solana market in one report, with an X thread and share image" },
       { href: "/searched", label: "Most searched", desc: "What people search on CoinGecko right now, next to the Compass read" },
       { href: "/narratives", label: "Narratives", desc: "Which stories Solana trades today: AI, cats, dogs, politics" },
+      { href: "/holders", label: "Holder growth", desc: "Solana tokens gaining or losing holders this week, with the read" },
+      { href: "/dilution", label: "Supply and dilution", desc: "How much of each token's supply isn't circulating yet" },
+      { href: "/insiders", label: "Insider wallets", desc: "What team, treasury and investor wallets did with their supply in the last 30 days" },
+      { href: "/futures", label: "Futures", desc: "Open interest and funding on Solana tokens, and when the crowd bets against the chart" },
       { href: "/dexes", label: "DEX share", desc: "Which Solana DEX gets the volume, and who is gaining now" },
       { href: "/ath", label: "Distance from high", desc: "How far big Solana tokens are from their all-time high" },
       { href: "/stablecoins", label: "Stablecoin flows", desc: "Stablecoin money coming into or leaving Solana" },

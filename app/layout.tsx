@@ -6,9 +6,14 @@ import { ToolsMenu } from "@/components/ToolsMenu";
 import { Ticker } from "@/components/Ticker";
 import Script from "next/script";
 
+const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://compass-dusky-tau.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: "Talons Compass | Buy or sell read for every Solana token",
   description: "270+ trading strategies vote Buy or Sell on Solana tokens and tokenized stocks. Powered by CoinGecko API.",
+  openGraph: { siteName: "Talons Compass", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 5 };

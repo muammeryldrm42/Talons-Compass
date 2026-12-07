@@ -8,7 +8,7 @@ import { nativeCoinsForSymbol } from "@/lib/insights";
 export const ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 export const SYMBOL = /^\$?[A-Za-z][A-Za-z0-9]{0,11}$/;
 
-async function fromAddress(addr: string): Promise<PoolRow | null> {
+export async function fromAddress(addr: string): Promise<PoolRow | null> {
   // A token mint first, then a pool address (DexScreener and GeckoTerminal links use pools)
   const asMint = await topPoolForMint(addr).catch(() => null);
   if (asMint && (asMint.mint === addr || addr === WSOL_MINT)) return asMint;
@@ -20,7 +20,7 @@ async function fromAddress(addr: string): Promise<PoolRow | null> {
   return asMint;
 }
 
-async function fromSymbol(sym: string): Promise<PoolRow | null> {
+export async function fromSymbol(sym: string): Promise<PoolRow | null> {
   const s = sym.replace(/^\$/, "").toUpperCase();
   if (s === "SOL") return topPoolForMint(WSOL_MINT);
   // Only coins CoinGecko lists with Solana as their home chain: a cashtag never
