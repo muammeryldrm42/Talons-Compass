@@ -5,6 +5,43 @@ import { findLevels, Level } from "@/lib/levels";
 
 interface Candle { time: number; open: number; high: number; low: number; close: number; volume: number }
 interface Marker { time: number; side: "buy" | "sell"; score: number }
+interface NewsItem { title: string; url: string; source: string; postedAt: string }
+interface NewsGroup { time: number; items: NewsItem[]; after24: number | null; since: number | null }
+
+// Candles that make up 24 hours on each timeframe
+const DAY_BARS: Record<string, number> = { "15m": 96, "1h": 24, "4h": 6, "1d": 1 };
+
+// Puts each story on the candle it was published in, and measures the move that followed
+function placeNews(news: NewsItem[], candles: Candle[], tf: string): { groups: NewsGroup[]; outside: number } {
+  if (!candles.length) return { groups: [], outside: news.length };
+  const step = candles.length > 1 ? candles[1].time - candles[0].time : 3600;
+  const first = candles[0].time, last = candles[candles.length - 1].time + step;
+  const by = new Map<number, NewsItem[]>();
+  let outside = 0;
+  for (const n of news) {
+    const t = Math.floor(Date.parse(n.postedAt) / 1000);
+    if (!Number.isFinite(t) || t < first || t >= last) { outside++; continue; }
+    let lo = 0, hi = candles.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (candles[mid].time <= t) lo = mid; else hi = mid - 1; }
+    const k = candles[lo].time;
+    if (!by.has(k)) by.set(k, []);
+    by.get(k)!.push(n);
+  }
+  const idx = new Map(candles.map((c, i) => [c.time, i]));
+  const end = candles[candles.length - 1].close;
+  const groups = [...by.entries()].sort((a, b) => a[0] - b[0]).map(([time, items]) => {
+    const i = idx.get(time)!, base = candles[i].close;
+    const j = i + (DAY_BARS[tf] || 24);
+    return {
+      time, items,
+      after24: j < candles.length && base > 0 ? (candles[j].close / base - 1) * 100 : null,
+      since: base > 0 ? (end / base - 1) * 100 : null,
+    };
+  });
+  return { groups, outside };
+}
+const pctTxt = (n: number | null) => (n === null ? "not 24 hours yet" : `${n >= 0 ? "+" : ""}${n.toFixed(Math.abs(n) >= 100 ? 0 : 1)}%`);
+const whenTxt = (t: number, tf: string) => new Date(t * 1000).toLocaleString("en-US", tf === "1d" ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
 // Chart colors come from the page theme (light or dark)
 function themeColors() {
@@ -23,7 +60,7 @@ function precisionFor(p: number) {
   return Math.min(10, Math.max(4, -Math.floor(Math.log10(p)) + 3));
 }
 
-export function PriceChart({ pool, mint, tf, symbol, height = 340 }: { pool: string; mint: string; tf: string; symbol: string; height?: number }) {
+export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = false }: { pool: string; mint: string; tf: string; symbol: string; height?: number; compact?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const dataRef = useRef<Candle[] | null>(null);
@@ -36,6 +73,12 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340 }: { pool: str
   const [showLevels, setShowLevels] = useState(false); // off until the user turns them on
   const linesRef = useRef<IPriceLine[]>([]);
   const showRef = useRef(false);
+  const [news, setNews] = useState<NewsItem[] | null>(null);
+  const [placed, setPlaced] = useState<{ groups: NewsGroup[]; outside: number }>({ groups: [], outside: 0 });
+  const [showNews, setShowNews] = useState(true);
+  const groupsRef = useRef<Map<number, NewsGroup>>(new Map());
+  const showNewsRef = useRef(true);
+  const [tip, setTip] = useState<{ x: number; y: number; g: NewsGroup } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -85,17 +128,46 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340 }: { pool: str
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pool, mint, tf]);
 
+  // CoinGecko news about this token, placed on the candles they came out in
+  useEffect(() => {
+    if (compact) return;
+    let alive = true;
+    fetch(`/api/insights?mint=${mint}`).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!alive) return;
+      const items: NewsItem[] = ((d?.news || []) as any[])
+        .filter((n) => n.type !== "guide" && n.title && n.url && n.postedAt)
+        .map((n) => ({ title: n.title, url: n.url, source: n.source || "", postedAt: n.postedAt }));
+      setNews(items);
+    }).catch(() => alive && setNews([]));
+    return () => { alive = false; };
+  }, [mint, compact]);
+
+  function placeAll() {
+    const data = dataRef.current;
+    if (!news || !data?.length) { groupsRef.current = new Map(); setPlaced({ groups: [], outside: 0 }); return; }
+    const p = placeNews(news, data, tf);
+    groupsRef.current = new Map(p.groups.map((g) => [g.time, g]));
+    setPlaced(p);
+    applyMarkers();
+  }
+  useEffect(() => { placeAll(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [news, state, tf]);
+  useEffect(() => { showNewsRef.current = showNews; setTip(null); applyMarkers(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [showNews]);
+
   function applyMarkers() {
-    const series = seriesRef.current, list = markersRef.current, data = dataRef.current;
-    if (!series || !list || !data?.length) return;
+    const series = seriesRef.current, list = markersRef.current || [], data = dataRef.current;
+    if (!series || !data?.length) return;
     const c = themeColors();
     const shown = new Set(data.map((d) => d.time));
+    const newsMarks: SeriesMarker<Time>[] = showNewsRef.current
+      ? [...groupsRef.current.values()].map((g) => ({ time: g.time as UTCTimestamp, position: "aboveBar", color: c.brass, shape: "circle", text: "" }))
+      : [];
     const ms: SeriesMarker<Time>[] = list
       .filter((m) => shown.has(m.time))
       .map((m) => m.side === "buy"
-        ? { time: m.time as UTCTimestamp, position: "belowBar", color: c.up, shape: "arrowUp", text: "Buy" }
-        : { time: m.time as UTCTimestamp, position: "aboveBar", color: c.down, shape: "arrowDown", text: "Sell" });
-    series.setMarkers(ms);
+        ? { time: m.time as UTCTimestamp, position: "belowBar", color: c.up, shape: "arrowUp", text: compact ? "" : "Buy" }
+        : { time: m.time as UTCTimestamp, position: "aboveBar", color: c.down, shape: "arrowDown", text: compact ? "" : "Sell" });
+    // Markers must be in time order
+    series.setMarkers([...ms, ...newsMarks].sort((a, b) => (a.time as number) - (b.time as number)));
   }
 
   // Redraw with the new colors when the theme changes
@@ -130,6 +202,11 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340 }: { pool: str
     vol.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     vol.setData(candles.map((c) => ({ time: c.time as UTCTimestamp, value: c.volume, color: c.close >= c.open ? "rgba(12,127,98,0.28)" : "rgba(192,53,72,0.28)" })));
     chart.timeScale().fitContent();
+    chart.subscribeCrosshairMove((param) => {
+      const g = param.time !== undefined ? groupsRef.current.get(param.time as number) : undefined;
+      if (!g || !param.point || !showNewsRef.current) { setTip(null); return; }
+      setTip({ x: param.point.x, y: param.point.y, g });
+    });
     chartRef.current = chart;
     linesRef.current = [];
     applyMarkers();
@@ -164,12 +241,17 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340 }: { pool: str
   useEffect(() => { showRef.current = showLevels; applyLevels(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [showLevels]);
 
   return (
-    <div className="chart">
+    <div className={`chart ${compact ? "chart-compact" : ""}`}>
       <div className="chart-head">
         <span><b>{symbol}</b> in USD, {tf} candles</span>
         {levels.length > 0 && (
           <button className={`btn lv-toggle ${showLevels ? "lv-on" : ""}`} aria-pressed={showLevels} onClick={() => setShowLevels((v) => !v)}>
             Support and resistance
+          </button>
+        )}
+        {!compact && placed.groups.length > 0 && (
+          <button className={`btn lv-toggle ${showNews ? "lv-on" : ""}`} aria-pressed={showNews} onClick={() => setShowNews((v) => !v)}>
+            News ({placed.groups.reduce((a, g) => a + g.items.length, 0)})
           </button>
         )}
         <span className="attr">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">Coingecko API</a></span>
@@ -183,9 +265,18 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340 }: { pool: str
             {state === "error" && <span>Couldn&apos;t load the chart: {msg}.</span>}
           </div>
         )}
+        {tip && (
+          <div className="news-tip" role="tooltip" style={{ left: Math.min(Math.max(8, tip.x - 150), (box.current?.clientWidth || 600) - 308), top: Math.max(8, tip.y - 20) }}>
+            <span className="faint">{whenTxt(tip.g.time, tf)}</span>
+            {tip.g.items.slice(0, 3).map((n) => <b key={n.url}>{n.title}{n.source ? <span className="faint"> · {n.source}</span> : null}</b>)}
+            {tip.g.items.length > 3 && <span className="faint">and {tip.g.items.length - 3} more</span>}
+            <span className="news-move">Next 24h <em className={(tip.g.after24 ?? 0) >= 0 ? "up" : "down"}>{pctTxt(tip.g.after24)}</em> · Since then <em className={(tip.g.since ?? 0) >= 0 ? "up" : "down"}>{pctTxt(tip.g.since)}</em></span>
+          </div>
+        )}
       </div>
-      <div className="chart-legend">
+      {!compact && <div className="chart-legend">
         <span className="up">▲ Buy</span> <span className="down">▼ Sell</span>{" "}
+        {showNews && placed.groups.length > 0 && <><span className="news-dot">● News, hover or tap for the story</span>{" "}</>}
         {sig.state === "loading" && <span className="loading">Reading past signals for {tf}</span>}
         {sig.state === "ready" && (
           <span>
@@ -194,8 +285,25 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340 }: { pool: str
           </span>
         )}
         {sig.state === "error" && <span>Past signals couldn&apos;t load right now.</span>}
-      </div>
-      {showLevels && state === "ready" && <LevelsSummary levels={levels} tf={tf} precision={precisionFor(dataRef.current?.[dataRef.current.length - 1]?.close || 1)} />}
+      </div>}
+      {!compact && showNews && state === "ready" && (placed.groups.length > 0 || placed.outside > 0) && (
+        <div className="news-list">
+          {placed.groups.length > 0 && <b>News on this chart, and what the price did next</b>}
+          <ul>
+            {[...placed.groups].reverse().flatMap((g) => g.items.map((n) => (
+              <li key={n.url}>
+                <span className="faint num">{whenTxt(g.time, tf)}</span>
+                <a href={n.url} target="_blank" rel="noopener noreferrer">{n.title}</a>
+                <span className="num">24h after <em className={(g.after24 ?? 0) >= 0 ? "up" : "down"}>{pctTxt(g.after24)}</em></span>
+              </li>
+            ))).slice(0, 8)}
+          </ul>
+          {placed.outside > 0 && (
+            <span className="faint">{placed.outside} older {placed.outside === 1 ? "story is" : "stories are"} from before this {tf} chart{tf !== "1d" ? "; the 1d chart reaches further back" : ""}.</span>
+          )}
+        </div>
+      )}
+      {!compact && showLevels && state === "ready" && <LevelsSummary levels={levels} tf={tf} precision={precisionFor(dataRef.current?.[dataRef.current.length - 1]?.close || 1)} />}
     </div>
   );
 }

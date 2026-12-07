@@ -64,6 +64,11 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { token: { type: "string", description: "Symbol, name or Solana mint address." }, limit: { type: "number", description: "Wallets to return, 1 to 20. Default 10." } }, required: ["token"], additionalProperties: false },
   },
   {
+    name: "get_fresh_tokens",
+    description: "Solana tokens launched in the last 24 hours (first pool under a day old, $10K+ liquidity and volume, not yet listed on CoinGecko), each run through a safety check: mint and freeze authority, honeypot flag, fake volume or one-sided trading, liquidity, and the share of the 10 largest real wallets. Tokens that pass get the Compass read when they have enough history.",
+    inputSchema: { type: "object", properties: { verdict: { type: "string", enum: ["safe", "caution", "danger", "all"], description: "safe: passed every check (default). caution: one open question. danger: failed a check." }, limit: { type: "number", description: "Tokens to return, 1 to 30. Default 10." } }, additionalProperties: false },
+  },
+  {
     name: "get_insights",
     description: "CoinGecko's AI-written insights and news. With a token: insights, news and guides about that token. Without one: the Solana briefing, insights about SOL and Solana-only tokens plus the latest Solana news.",
     inputSchema: { type: "object", properties: { token: { type: "string", description: "Optional symbol, name or Solana mint address. Leave out for the Solana briefing." } }, additionalProperties: false },

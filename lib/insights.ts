@@ -11,7 +11,7 @@ const text = (v: unknown, max: number) => {
 };
 
 // coins/list with platforms, indexed both ways
-async function coinIndex() {
+export async function coinIndex() {
   const all = await cgMemo<any[]>(`/coins/list?include_platform=true`, 6 * 3600 * 1000);
   const byId = new Map<string, CoinMeta>();
   const byMint = new Map<string, string>();

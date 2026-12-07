@@ -1,0 +1,14 @@
+import { errorJson } from "@/lib/cg";
+import { mostSearched } from "@/lib/searched";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
+
+// GET /api/searched   Solana tokens among the most searched coins on CoinGecko
+export async function GET() {
+  try {
+    return Response.json(await mostSearched(), { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900" } });
+  } catch (e) {
+    return errorJson(e);
+  }
+}

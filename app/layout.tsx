@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Tabs } from "@/components/Tabs";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ToolsMenu } from "@/components/ToolsMenu";
+import { Ticker } from "@/components/Ticker";
 import Script from "next/script";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("tc-theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}` }} />
       </head>
       <body>
+        <Ticker />
         <header className="top">
           <div className="wrap top-inner">
             <div className="top-left">

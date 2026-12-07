@@ -62,12 +62,16 @@ function categorySummary() {
 }
 
 const SECTIONS = [
-  ["what", "What Talons Compass does"],
+  ["what", "About Talons Compass"],
+  ["inside", "What's inside"],
+  ["principles", "Principles"],
   ["read", "How a read is made"],
   ["token", "Token pages and trading"],
   ["wallet", "Wallet read"],
+  ["tools", "How each tool works"],
   ["data", "Data and endpoints"],
   ["agents", "For AI agents (MCP)"],
+  ["built", "Built during the hackathon"],
   ["backtest", "Backtest"],
   ["coverage", "Tokens and data"],
   ["trend", "Trend filter and exits"],
@@ -79,6 +83,32 @@ const SECTIONS = [
   ["limits", "Limits of this backtest"],
   ["rerun", "Run the backtest yourself"],
 ] as const;
+
+const ENDPOINTS: [string, string][] = [
+  ["/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}", "Candles for every read, every chart, the signal arrows and the backtest"],
+  ["/onchain/networks/solana/trending_pools", "Trending list"],
+  ["/onchain/networks/solana/tokens/{mint}/pools", "A token's deepest pool, its age and logo"],
+  ["/onchain/networks/solana/pools/{pool}", "Reading a pool address from a DexScreener or GeckoTerminal link"],
+  ["/onchain/networks/solana/pools?sort=h24_volume_usd_desc", "DEX share: the 200 busiest pools"],
+  ["/onchain/search/pools", "Token search"],
+  ["/onchain/pools/megafilter", "Screener, Fresh and safe, and Launchpads (each launchpad is its own DEX id)"],
+  ["/onchain/networks/solana/tokens/{mint}/info", "Safety: GeckoTerminal score, mint and freeze authority, honeypot flag, holders, links"],
+  ["/onchain/networks/solana/tokens/{mint}/top_holders", "The 10 largest real wallets"],
+  ["/onchain/networks/solana/tokens/multi/{mints}", "Wallet holdings, and launchpad survival with each token's top pools"],
+  ["/onchain/networks/solana/tokens/{mint}/top_traders", "Smart money"],
+  ["/onchain/wallets/{address}/pnl, /balances, /networks/solana/wallets/{address}/trades", "Smart money wallet view"],
+  ["/onchain/categories, /onchain/categories/{id}/pools", "Narratives"],
+  ["/coins/markets", "Top volume, Sectors, Stocks, Distance from high, New on CoinGecko prices, stablecoin peg check"],
+  ["/coins/top_gainers_losers", "Gainers and Losers"],
+  ["/coins/list?include_platform=true", "Mapping coins to Solana mints and their home chain"],
+  ["/coins/list/new, /coins/{id}", "New on CoinGecko"],
+  ["/search", "Matching a cashtag to the right Solana-native coin"],
+  ["/search/trending", "Most searched: the coins people search most on CoinGecko"],
+  ["/insights, /news", "Solana AI briefing, token news, and news markers on the chart"],
+  ["/companies/public_treasury/solana, /entities/list, /public_treasury/{id}", "SOL treasuries: holdings, cost, mNAV"],
+  ["/public_treasury/{id}/transaction_history, /holding_chart", "Every SOL purchase, and SOL held over time"],
+  ["/coins/solana/market_chart", "SOL price lines"],
+];
 
 export default function DocsPage() {
   const tfs = data.method.timeframes;
@@ -167,16 +197,57 @@ export default function DocsPage() {
         </p>
 
         <section id="what">
-          <h2>What Talons Compass does</h2>
+          <h2>About Talons Compass</h2>
           <p>
-            Most traders look at a handful of indicators and argue with themselves. Compass runs the whole library at once: trend following, momentum,
-            mean reversion, smart money concepts, candle patterns, volume, memecoin-specific setups and more. Each strategy casts a vote, and the votes are
-            counted into a read you can take in at a glance.
+            Talons Compass gives every Solana token, from SOL to the long tail and tokenized stocks, a read of <span className="up">Buy</span>,{" "}
+            <span className="down">Sell</span> or Neutral. It runs {tested} trading strategies on live Solana DEX candles from the CoinGecko API and counts
+            their votes on four timeframes. Most traders look at a handful of indicators and argue with themselves; Compass runs the whole library at once and
+            shows where it agrees.
           </p>
+          <p>
+            Around the read it adds what a trader needs before clicking buy: whether the token is safe, whether the most profitable wallets are still in,
+            how far it is from its high, and what the rest of the Solana market is doing. It was built for Long Tail, the CoinGecko API hackathon on Solana.
+          </p>
+        </section>
+
+        <section id="inside">
+          <h2>What&apos;s inside</h2>
+          <h3>Reads</h3>
           <ul>
-            <li><b>Direction:</b> trending tokens, the most traded tokens and tokenized stocks on Solana, each with a read on four timeframes.</li>
-            <li><b>Token page:</b> chart, full read and an embedded Jupiter swap for one token.</li>
-            <li><b>Wallet:</b> the read for every holding in a Solana wallet, weighted by value.</li>
+            <li><a href="/">Direction table</a>: trending, top volume, gainers, losers and tokenized stocks, each read on four timeframes.</li>
+            <li>Token pages: chart with past signals and news markers, plain-language summary, safety panel, smart money, news and a Jupiter swap.</li>
+            <li><a href="/wallet">Wallet read</a>, <a href="/map">Solana map</a>, <a href="/sectors">Sectors</a>, <a href="/screener">Screener</a> and the <a href="/watchlist">Watchlist</a>.</li>
+          </ul>
+          <h3>New tokens</h3>
+          <ul>
+            <li><a href="/fresh">Fresh and safe</a>: launches from the last 24 hours, safety checked, with every reason written out.</li>
+            <li><a href="/new-listings">New on CoinGecko</a>: Solana-native tokens CoinGecko listed this week.</li>
+            <li><a href="/launchpads">Launchpads</a>: Pump.fun, LetsBonk, Meteora DBC and Boop.fun compared, including how many launches survive a day.</li>
+          </ul>
+          <h3>Trader tools</h3>
+          <ul>
+            <li><a href="/multi">Multi chart</a>, <a href="/smart">Smart money</a> and the <a href="/briefing">Solana AI briefing</a>.</li>
+          </ul>
+          <h3>Market</h3>
+          <ul>
+            <li><a href="/daily">Compass Daily</a>, <a href="/searched">Most searched</a>, <a href="/narratives">Narratives</a>, <a href="/dexes">DEX share</a>, <a href="/ath">Distance from high</a>,{" "}
+              <a href="/stablecoins">Stablecoin flows</a> and <a href="/treasuries">SOL treasuries</a>.</li>
+          </ul>
+          <h3>Everywhere else</h3>
+          <ul>
+            <li>The <a href="/extension">browser extension</a> puts the read next to every Solana token on X, DexScreener, Birdeye and more.</li>
+            <li>The <a href="#agents">MCP server</a> lets AI agents ask Compass for reads, scans, safety checks and trade links.</li>
+          </ul>
+        </section>
+
+        <section id="principles">
+          <h2>Principles</h2>
+          <ul>
+            <li><b>Real data only.</b> Every number comes from the CoinGecko API, Solana RPC or DefiLlama. When data is missing, the page says so instead of guessing.</li>
+            <li><b>Safety first.</b> Fake volume, one-sided trading, active mint or freeze authority and honeypot flags are shown wherever a token appears.</li>
+            <li><b>Real holders.</b> Top holder figures leave out liquidity pools and program vaults (their addresses sit off the ed25519 curve), burn addresses and exchange wallets.</li>
+            <li><b>Native tokens.</b> A ticker maps to the Solana-native coin CoinGecko lists with that symbol, never to an unlisted copy.</li>
+            <li><b>No custody.</b> Compass never holds funds or signs anything. Trades open in Jupiter with the user&apos;s own wallet.</li>
           </ul>
         </section>
 
@@ -201,12 +272,91 @@ export default function DocsPage() {
             Jupiter finds the route and sends the trade from your wallet. Compass never holds funds and does not run a DEX or an aggregator.
           </p>
           <p>
+            News from CoinGecko about the token sits on the chart as a dot, on the candle it was published in. Hovering a dot shows the headline, the
+            price move over the next 24 hours and the move since. Below the chart the same stories are listed with their 24 hour move. Stories older than
+            the chart are counted but not drawn; the 1d chart reaches furthest back.
+          </p>
+          <p>
             Under the read is a one or two sentence summary built from fixed rules, not AI: which charts say Buy or Sell, and whether the bigger trend
             (daily and 4 hour) and the short term (1 hour and 15 minute) agree. The token safety panel comes from CoinGecko&apos;s onchain token info:
             the GeckoTerminal score, whether mint and freeze authority are revoked, the honeypot flag, holder count and how much of the supply the largest
             wallets hold. The top 10 figure counts real wallets only: from CoinGecko&apos;s 40 largest holders it leaves out liquidity pools and other
             program vaults (their addresses are program derived, so they sit off the ed25519 curve), burn addresses, and wallets CoinGecko labels as
             exchanges.
+          </p>
+        </section>
+
+        <section id="tools">
+          <h2>How each tool works</h2>
+          <p>The sections below explain how every tool picks its tokens, what it counts and where its limits are.</p>
+        </section>
+
+        <section id="searched">
+          <h2>Most searched</h2>
+          <p>
+            Most searched takes CoinGecko&apos;s trending search list (up to 30 coins, across every chain), keeps the coins whose home chain is Solana and
+            shows each one&apos;s place in the full list, price, market cap and the Compass read. A short note puts the two side by side: interest and the chart
+            agree, interest is ahead of the chart, or the coin is searched while it falls. Cached for 5 minutes.
+          </p>
+        </section>
+
+        <section id="launchpads">
+          <h2>Launchpads</h2>
+          <p>
+            Each launchpad is a DEX id on CoinGecko (pump-fun, raydium-launchlab, meteora-dbc, boop-fun). Launch pace is the number of the 20 newest
+            pools divided by the hours between the newest and the oldest of them. Today&apos;s volume adds up the 40 busiest pools created in the last 24
+            hours, without fake-volume or one-sided pools; it is trading on the launchpad itself, before graduation. For survival, up to 30 tokens
+            created just over 24 hours ago are looked up together with their top pools on every DEX; a token is alive if its busiest pool traded $50 or
+            more in the last hour. Cached for 5 minutes.
+          </p>
+        </section>
+
+        <section id="ath">
+          <h2>Distance from high</h2>
+          <p>
+            The list comes from CoinGecko markets for the Solana ecosystem, by market cap, kept to coins whose home chain is Solana, without stablecoins
+            and wrapped tokens, over $10M market cap. Distance is CoinGecko&apos;s all-time-high change; &ldquo;back to high&rdquo; is the all-time high
+            divided by the price. Reads load token by token from the same endpoint as the browser extension. Cached for 10 minutes.
+          </p>
+        </section>
+
+        <section id="dexes">
+          <h2>DEX share</h2>
+          <p>
+            DEX share reads the 200 busiest Solana pools by 24 hour volume (ten pages of <code>/onchain/networks/solana/pools</code>), drops pools whose
+            volume is more than 50 times their liquidity, and groups the rest by DEX family. Each DEX&apos;s share is its volume over the total, for the
+            last 24 hours, 6 hours and hour. The change column is the 6 hour share minus the 24 hour share, because CoinGecko has no per-DEX history to
+            compare against yesterday. Small DEXes outside the busiest pools read lower than their real share. Cached for 5 minutes.
+          </p>
+        </section>
+
+        <section id="multi">
+          <h2>Multi chart</h2>
+          <p>
+            Each panel resolves its token with the same lookup as the browser extension (<code>/api/badge</code>): a cashtag goes to the Solana-native coin
+            CoinGecko lists with that symbol, an address is tried as a mint and then as a pool. The chart and past signal arrows are the token page&apos;s, in
+            a compact form. Panels refresh every 2 minutes while the tab is visible, and only re-fetch what the CDN has not cached.
+          </p>
+        </section>
+
+        <section id="new-listings">
+          <h2>New on CoinGecko</h2>
+          <p>
+            New on CoinGecko starts from CoinGecko&apos;s list of its newest coins on every chain and keeps the last 7 days. Each coin is matched to a
+            Solana mint with the coin index (refreshed every 6 hours); coins newer than the index are fetched one by one. Only coins whose home chain is
+            Solana are kept, up to 40. Prices come from CoinGecko markets, the checks from onchain token info and the top 40 holders. Cached for 10 minutes.
+          </p>
+        </section>
+
+        <section id="fresh">
+          <h2>Fresh and safe</h2>
+          <p>
+            Fresh and safe asks CoinGecko&apos;s megafilter for Solana pools under 24 hours old with at least $10K of liquidity and 24 hour volume, sorted
+            by volume, three pages deep. One row is kept per token. Tokens with a CoinGecko coin page are dropped, and so is any token whose oldest pool is
+            more than 26 hours old. Up to 36 tokens are checked: mint and freeze authority and the honeypot flag from onchain token info, fake volume and
+            one-sided trading from the pool, liquidity under $50K as a caution, and the 10 largest real wallets from the top 40 holders (30% or more is a
+            caution, 50% or more fails). A failed check marks the token Failed and it is not read; an unknown value is a caution. The list is cached for
+            5 minutes.
           </p>
         </section>
 
@@ -340,21 +490,34 @@ export default function DocsPage() {
           <h2>Data and endpoints</h2>
           <p>All market data comes from the CoinGecko API. Calls run on the server, so the API key never reaches the browser.</p>
           <div className="sheet">
-            <table className="grid docs-table">
+            <table className="grid docs-table docs-endpoints">
               <thead><tr><th>CoinGecko endpoint</th><th>Used for</th></tr></thead>
               <tbody>
-                <tr><td><code>/onchain/networks/solana/pools/&#123;pool&#125;/ohlcv/&#123;timeframe&#125;</code></td><td>Candles for every read, the chart and the backtest</td></tr>
-                <tr><td><code>/onchain/networks/solana/trending_pools</code></td><td>Trending list</td></tr>
-                <tr><td><code>/coins/markets?category=solana-ecosystem&amp;order=volume_desc</code></td><td>Top volume list (CoinGecko-listed tokens only)</td></tr>
-                <tr><td><code>/onchain/search/pools</code></td><td>Search</td></tr>
-                <tr><td><code>/search</code>, <code>/onchain/networks/solana/pools/&#123;pool&#125;</code></td><td>Browser extension: cashtag to Solana-native coin, pool links to tokens</td></tr>
-                <tr><td><code>/onchain/networks/solana/tokens/&#123;mint&#125;/pools</code></td><td>Deepest pool for a token</td></tr>
-                <tr><td><code>/onchain/networks/solana/tokens/multi/&#123;mints&#125;</code></td><td>Wallet holdings: price, name and pool</td></tr>
-                <tr><td><code>/coins/markets?category=xstocks-ecosystem</code></td><td>Tokenized stocks</td></tr>
-                <tr><td><code>/coins/list?include_platform=true</code></td><td>Matching stocks to their Solana mints</td></tr>
+                {ENDPOINTS.map(([e, u]) => <tr key={e}><td><code>{e}</code></td><td>{u}</td></tr>)}
               </tbody>
             </table>
           </div>
+          <p className="muted">Other sources: Solana RPC for wallet balances and stablecoin supply minted on Solana, and DefiLlama for stablecoin supply history.</p>
+        </section>
+
+        <section id="built">
+          <h2>Built during the hackathon</h2>
+          <p>
+            The strategy library (<code>lib/strategies</code>, <code>lib/registry.ts</code>, <code>lib/indicators.ts</code>) comes from our earlier project,
+            Strategy DEX. Everything else was built from December 1, 2026:
+          </p>
+          <ul>
+            <li>the CoinGecko data layer and every API route</li>
+            <li>the direction engine that turns strategy votes into timeframe and overall reads</li>
+            <li>the direction table, token lists, tokenized stocks, search and watchlist</li>
+            <li>the token page: chart, signal arrows, support and resistance, summary, safety panel and Jupiter swap</li>
+            <li>the wallet read, Solana map, Sectors and Screener</li>
+            <li>Fresh and safe, New on CoinGecko and Launchpads</li>
+            <li>Multi chart, Smart money and the Solana AI briefing</li>
+            <li>Compass Daily, Most searched, Narratives, DEX share, Distance from high, Stablecoin flows and SOL treasuries</li>
+            <li>the read band, the grouped Tools menu and the browser extension</li>
+            <li>the MCP server, the backtest engine and this page</li>
+          </ul>
         </section>
 
         <section id="agents">

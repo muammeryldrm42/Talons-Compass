@@ -251,6 +251,25 @@ async function callTool(name: string, args: any, origin: string): Promise<any> {
       };
     }
 
+    case "get_fresh_tokens": {
+      const d = await api(origin, `/api/fresh`);
+      const v = ["safe", "caution", "danger", "all"].includes(args.verdict) ? args.verdict : "safe";
+      const n = Math.min(30, Math.max(1, Number(args.limit) || 10));
+      const list = (d.tokens || []).filter((t: any) => v === "all" || t.verdict === v).slice(0, n);
+      return {
+        summary: `${d.count?.safe ?? 0} of ${(d.tokens || []).length} Solana tokens launched in the last 24 hours passed every safety check (${d.count?.caution ?? 0} caution, ${d.count?.danger ?? 0} failed).`,
+        tokens: list.map((t: any) => ({
+          symbol: t.symbol, mint: t.mint, pool: t.address, ageHours: t.ageHours === null ? null : Math.round(t.ageHours * 10) / 10,
+          verdict: t.verdict, priceUsd: t.priceUsd, change24hPct: t.change24h, liquidityUsd: t.liquidity, volume24hUsd: t.volume24h,
+          checks: Object.fromEntries((t.checks || []).map((c: any) => [c.key, { result: c.state, note: c.note }])),
+          read: t.read ? { call: t.read.strong ? `Strong ${t.read.dir === "bullish" ? "buy" : t.read.dir === "bearish" ? "sell" : "neutral"}` : t.read.dir === "bullish" ? "Buy" : t.read.dir === "bearish" ? "Sell" : "Neutral", score: t.read.score, timeframes: t.read.tf } : null,
+          page: `${origin}/token/${t.mint}`,
+        })),
+        note: "Passing every check is not a guarantee: a team can still sell its tokens. New tokens are high risk. Not financial advice.",
+        page: `${origin}/fresh`,
+      };
+    }
+
     case "get_insights": {
       if (!args.token) {
         const d = await api(origin, `/api/insights?feed=solana`);

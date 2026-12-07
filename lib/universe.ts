@@ -26,7 +26,7 @@ export async function trendingTokens(limit: number): Promise<{ tokens: PoolRow[]
 // Dollar-pegged yield tokens, staked SOL and LP index tokens follow other
 // assets, so a direction read on them says little about the sector.
 const WRAPPERS = new Set(["jlp", "inf", "hsol", "lst"]);
-function isWrapper(symbol: string): boolean {
+export function isWrapper(symbol: string): boolean {
   const s = symbol.replace(/^\$/, "").toLowerCase();
   if (WRAPPERS.has(s)) return true;
   if (/usd|eur/.test(s)) return true;

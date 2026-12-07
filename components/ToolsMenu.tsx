@@ -3,16 +3,41 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// Stand-alone tools live here, apart from the main tabs
-export const TOOLS = [
-  { href: "/daily", label: "Compass Daily", desc: "Today's Solana market in one report, with a ready X thread and share image" },
-  { href: "/narratives", label: "Narratives", desc: "Which stories Solana is trading today: AI, cats, dogs, politics, launchpads, with their reads" },
-  { href: "/briefing", label: "Solana AI briefing", desc: "CoinGecko's AI insights and news on Solana, with the Compass read on every token they mention" },
-  { href: "/smart", label: "Smart money", desc: "The most profitable wallets on any token, whether they still hold, and what they hold now" },
-  { href: "/stablecoins", label: "Stablecoin flows", desc: "How much stablecoin money is coming into or leaving Solana, coin by coin" },
-  { href: "/treasuries", label: "SOL treasuries", desc: "Public companies holding SOL: cost, profit or loss, mNAV and every purchase" },
-  { href: "/extension", label: "Browser extension", desc: "The Compass read next to every Solana token on X, DexScreener, Birdeye and more" },
+// Stand-alone tools live here, apart from the main tabs, in groups
+type Tool = { href: string; label: string; desc: string };
+export const TOOL_GROUPS: { title: string; col: 0 | 1; tools: Tool[] }[] = [
+  {
+    title: "New tokens", col: 0, tools: [
+      { href: "/fresh", label: "Fresh and safe", desc: "Launched in the last 24 hours, safety checked, read once they have history" },
+      { href: "/new-listings", label: "New on CoinGecko", desc: "Solana tokens CoinGecko listed this week, with checks and reads" },
+      { href: "/launchpads", label: "Launchpads", desc: "Pump.fun, LetsBonk, Meteora DBC, Boop.fun: pace, volume, survival" },
+    ],
+  },
+  {
+    title: "Trader tools", col: 0, tools: [
+      { href: "/multi", label: "Multi chart", desc: "Up to four charts side by side, each with its Compass read" },
+      { href: "/smart", label: "Smart money", desc: "The most profitable wallets on a token, and whether they still hold" },
+      { href: "/briefing", label: "Solana AI briefing", desc: "CoinGecko's AI insights and news, with a read on every token named" },
+    ],
+  },
+  {
+    title: "Extensions", col: 0, tools: [
+      { href: "/extension", label: "Browser extension", desc: "The read next to every Solana token on X, DexScreener and more" },
+    ],
+  },
+  {
+    title: "Market", col: 1, tools: [
+      { href: "/daily", label: "Compass Daily", desc: "Today's Solana market in one report, with an X thread and share image" },
+      { href: "/searched", label: "Most searched", desc: "What people search on CoinGecko right now, next to the Compass read" },
+      { href: "/narratives", label: "Narratives", desc: "Which stories Solana trades today: AI, cats, dogs, politics" },
+      { href: "/dexes", label: "DEX share", desc: "Which Solana DEX gets the volume, and who is gaining now" },
+      { href: "/ath", label: "Distance from high", desc: "How far big Solana tokens are from their all-time high" },
+      { href: "/stablecoins", label: "Stablecoin flows", desc: "Stablecoin money coming into or leaving Solana" },
+      { href: "/treasuries", label: "SOL treasuries", desc: "Public companies holding SOL: cost, profit, mNAV, purchases" },
+    ],
+  },
 ];
+export const TOOLS: Tool[] = TOOL_GROUPS.flatMap((g) => g.tools);
 
 export function ToolsMenu() {
   const [open, setOpen] = useState(false);
@@ -37,16 +62,27 @@ export function ToolsMenu() {
         <span className="tools-label">Tools</span>
       </button>
       {open && (
-        <ul id="tools-list" className="tools-list">
-          {TOOLS.map((t) => (
-            <li key={t.href}>
-              <Link href={t.href} className={path === t.href ? "on" : ""}>
-                <b>{t.label}</b>
-                <span>{t.desc}</span>
-              </Link>
-            </li>
+        <div id="tools-list" className="tools-list">
+          {[0, 1].map((col) => (
+            <div key={col} className="tools-col">
+              {TOOL_GROUPS.filter((g) => g.col === col).map((g) => (
+                <section key={g.title} className="tools-group" aria-labelledby={`tg-${g.title.replace(/\s/g, "")}`}>
+                  <h3 id={`tg-${g.title.replace(/\s/g, "")}`}>{g.title}</h3>
+                  <ul>
+                    {g.tools.map((t) => (
+                      <li key={t.href}>
+                        <Link href={t.href} className={path === t.href ? "on" : ""} aria-current={path === t.href ? "page" : undefined}>
+                          <b>{t.label}</b>
+                          <span>{t.desc}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );
