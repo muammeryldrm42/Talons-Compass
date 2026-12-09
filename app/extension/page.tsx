@@ -14,8 +14,8 @@ export default function ExtensionPage() {
       <section className="tr-head">
         <h1>The Compass read, next to every Solana token you see</h1>
         <p>
-          Compass Everywhere puts a small colored dot after every $CASHTAG and Solana token address on X, DexScreener, Birdeye, Solscan,
-          GeckoTerminal, Telegram Web and more. Green means Buy, red means Sell, grey means Neutral. Hover the dot for the full card: price,
+          Compass Everywhere puts a small colored compass mark after every $CASHTAG and Solana token address on X, DexScreener, Birdeye, Solscan,
+          GeckoTerminal, Telegram Web and more. Green means Buy, red means Sell, grey means Neutral. Hover the mark for the full card: price,
           the read on 4 timeframes, a plain-language summary, the safety check, what the most profitable wallets are doing, and one click to
           open it in Compass or buy on Jupiter.
         </p>
@@ -43,7 +43,7 @@ export default function ExtensionPage() {
             <li><b>Dots on cashtags and addresses.</b> Only real Solana-native tokens get one. Look-alike tickers on other chains and scam copies are skipped.</li>
             <li><b>A card on hover.</b> The read on 15m, 1h, 4h and 1d, the summary, GeckoTerminal score, mint and freeze authority, real top 10 wallets and smart money.</li>
             <li><b>A pill on token pages.</b> On DexScreener, Birdeye, Solscan and GeckoTerminal a corner pill shows the read for the token you are looking at.</li>
-            <li><b>Toolbar button.</b> Search any token, see today&apos;s Compass Daily headline, and turn the dots off for the site you are on.</li>
+            <li><b>Toolbar button.</b> Search any token, see today&apos;s Compass Daily headline, and turn the marks off for the site you are on.</li>
           </ul>
         </div>
         <div className="ext-panel">

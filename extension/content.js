@@ -41,6 +41,15 @@
   };
 
   // ---------- badges ----------
+  // The Talons Compass mark: ring and north needle take the read's color, the south needle stays brass.
+  // Inline styles so the site's CSS can't restyle it.
+  function compassSvg(size) {
+    return '<svg viewBox="0 0 22 22" width="' + size + '" height="' + size + '" aria-hidden="true" style="display:block;width:' + size + 'px;height:' + size + 'px;overflow:visible">' +
+      '<circle cx="11" cy="11" r="9.4" style="fill:#fff;stroke:currentColor;stroke-width:2.6"></circle>' +
+      '<polygon points="11,3.4 13.8,11 8.2,11" style="fill:currentColor;stroke:none"></polygon>' +
+      '<polygon points="11,18.6 13.8,11 8.2,11" style="fill:#a87a2a;stroke:none"></polygon></svg>';
+  }
+
   function badgeEl(q) {
     const b = document.createElement("span");
     b.className = "tcx-badge";
@@ -48,13 +57,13 @@
     b.setAttribute("role", "button");
     b.setAttribute("tabindex", "0");
     b.setAttribute("aria-label", "Talons Compass read for " + q);
-    b.style.cssText = "display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 2px 0 3px;vertical-align:middle;cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.85);background:" + COLORS.loading + ";transition:transform .12s;";
+    b.style.cssText = "display:inline-block;width:14px;height:14px;line-height:0;margin:0 2px 0 3px;vertical-align:-2px;cursor:pointer;color:" + COLORS.loading + ";transition:transform .12s;";
+    b.innerHTML = compassSvg(14);
     b.addEventListener("mouseenter", () => { b.style.transform = "scale(1.35)"; showCard(b); });
     b.addEventListener("mouseleave", () => { b.style.transform = ""; hideCardSoon(); });
     b.addEventListener("focus", () => showCard(b));
-    // A badge inside a link (X cashtags, short address links) opens the card, not the link
-    b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); showCard(b, true); });
     b.addEventListener("blur", hideCardSoon);
+    // A badge inside a link (X cashtags, short address links) opens the card, not the link
     b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); showCard(b, true); });
     return b;
   }
@@ -63,7 +72,7 @@
     if (d === "none" || (d && !d.found)) { b.remove(); return; }
     if (d === "loading" || !d) return;
     const dir = d.read ? d.read.dir : "neutral";
-    b.style.background = d.risky ? "#c03548" : COLORS[dir];
+    b.style.color = d.risky ? "#c03548" : COLORS[dir];
     b.title = d.symbol + ": " + (d.read ? (d.read.strong ? "Strong " : "") + (dir === "bullish" ? "Buy" : dir === "bearish" ? "Sell" : "Neutral") : "too new to read") + " (Talons Compass)";
   }
 
@@ -258,7 +267,7 @@
 
   function setPill(color, text, title, muted) {
     if (!pill) return;
-    pillDot.style.background = color;
+    pillDot.style.color = color;
     pillLabel.textContent = text;
     pill.title = title || "";
     pill.classList.toggle("muted", !!muted);
@@ -279,9 +288,9 @@
       '.p{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:999px;border:1px solid #cfd8e0;background:#142a3e;color:#fff;' +
       'font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:grab;user-select:none;white-space:nowrap;touch-action:none}' +
       '.p.muted{background:#4a5f73}.p.drag{cursor:grabbing}' +
-      '.d{width:10px;height:10px;border-radius:50%;flex:none}' +
+      '.d{width:18px;height:18px;flex:none;line-height:0}' +
       '.x{all:unset;cursor:pointer;color:#fff;opacity:.55;font:700 14px/1 sans-serif;padding:2px 5px;border-radius:50%}.x:hover{opacity:1;background:rgba(255,255,255,.15)}' +
-      '</style><div class="p" role="button" tabindex="0"><span class="d"></span><span class="l"></span><button class="x" aria-label="Hide on this page" title="Hide on this page">\u00d7</button></div>';
+      '</style><div class="p" role="button" tabindex="0"><span class="d">' + compassSvg(18) + '</span><span class="l"></span><button class="x" aria-label="Hide on this page" title="Hide on this page">\u00d7</button></div>';
     pill = sh.querySelector(".p");
     pillDot = sh.querySelector(".d");
     pillLabel = sh.querySelector(".l");

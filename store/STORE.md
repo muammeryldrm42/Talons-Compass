@@ -15,9 +15,9 @@ See the Compass read, safety check and smart money on any Solana token, right wh
 
 **Description:**
 
-Talons Compass puts a small colored dot after every $CASHTAG (in any case, like $WIF or $wif) and Solana token address you see on X, DexScreener, Birdeye, Solscan, GeckoTerminal, CoinGecko, Telegram Web, Discord and Reddit. Shortened addresses like 7xKX...9Abc get a dot too when they link to a token page on Solscan, Birdeye, DexScreener, GeckoTerminal, Pump.fun, Jupiter or GMGN.
+Talons Compass puts a small colored compass mark after every $CASHTAG (in any case, like $WIF or $wif) and Solana token address you see on X, DexScreener, Birdeye, Solscan, GeckoTerminal, CoinGecko, Telegram Web, Discord and Reddit. Shortened addresses like 7xKX...9Abc get one too when they link to a token page on Solscan, Birdeye, DexScreener, GeckoTerminal, Pump.fun, Jupiter or GMGN.
 
-Green means the Compass engine reads Buy, red means Sell, grey means Neutral. Hover the dot to open a card with:
+Green means the Compass engine reads Buy, red means Sell, grey means Neutral. Hover the mark to open a card with:
 
 - Price and 24 hour change
 - The read on the 15 minute, 1 hour, 4 hour and daily charts, with a plain-language summary
@@ -28,9 +28,9 @@ Green means the Compass engine reads Buy, red means Sell, grey means Neutral. Ho
 
 On DexScreener, Birdeye, Solscan and GeckoTerminal token pages, a corner pill shows the read for the token you are looking at.
 
-The toolbar button lets you search any token, shows today's Compass Daily headline and turns the dots off for the site you are on.
+The toolbar button lets you search any token, shows today's Compass Daily headline and turns the marks off for the site you are on.
 
-Only Solana-native tokens listed on CoinGecko get a dot. Look-alike tickers from other chains and unlisted copies are skipped.
+Only Solana-native tokens listed on CoinGecko get a mark. Look-alike tickers from other chains and unlisted copies are skipped.
 
 All market data comes from the CoinGecko API. Not financial advice.
 
