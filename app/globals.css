@@ -1094,3 +1094,9 @@ a.br-chip:hover { border-color: var(--ink-3); }
 .mm-fact { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
 .mm-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .mm-actions .btn { text-decoration: none; }
+
+/* 404 page */
+.nf-form { display: flex; gap: 8px; margin: 18px 0 14px; max-width: 560px; }
+.nf-form input { flex: 1; min-width: 0; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); font-size: 14px; }
+.nf-links { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 520px) { .nf-form { flex-direction: column; } }

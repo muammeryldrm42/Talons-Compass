@@ -15,7 +15,7 @@ See the Compass read, safety check and smart money on any Solana token, right wh
 
 **Description:**
 
-Talons Compass puts a small colored compass mark after every $CASHTAG (in any case, like $WIF or $wif) and Solana token address you see on X, DexScreener, Birdeye, Solscan, GeckoTerminal, CoinGecko, Telegram Web, Discord and Reddit. Shortened addresses like 7xKX...9Abc get one too when they link to a token page on Solscan, Birdeye, DexScreener, GeckoTerminal, Pump.fun, Jupiter or GMGN.
+Talons Compass shows the Compass read for Solana tokens right where you come across them. A small colored compass mark appears next to every $CASHTAG and Solana token address on the pages you read, including shortened addresses that link to a token page.
 
 Green means the Compass engine reads Buy, red means Sell, grey means Neutral. Hover the mark to open a card with:
 
@@ -24,15 +24,17 @@ Green means the Compass engine reads Buy, red means Sell, grey means Neutral. Ho
 - Safety check: GeckoTerminal score, mint and freeze authority, real top 10 wallet share
 - Smart money: how many of the most profitable wallets on the token still hold it
 - Liquidity and pool risk flags
-- One click to open the full read on Talons Compass or to buy on Jupiter
+- One click to open the full read on Talons Compass or to make the trade
 
-On DexScreener, Birdeye, Solscan and GeckoTerminal token pages, a corner pill shows the read for the token you are looking at.
+On token pages of chart sites and explorers, a pill in the corner shows the read for the token you are looking at. You can drag it anywhere.
 
 The toolbar button lets you search any token, shows today's Compass Daily headline and turns the marks off for the site you are on.
 
 Only Solana-native tokens listed on CoinGecko get a mark. Look-alike tickers from other chains and unlisted copies are skipped.
 
 All market data comes from the CoinGecko API. Not financial advice.
+
+Note: the first submission was rejected for keyword spam (Yellow Argon) because this text listed many site names. Keep site names out of the description and screenshots.
 
 ## Graphics
 

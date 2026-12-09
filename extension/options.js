@@ -19,7 +19,18 @@ chrome.storage.sync.get({ cashtags: true, addresses: true, disabledHosts: [], ap
   }
 });
 $("save").onclick = () => {
-  const api = $("apiBase").value.trim().replace(/\/+$/, "");
+  let api = $("apiBase").value.trim();
+  if (api) {
+    try {
+      const x = new URL(api);
+      const local = x.protocol === "http:" && (x.hostname === "localhost" || x.hostname === "127.0.0.1");
+      if (x.protocol !== "https:" && !local) throw new Error("https only");
+      api = x.origin;
+    } catch (e) {
+      $("saved").textContent = "The server address must start with https:// (http is allowed only for localhost).";
+      return;
+    }
+  }
   chrome.storage.sync.set({ cashtags: $("cashtags").checked, addresses: $("addresses").checked, apiBase: api || "https://compass-dusky-tau.vercel.app" }, () => {
     $("saved").textContent = "Saved. Reload open pages to apply.";
   });

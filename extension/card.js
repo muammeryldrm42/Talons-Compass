@@ -5,14 +5,31 @@
   const LABEL = { bullish: "Buy", bearish: "Sell", neutral: "Neutral" };
   const TFS = ["15m", "1h", "4h", "1d"];
 
+  // Links and pictures from the network are used only when they are https addresses (http only on this computer),
+  // and a mint only when it is a real base58 address, so no answer can turn a button into script
+  const MINT = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+  function httpsUrl(u) {
+    try {
+      const x = new URL(String(u));
+      const local = x.protocol === "http:" && (x.hostname === "localhost" || x.hostname === "127.0.0.1");
+      return x.protocol === "https:" || local ? x.href : null;
+    } catch (e) { return null; }
+  }
+
   function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
     if (text !== undefined && text !== null) e.textContent = String(text);
     return e;
   }
+  // Answers are checked field by field: a number must be a number, a read must be one of the three
+  const num = (v) => (typeof v === "number" && isFinite(v) ? v : null);
+  const txt = (v, max) => (v === null || v === undefined || typeof v === "object" ? "" : String(v).slice(0, max || 200));
+  const dirOf = (v) => (Object.prototype.hasOwnProperty.call(LABEL, v) ? v : null);
+
   function usd(n) {
-    if (n === null || n === undefined || !isFinite(n)) return "-";
+    n = num(n);
+    if (n === null) return "-";
     const a = Math.abs(n);
     if (a >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
     if (a >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
@@ -21,8 +38,8 @@
     if (a === 0) return "$0";
     return "$" + n.toPrecision(3);
   }
-  function pct(n) { return n === null || n === undefined || !isFinite(n) ? "-" : (n >= 0 ? "+" : "") + n.toFixed(Math.abs(n) >= 10 ? 0 : 1) + "%"; }
-  function callText(r) { return r.strong ? "Strong " + LABEL[r.dir].toLowerCase() : LABEL[r.dir]; }
+  function pct(n) { n = num(n); return n === null ? "-" : (n >= 0 ? "+" : "") + n.toFixed(Math.abs(n) >= 10 ? 0 : 1) + "%"; }
+  function callText(r) { const dir = dirOf(r.dir) || "neutral"; return r.strong === true ? "Strong " + LABEL[dir].toLowerCase() : LABEL[dir]; }
 
   const CSS = `
   :host { all: initial; }
@@ -57,26 +74,41 @@
 
   // d: badge data from /api/badge; detail: { info, smart } or null while loading
   function render(root, d, detail, opts) {
+    try { return draw(root, d, detail, opts); }
+    catch (e) {
+      // A malformed answer never breaks the page: show a plain message instead
+      root.textContent = "";
+      const card = el("div", "card" + (opts && opts.dark ? " dark" : ""));
+      card.append(el("div", "loading", "Couldn't show this token."));
+      root.append(card);
+      return card;
+    }
+  }
+  function draw(root, d, detail, opts) {
     root.textContent = "";
     const card = el("div", "card" + (opts && opts.dark ? " dark" : ""));
     if (!d || !d.found) { card.append(el("div", "loading", d && d.loading ? "Reading this token" : "Not a Solana token Compass can read.")); root.append(card); return card; }
 
     const head = el("div", "head");
-    if (d.image) { const img = el("img", "logo"); img.src = d.image; img.alt = ""; img.referrerPolicy = "no-referrer"; img.onerror = () => img.remove(); head.append(img); }
-    const nm = el("div"); nm.append(el("div", "sym", d.symbol), el("div", "name", d.name && d.name !== d.symbol ? d.name : "Solana token")); head.append(nm);
-    const px = el("div", "px"); px.append(el("b", null, usd(d.price)), el("span", d.change24h >= 0 ? "up" : "down", pct(d.change24h))); head.append(px);
+    const logo = httpsUrl(d.image);
+    if (logo) { const img = el("img", "logo"); img.src = logo; img.alt = ""; img.referrerPolicy = "no-referrer"; img.onerror = () => img.remove(); head.append(img); }
+    const sym = txt(d.symbol, 24), name = txt(d.name, 60);
+    const nm = el("div"); nm.append(el("div", "sym", sym), el("div", "name", name && name !== sym ? name : "Solana token")); head.append(nm);
+    const ch = num(d.change24h);
+    const px = el("div", "px"); px.append(el("b", null, usd(d.price)), el("span", ch !== null && ch < 0 ? "down" : "up", pct(ch))); head.append(px);
     card.append(head);
 
     const read = el("div", "read");
-    if (d.read) {
-      const chip = el("span", "chip", callText(d.read) + " " + (d.read.score >= 0 ? "+" : "") + d.read.score.toFixed(2)); chip.style.background = C[d.read.dir]; read.append(chip);
+    if (d.read && typeof d.read === "object") {
+      const score = num(d.read.score) ?? 0;
+      const chip = el("span", "chip", callText(d.read) + " " + (score >= 0 ? "+" : "") + score.toFixed(2)); chip.style.background = C[dirOf(d.read.dir) || "neutral"]; read.append(chip);
       const tfs = el("div", "tfs");
-      for (const t of TFS) { const v = d.read.tf && d.read.tf[t]; const x = el("span", "tf", t); x.style.background = v ? C[v] : "#b8c4cf"; x.title = t + ": " + (v ? LABEL[v] : "not enough history"); tfs.append(x); }
+      for (const t of TFS) { const v = d.read.tf && typeof d.read.tf === "object" ? dirOf(d.read.tf[t]) : null; const x = el("span", "tf", t); x.style.background = v ? C[v] : "#b8c4cf"; x.title = t + ": " + (v ? LABEL[v] : "not enough history"); tfs.append(x); }
       read.append(tfs);
     } else read.append(el("span", "muted", "Too new to read"));
     card.append(read);
-    if (d.summary) card.append(el("div", "sum", d.summary));
-    if (d.risky) card.append(el("div", "risk", "High risk pool: " + (d.risks || []).slice(0, 2).join(", ")));
+    if (d.summary) card.append(el("div", "sum", txt(d.summary, 600)));
+    if (d.risky === true) card.append(el("div", "risk", "High risk pool: " + (Array.isArray(d.risks) ? d.risks : []).slice(0, 2).map((x) => txt(x, 60)).join(", ")));
 
     const rows = el("div", "rows");
     if (!detail) rows.append(el("div", "loading", "Checking safety and smart money"));
@@ -84,7 +116,7 @@
       const i = detail.info;
       if (i && i.available) {
         const r = (k, v, cls) => { const row = el("div", "row"); row.append(el("span", null, k), el("b", cls || null, v)); rows.append(row); };
-        if (i.gtScore !== null && i.gtScore !== undefined) r("GeckoTerminal score", Math.round(i.gtScore) + "/100", i.gtScore >= 70 ? "up" : i.gtScore < 40 ? "down" : null);
+        const gs = num(i.gtScore); if (gs !== null) r("GeckoTerminal score", Math.round(gs) + "/100", gs >= 70 ? "up" : gs < 40 ? "down" : null);
         r("Mint / freeze", (i.mintAuthority === false ? "revoked" : i.mintAuthority ? "ACTIVE" : "?") + " / " + (i.freezeAuthority === false ? "revoked" : i.freezeAuthority ? "ACTIVE" : "?"), i.mintAuthority || i.freezeAuthority ? "down" : "up");
         const t10 = i.realHolders && i.realHolders.walletsCounted ? i.realHolders.top10 : i.holders && i.holders.top10;
         if (t10 !== null && t10 !== undefined) r("Top 10 wallets", t10.toFixed(0) + "% of supply", t10 >= 50 ? "down" : null);
@@ -100,10 +132,12 @@
     card.append(rows);
 
     const btns = el("div", "btns");
-    const open = el("a", "btn ink", "Open"); open.href = d.url; open.target = "_blank"; open.rel = "noopener";
-    const buy = el("a", "btn", "Buy on Jupiter"); buy.href = "https://jup.ag/swap/SOL-" + d.mint; buy.target = "_blank"; buy.rel = "noopener noreferrer";
-    const check = el("a", "btn", "Full check"); check.href = d.url.replace(/\/token\/.*/, "/check?q=" + d.mint); check.target = "_blank"; check.rel = "noopener";
-    btns.append(open, check, buy); card.append(btns);
+    const page = httpsUrl(d.url);
+    const mint = MINT.test(String(d.mint || "")) ? d.mint : null;
+    if (page) { const open = el("a", "btn ink", "Open"); open.href = page; open.target = "_blank"; open.rel = "noopener noreferrer"; btns.append(open); }
+    if (page && mint) { const check = el("a", "btn", "Full check"); check.href = new URL("/check?q=" + mint, page).href; check.target = "_blank"; check.rel = "noopener noreferrer"; btns.append(check); }
+    if (mint) { const buy = el("a", "btn", "Buy on Jupiter"); buy.href = "https://jup.ag/swap/SOL-" + mint; buy.target = "_blank"; buy.rel = "noopener noreferrer"; btns.append(buy); }
+    card.append(btns);
     const foot = el("div", "foot"); foot.append(el("span", null, "Talons Compass"), el("span", null, "Data by CoinGecko API")); card.append(foot);
     root.append(card);
     return card;

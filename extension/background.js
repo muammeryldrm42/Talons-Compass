@@ -7,9 +7,18 @@ const inflight = new Map(); // key -> Promise
 let active = 0;
 const queue = [];
 
+// Only https servers, or http on this computer for development; anything else falls back to the default
+function safeBase(u) {
+  try {
+    const x = new URL(String(u));
+    const local = x.protocol === "http:" && (x.hostname === "localhost" || x.hostname === "127.0.0.1");
+    if (x.protocol !== "https:" && !local) return null;
+    return x.origin;
+  } catch (e) { return null; }
+}
 async function api() {
   const { apiBase } = await chrome.storage.sync.get({ apiBase: DEFAULT_API });
-  return (apiBase || DEFAULT_API).replace(/\/+$/, "");
+  return safeBase(apiBase) || DEFAULT_API;
 }
 
 // At most 4 requests at a time. A priority request (the token the page is about)

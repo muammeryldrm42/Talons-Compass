@@ -27,7 +27,7 @@ export default function DirectionPage() {
   const [universe, setUniverse] = useState<Universe>("trending");
   const [tokens, setTokens] = useState<Token[]>([]);
   const [rows, setRows] = useState<Record<string, RowState>>({});
-  const [loadingList, setLoadingList] = useState(false);
+  const [loadingList, setLoadingList] = useState(true); // true until the first list arrives, so the empty message never flashes
   const [error, setError] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [sortByConviction, setSortByConviction] = useState(true);

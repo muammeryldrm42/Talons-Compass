@@ -5,15 +5,17 @@ import { TokenLogo } from "@/components/TokenLogo";
 
 interface Tok { symbol: string; mint: string; image: string | null; change24h: number; volume24h: number; liquidity?: number }
 interface Lp {
-  id: string; name: string; note: string; perHour: number | null; lastLaunchMin: number | null; share: number;
+  id: string; name: string; note: string; perHour: number | null; lastLaunchMin: number | null; paceWindowMin?: number | null; share: number;
   today: { counted: number; capped: boolean; volume: number; up: number; best: Tok | null; top: Tok[] };
-  life: { sample: number; alive: number | null; graduated: number | null; ageH: number | null };
+  life: { sample: number; alive: number | null; graduated: number | null; ageH: number | null; behind?: boolean };
 }
 interface Resp { launchpads: Lp[]; totalVolume: number; aliveRule: number; at: string }
 
 const usd = (n: number) => (n >= 1e9 ? `$${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(0)}K` : `$${n.toFixed(0)}`);
 const pct = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(Math.abs(n) >= 100 ? 0 : 1)}%`;
-const ago = (m: number | null) => (m === null ? "-" : m < 1 ? "under a minute ago" : m < 60 ? `${Math.round(m)} min ago` : `${(m / 60).toFixed(1)} h ago`);
+const ago = (m: number | null) => (m === null ? "-" : m < 1 ? "under a minute ago" : m < 60 ? `${Math.round(m)} min ago` : m < 48 * 60 ? `${(m / 60).toFixed(1)} h ago` : m < 60 * 24 * 60 ? `${Math.round(m / 1440)} days ago` : "months ago");
+const lastLine = (l: { lastLaunchMin: number | null; paceWindowMin?: number | null }) =>
+  l.lastLaunchMin !== null ? `last one ${ago(l.lastLaunchMin)}` : l.paceWindowMin ? `none in the last ${l.paceWindowMin} min` : "last one: not known";
 const pace = (p: number | null) => (p === null ? "-" : p >= 10 ? `${Math.round(p).toLocaleString("en-US")} an hour` : p >= 1 ? `${p.toFixed(1)} an hour` : `${(p * 24).toFixed(1)} a day`);
 
 export default function LaunchpadsPage() {
@@ -62,12 +64,12 @@ export default function LaunchpadsPage() {
                   <div className="lp-bar" aria-hidden="true"><span style={{ width: `${Math.max(1, l.share)}%` }} /></div>
 
                   <dl className="lp-stats num">
-                    <div><dt>Launch pace</dt><dd>{pace(l.perHour)}</dd><dd className="faint">last one {ago(l.lastLaunchMin)}</dd></div>
+                    <div><dt>Launch pace</dt><dd>{pace(l.perHour)}</dd><dd className="faint">{lastLine(l)}</dd></div>
                     <div><dt>Today&apos;s launches traded</dt><dd>{usd(l.today.volume)}</dd><dd className="faint">{l.today.capped ? "busiest 40 launches" : `${l.today.counted} launches`}, {l.today.up} up</dd></div>
                     <div>
                       <dt>Alive after a day</dt>
                       <dd className={alivePct === null ? "" : alivePct >= 30 ? "up" : alivePct < 10 ? "down" : ""}>{alivePct === null ? "-" : `${alivePct}%`}</dd>
-                      <dd className="faint">{l.life.sample ? `${l.life.alive ?? "?"} of ${l.life.sample} launched ${l.life.ageH ? `${Math.round(l.life.ageH)}h` : "a day"} ago` : "no launches a day ago"}{l.life.graduated !== null ? `, ${l.life.graduated} graduated` : ""}</dd>
+                      <dd className="faint">{l.life.behind ? "CoinGecko's list of day-old launches is behind right now" : l.life.sample ? `${l.life.alive ?? "?"} of ${l.life.sample} launched ${l.life.ageH ? `${Math.round(l.life.ageH)}h` : "a day"} ago` : "no launches a day ago"}{l.life.graduated !== null ? `, ${l.life.graduated} graduated` : ""}</dd>
                     </div>
                   </dl>
 

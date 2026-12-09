@@ -23,6 +23,7 @@ const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 
 // ---------- helpers ----------
 class ToolError extends Error {}
+const MAX_BATCH = 10;
 
 async function api(origin: string, path: string) {
   const r = await fetch(`${origin}${path}`, { headers: { accept: "application/json" }, cache: "no-store" });
@@ -374,11 +375,15 @@ async function handle(msg: any, origin: string) {
   if (method === "tools/list") return { jsonrpc: "2.0", id, result: { tools: TOOLS } };
   if (method === "tools/call") {
     try {
-      const out = await callTool(params?.name, params?.arguments || {}, origin);
+      const args = params?.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments) ? params.arguments : {};
+      const out = await callTool(params?.name, args, origin);
       return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: JSON.stringify(out, null, 2) }], structuredContent: out, isError: false } };
     } catch (e: any) {
       // Tool failures go back to the model as a result it can read
-      return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: e?.message || "Tool failed" }], isError: true } };
+      // Our own messages go back as they are; a crash on a malformed argument gets a plain message, not internals
+      const internal = e instanceof TypeError || e instanceof RangeError || e instanceof SyntaxError || e instanceof ReferenceError;
+      const text = internal ? "Tool failed: check that every argument has the right type (a token is a text such as WIF or a mint address)." : String(e?.message || "Tool failed").slice(0, 300);
+      return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text }], isError: true } };
     }
   }
   return { jsonrpc: "2.0", id, error: { code: -32601, message: `Method not found: ${method}` } };
@@ -389,6 +394,8 @@ export async function POST(req: Request) {
   try { body = await req.json(); } catch { return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, 400); }
   const origin = new URL(req.url).origin;
   const msgs = Array.isArray(body) ? body : [body];
+  // Each tool call can start many data requests, so one HTTP request carries at most 10 of them
+  if (msgs.length > MAX_BATCH) return json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: `At most ${MAX_BATCH} requests in one batch` } }, 400);
   // Notifications and responses from the client need no answer
   const requests = msgs.filter((m) => m && m.id !== undefined && m.id !== null && typeof m.method === "string");
   if (!requests.length) return new Response(null, { status: 202, headers: CORS });

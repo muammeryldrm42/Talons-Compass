@@ -294,7 +294,7 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
             News ({placed.groups.reduce((a, g) => a + g.items.length, 0)})
           </button>
         )}
-        <span className="attr">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">Coingecko API</a></span>
+        <span className="attr">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a></span>
       </div>
       <div className="chart-body" style={{ height }}>
         <div ref={box} className="chart-canvas" style={{ visibility: state === "ready" ? "visible" : "hidden" }} />

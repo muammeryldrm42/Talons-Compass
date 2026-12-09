@@ -40,9 +40,9 @@ export default function ExtensionPage() {
         <div className="ext-panel">
           <h2>What you get</h2>
           <ul className="ext-list">
-            <li><b>Dots on cashtags and addresses.</b> Only real Solana-native tokens get one. Look-alike tickers on other chains and scam copies are skipped.</li>
+            <li><b>A compass mark on cashtags and addresses.</b> In any case, like $WIF or $wif, and on shortened addresses that link to a token page. Only real Solana-native tokens get one. Look-alike tickers on other chains and scam copies are skipped.</li>
             <li><b>A card on hover.</b> The read on 15m, 1h, 4h and 1d, the summary, GeckoTerminal score, mint and freeze authority, real top 10 wallets and smart money.</li>
-            <li><b>A pill on token pages.</b> On DexScreener, Birdeye, Solscan and GeckoTerminal a corner pill shows the read for the token you are looking at.</li>
+            <li><b>A pill on token pages.</b> On DexScreener, Birdeye, Solscan and GeckoTerminal a corner pill shows the read for the token you are looking at. Drag it anywhere; it stays out of the way of other extensions.</li>
             <li><b>Toolbar button.</b> Search any token, see today&apos;s Compass Daily headline, and turn the marks off for the site you are on.</li>
           </ul>
         </div>
