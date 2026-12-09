@@ -222,7 +222,8 @@ export default function DocsPage() {
           <h3>Reads</h3>
           <ul>
             <li><a href="/">Direction table</a>: trending, top volume, gainers, losers and tokenized stocks, each read on four timeframes.</li>
-            <li>Token pages: chart with past signals and news markers, plain-language summary, safety panel, smart money, news and a Jupiter swap.</li>
+            <li>Token pages: chart with past signals, news markers and flip prices, plain-language summary, safety panel, smart money, news and a Jupiter swap.</li>
+            <li>Flip prices: the prices at which the read would change, overall and on every timeframe.</li>
             <li><a href="/wallet">Wallet read</a>, <a href="/map">Solana map</a>, <a href="/sectors">Sectors</a>, <a href="/screener">Screener</a> and the <a href="/watchlist">Watchlist</a>.</li>
           </ul>
           <h3>New tokens</h3>
@@ -247,6 +248,8 @@ export default function DocsPage() {
           <h3>Everywhere else</h3>
           <ul>
             <li>The <a href="/extension">browser extension</a> puts the read next to every Solana token on X, DexScreener, Birdeye and more.</li>
+            <li><a href="/memes">Meme machine</a> turns today&apos;s live numbers into shareable memes.</li>
+            <li><a href="/video">Token video</a> turns any token&apos;s chart, signals and read into a 15 second vertical video for X and TikTok.</li>
             <li>The <a href="#agents">MCP server</a> lets AI agents ask Compass for reads, scans, safety checks and trade links.</li>
           </ul>
         </section>
@@ -318,6 +321,20 @@ export default function DocsPage() {
           </p>
         </section>
 
+        <section id="flip">
+          <h2>Flip prices</h2>
+          <p>
+            A read describes the chart as it is; flip prices say what would change it. For each timeframe, the latest candle is given a different close
+            (its high and low stretch to include it, its volume stays as it is so far) and every strategy runs again on the whole series.
+            Twelve prices are tried on each side, from 1% to 30% away, and once the read changes between two of them a binary search narrows the gap to a
+            fraction of a percent. For each side this gives the nearest price where the read changes at all, and separately the nearest price above where
+            it turns Buy and below where it turns Sell. The overall row moves every timeframe&apos;s latest close by the same percentage and weighs the four
+            reads exactly as the overall read does. The engine itself is not changed; it is only asked again with a different last close. Results are cached
+            for 5 minutes, because the forming candle keeps moving them. Flip prices show on the token page as a table and as solid lines on the chart,
+            in Check before buying, in the position watcher&apos;s alerts, in token videos and through the <code>get_flip_prices</code> MCP tool.
+          </p>
+        </section>
+
         <section id="check">
           <h2>Check before buying</h2>
           <p>
@@ -352,7 +369,9 @@ export default function DocsPage() {
             flag, real top 10 share, pool flags, smart money and read, and compares. An alert fires once when the price crosses a target or the stop,
             liquidity falls 30% below its high since watching began, mint or freeze authority turns back on, the honeypot flag appears, the 10 largest
             real wallets gain 10 points, a new pool flag appears, five or more of the most profitable wallets sell out, or the overall or 4 hour read turns
-            to or from Sell. Nothing is sent anywhere else, and alerts stop when every Compass tab is closed.
+            to or from Sell. Every 5 minutes the overall flip prices are fetched too, and an alert fires once when the price comes within 2% of the level
+            where the overall read turns Sell (or loses Buy, when no Sell level is within 30%). Nothing is sent anywhere else, and alerts stop when every
+            Compass tab is closed.
           </p>
         </section>
 
@@ -462,6 +481,33 @@ export default function DocsPage() {
             one-sided trading from the pool, liquidity under $50K as a caution, and the 10 largest real wallets from the top 40 holders (30% or more is a
             caution, 50% or more fails). A failed check marks the token Failed and it is not read; an unknown value is a caution. The list is cached for
             5 minutes.
+          </p>
+        </section>
+
+        <section id="memes">
+          <h2>Meme machine</h2>
+          <p>
+            The meme machine asks the other Compass routes for today&apos;s numbers (Compass Daily, launchpads, futures, most searched, distance from
+            high, holder growth and SOL&apos;s flip prices) and turns each one that has something to say into a meme: how many tokens the launchpads make a
+            day and how few survive, futures traders crowded against the read, the top gainer the strategies don&apos;t believe, a token everyone
+            searches while it reads Sell, the biggest drop drawn as expectation against reality from its real hourly closes, how far a big token is from
+            its high, a week of stablecoin flows, holders rising while the price falls, how close SOL is to a flip price, a sector tier list and the
+            companies holding SOL. A meme only appears when its numbers are there; nothing is filled in. The templates are drawn on a canvas in the
+            browser at 1080 by 1080, and every caption has a few versions. The set is cached for 15 minutes.
+          </p>
+        </section>
+
+        <section id="video">
+          <h2>Token video</h2>
+          <p>
+            Token video draws a 15 second, 1080 by 1920 clip in the browser, frame by frame, on a canvas. It uses the same data as the token page: the
+            token and its read from <code>/api/badge</code>, the last 120 candles of the chosen timeframe from CoinGecko&apos;s onchain OHLCV, and the
+            points where the read changed side from <code>/api/signals</code>. The chart plays over about eight seconds and each signal arrow lands when
+            the chart reaches its candle; then the four timeframes appear and a closing card shows the overall read, its score and the summary. Frames are
+            encoded to H.264 with the browser&apos;s WebCodecs encoder and packed into an MP4 file, faster than real time. Browsers without WebCodecs record
+            the canvas while it plays instead, which can give a WebM file that X doesn&apos;t accept. Logos pass through a small server route that only
+            fetches CoinGecko and GeckoTerminal images, because a canvas with an image from another site can&apos;t be saved. Nothing is uploaded; the file
+            stays in the browser until you download or share it.
           </p>
         </section>
 
@@ -618,9 +664,9 @@ export default function DocsPage() {
             <li>the token page: chart, signal arrows, support and resistance, summary, safety panel and Jupiter swap</li>
             <li>the wallet read, Solana map, Sectors and Screener</li>
             <li>Live launches, Fresh and safe, New on CoinGecko and Launchpads</li>
-            <li>Check before buying, the Position planner, the position watcher, Multi chart, Smart money and the Solana AI briefing</li>
+            <li>Flip prices, Check before buying, the Position planner, the position watcher, Multi chart, Smart money and the Solana AI briefing</li>
             <li>Compass Daily, Most searched, Narratives, Holder growth, Supply and dilution, Insider wallets, Futures, DEX share, Distance from high, Stablecoin flows and SOL treasuries</li>
-            <li>the read band, the grouped Tools menu and the browser extension</li>
+            <li>the read band, the grouped Tools menu, link preview images, token videos, the meme machine and the browser extension</li>
             <li>the MCP server, the backtest engine and this page</li>
           </ul>
         </section>

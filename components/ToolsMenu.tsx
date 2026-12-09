@@ -25,7 +25,9 @@ export const TOOL_GROUPS: { title: string; col: 0 | 1; tools: Tool[] }[] = [
     ],
   },
   {
-    title: "Extensions", col: 0, tools: [
+    title: "Share", col: 0, tools: [
+      { href: "/memes", label: "Meme machine", desc: "Today's Solana market as memes, every number live" },
+      { href: "/video", label: "Token video", desc: "A 15 second vertical video of any token's chart, signals and read, for X and TikTok" },
       { href: "/extension", label: "Browser extension", desc: "The read next to every Solana token on X, DexScreener and more" },
     ],
   },

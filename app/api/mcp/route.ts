@@ -285,6 +285,22 @@ async function callTool(name: string, args: any, origin: string): Promise<any> {
       };
     }
 
+    case "get_flip_prices": {
+      const t = await resolveToken(origin, args.token);
+      const d = await api(origin, `/api/flip?pool=${t.address}&mint=${t.mint}`);
+      const lv = (f: any) => (f ? { price: f.price, changePct: r2(f.pct), readBecomes: CALL(f.to) } : null);
+      const row = (r: any) => (r.ok
+        ? { read: CALL(r.dir), score: r2(r.score), price: r.price, ifPriceRises: lv(r.up), ifPriceFalls: lv(r.down), turnsBuyAt: lv(r.buy), turnsSellAt: lv(r.sell) }
+        : { read: null, note: "not enough candles" });
+      return {
+        token: { symbol: t.symbol, mint: t.mint },
+        overall: row(d.overall),
+        timeframes: Object.fromEntries((d.timeframes || []).map((r: any) => [r.tf, row(r)])),
+        searchedRangePct: d.range,
+        note: "Assumes the current candle closes at that price with its volume so far. Null means no change within the searched range.",
+        page: `${origin}/token/${t.mint || t.address}`,
+      };
+    }
     case "get_fresh_tokens": {
       const d = await api(origin, `/api/fresh`);
       const v = ["safe", "caution", "danger", "all"].includes(args.verdict) ? args.verdict : "safe";

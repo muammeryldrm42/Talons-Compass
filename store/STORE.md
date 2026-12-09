@@ -15,7 +15,7 @@ See the Compass read, safety check and smart money on any Solana token, right wh
 
 **Description:**
 
-Talons Compass puts a small colored dot after every $CASHTAG and Solana token address you see on X, DexScreener, Birdeye, Solscan, GeckoTerminal, CoinGecko, Telegram Web, Discord and Reddit.
+Talons Compass puts a small colored dot after every $CASHTAG (in any case, like $WIF or $wif) and Solana token address you see on X, DexScreener, Birdeye, Solscan, GeckoTerminal, CoinGecko, Telegram Web, Discord and Reddit. Shortened addresses like 7xKX...9Abc get a dot too when they link to a token page on Solscan, Birdeye, DexScreener, GeckoTerminal, Pump.fun, Jupiter or GMGN.
 
 Green means the Compass engine reads Buy, red means Sell, grey means Neutral. Hover the dot to open a card with:
 

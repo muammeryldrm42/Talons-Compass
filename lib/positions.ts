@@ -4,6 +4,7 @@ export interface Snap {
   found: boolean; mint: string; symbol: string; image: string | null; price: number; liquidity: number;
   mintAuthority: boolean | null; freezeAuthority: boolean | null; honeypot: boolean | null; top10: number | null;
   risks: string[]; smartIn: number | null; smartKnown: number | null; read: string | null; read4h: string | null; at: string;
+  pool?: string;
 }
 export interface Alert { at: string; text: string; kind: "target" | "stop" | "danger" | "info" }
 export interface Position {
@@ -11,8 +12,10 @@ export interface Position {
   entry: number; size: number; units: number; tp1: number; tp2: number; stop: number; addedAt: string;
   base: { liqPeak: number; top10: number | null; smartIn: number | null; mintAuthority: boolean | null; freezeAuthority: boolean | null; honeypot: boolean | null; risks: string[]; read: string | null; read4h: string | null } | null;
   last: Snap | null;
-  hit: { tp1: boolean; tp2: boolean; stop: boolean; liqDrop: boolean };
+  hit: { tp1: boolean; tp2: boolean; stop: boolean; liqDrop: boolean; flipNear?: boolean };
   alerts: Alert[];
+  // The price below which the overall read turns against the position, from /api/flip
+  flip?: { price: number; to: string; at: string } | null;
 }
 
 export const STORE = "tc-positions";
@@ -86,4 +89,33 @@ export function compare(p: Position, s: Snap): { next: Position; fresh: Alert[] 
   if (s.read) b.read = s.read;
 
   return { next: { ...p, base: b, last: s, hit, alerts: [...fresh, ...p.alerts].slice(0, 20) }, fresh };
+}
+
+// Flip price watch: warns once when the price comes within 2% of the level where the
+// overall read turns Sell (or loses Buy, when no Sell level is within reach)
+const FLIP_NEAR = 0.02;
+const FLIP_RESET = 0.05;
+interface FlipLevel { price: number; to: string }
+export function flipLevel(o: { dir: string; down: FlipLevel | null; sell: FlipLevel | null } | null): FlipLevel | null {
+  if (!o) return null;
+  if (o.sell) return { price: o.sell.price, to: o.sell.to };
+  if (o.dir === "bullish" && o.down) return { price: o.down.price, to: o.down.to };
+  return null;
+}
+export function flipCheck(p: Position, price: number, level: FlipLevel | null): { next: Position; fresh: Alert[] } {
+  const now = new Date().toISOString();
+  const fresh: Alert[] = [];
+  const hit = { ...p.hit };
+  if (!level) return { next: { ...p, flip: null }, fresh };
+  const dist = price / level.price - 1;
+  if (!hit.flipNear && dist >= 0 && dist <= FLIP_NEAR) {
+    hit.flipNear = true;
+    fresh.push({
+      at: now,
+      kind: level.to === "bearish" ? "danger" : "info",
+      text: `${p.symbol} is ${(dist * 100).toFixed(1)}% above ${fmt(level.price)}, the flip price where the overall Compass read turns ${side(level.to)}.`,
+    });
+  }
+  if (dist > FLIP_RESET) hit.flipNear = false;
+  return { next: { ...p, hit, flip: { ...level, at: now }, alerts: [...fresh, ...p.alerts].slice(0, 20) }, fresh };
 }

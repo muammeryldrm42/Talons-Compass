@@ -3,9 +3,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { TokenLogo } from "@/components/TokenLogo";
 import { fmtPrice } from "@/lib/format";
-import { Position, Snap, compare, loadPositions, savePositions, STORE } from "@/lib/positions";
+import { Position, Snap, compare, loadPositions, savePositions, STORE, flipLevel, flipCheck } from "@/lib/positions";
 
 const EVERY_MS = 60_000;
+const FLIP_EVERY_MS = 5 * 60_000;
 const money = (n: number) => `${n < 0 ? "-" : ""}$${Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: Math.abs(n) >= 100 ? 0 : 2 })}`;
 const pct = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(1)}%`;
 const ago = (iso: string) => { const s = (Date.now() - Date.parse(iso)) / 1000; return s < 60 ? "just now" : s < 3600 ? `${Math.floor(s / 60)} min ago` : `${Math.floor(s / 3600)}h ago`; };
@@ -25,6 +26,7 @@ export default function PositionsPage() {
   const [perm, setPerm] = useState<NotificationPermission | "unsupported">("default");
   const [, tick] = useState(0);
   const busy = useRef(false);
+  const flipCache = useRef(new Map<string, { at: number; level: { price: number; to: string } | null }>());
 
   useEffect(() => {
     document.title = "Your positions | Talons Compass";
@@ -56,7 +58,21 @@ export default function PositionsPage() {
         if (!r.ok) continue;
         const s: Snap = await r.json();
         if (!s.found) continue;
-        const { next, fresh: alerts } = compare(p, s);
+        let { next, fresh: alerts } = compare(p, s);
+        // Flip prices take a few seconds to work out and are cached for 5 minutes, so they refresh on their own clock
+        if (s.pool && next.base) {
+          const fc = flipCache.current.get(p.mint);
+          let level = fc?.level ?? null;
+          if (!fc || Date.now() - fc.at > FLIP_EVERY_MS) {
+            try {
+              const fr = await fetch(`/api/flip?pool=${s.pool}&mint=${p.mint}`);
+              if (fr.ok) { level = flipLevel((await fr.json()).overall); flipCache.current.set(p.mint, { at: Date.now(), level }); }
+            } catch { /* keep the last level */ }
+          }
+          const f = flipCheck(next, s.price, level);
+          next = f.next;
+          alerts = [...alerts, ...f.fresh];
+        }
         current = loadPositions().map((x) => (x.id === p.id ? next : x)); // keep removals made meanwhile
         savePositions(current);
         for (const a of alerts) { fresh++; notify(a.kind === "target" ? "Target reached" : a.kind === "stop" ? "Stop reached" : a.kind === "danger" ? "Warning" : "Update", a.text, p.mint); }
@@ -137,6 +153,14 @@ export default function PositionsPage() {
                     <span className="up">Target 2 {fmtPrice(p.tp2)}{p.hit.tp2 ? " · hit" : ""}</span>
                   </div>
                 </div>
+              )}
+
+              {p.flip && s && (
+                <p className="ps-flip">
+                  Flip price: the overall read turns <b className={p.flip.to === "bearish" ? "down" : ""}>{p.flip.to === "bearish" ? "Sell" : p.flip.to === "bullish" ? "Buy" : "Neutral"}</b> below{" "}
+                  <span className="num">{fmtPrice(p.flip.price)}</span>
+                  <span className="faint"> ({pct((p.flip.price / s.price - 1) * 100)} from now). You get an alert 2% before it.</span>
+                </p>
               )}
 
               {p.alerts.length > 0 ? (

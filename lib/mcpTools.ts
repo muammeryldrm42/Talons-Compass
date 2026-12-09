@@ -74,6 +74,11 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: { limit: { type: "number", description: "Tokens to return, 1 to 50. Default 15." } }, additionalProperties: false },
   },
   {
+    name: "get_flip_prices",
+    description: "The prices at which the Compass read would change: for the overall read and each timeframe, the nearest price above and below the current one where the read changes side, plus where it would turn Buy and turn Sell. Worked out by giving the current candle a different close and running every strategy again, from 30% below to 30% above the price. Useful for alerts and for knowing what has to happen for the read to flip.",
+    inputSchema: { type: "object", properties: { token: { type: "string", description: "Symbol, name or Solana mint address." } }, required: ["token"], additionalProperties: false },
+  },
+  {
     name: "get_fresh_tokens",
     description: "Solana tokens launched in the last 24 hours (first pool under a day old, $10K+ liquidity and volume, not yet listed on CoinGecko), each run through a safety check: mint and freeze authority, honeypot flag, fake volume or one-sided trading, liquidity, and the share of the 10 largest real wallets. Tokens that pass get the Compass read when they have enough history.",
     inputSchema: { type: "object", properties: { verdict: { type: "string", enum: ["safe", "caution", "danger", "all"], description: "safe: passed every check (default). caution: one open question. danger: failed a check." }, limit: { type: "number", description: "Tokens to return, 1 to 30. Default 10." } }, additionalProperties: false },

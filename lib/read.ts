@@ -15,7 +15,7 @@ export const ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 export interface PoolRead { pool: string; mint: string; strategies: number; overall: Overall; timeframes: TfRead[] }
 
-async function candlesFor(pool: string, token: string, tf: Timeframe): Promise<Candle[]> {
+export async function candlesFor(pool: string, token: string, tf: Timeframe): Promise<Candle[]> {
   const m = TF_MAP[tf];
   const j = await cg<any>(
     `/onchain/networks/solana/pools/${pool}/ohlcv/${m.tf}?aggregate=${m.agg}&limit=300&currency=usd&token=${token}`,

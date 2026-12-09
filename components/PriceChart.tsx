@@ -60,7 +60,10 @@ function precisionFor(p: number) {
   return Math.min(10, Math.max(4, -Math.floor(Math.log10(p)) + 3));
 }
 
-export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = false }: { pool: string; mint: string; tf: string; symbol: string; height?: number; compact?: boolean }) {
+// Flip prices for the shown timeframe, from /api/flip (optional)
+export interface ChartFlip { dir: string; up: { price: number; to: string } | null; down: { price: number; to: string } | null; buy: { price: number; to: string } | null; sell: { price: number; to: string } | null }
+
+export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = false, flip = null }: { pool: string; mint: string; tf: string; symbol: string; height?: number; compact?: boolean; flip?: ChartFlip | null }) {
   const box = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const dataRef = useRef<Candle[] | null>(null);
@@ -72,6 +75,10 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
   const [levels, setLevels] = useState<Level[]>([]);
   const [showLevels, setShowLevels] = useState(false); // off until the user turns them on
   const linesRef = useRef<IPriceLine[]>([]);
+  const flipLinesRef = useRef<IPriceLine[]>([]);
+  const flipRef = useRef<ChartFlip | null>(flip);
+  const [showFlip, setShowFlip] = useState(true);
+  const showFlipRef = useRef(true);
   const showRef = useRef(false);
   const [news, setNews] = useState<NewsItem[] | null>(null);
   const [placed, setPlaced] = useState<{ groups: NewsGroup[]; outside: number }>({ groups: [], outside: 0 });
@@ -211,6 +218,7 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
     linesRef.current = [];
     applyMarkers();
     applyLevels();
+    applyFlips();
   }
 
   // Support and resistance as dashed price lines
@@ -240,6 +248,33 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
 
   useEffect(() => { showRef.current = showLevels; applyLevels(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [showLevels]);
 
+  // Flip prices as solid lines: beyond each one the read changes
+  function applyFlips() {
+    const series = seriesRef.current;
+    if (!series) return;
+    for (const l of flipLinesRef.current) { try { series.removePriceLine(l); } catch { /* chart was redrawn */ } }
+    flipLinesRef.current = [];
+    const f = flipRef.current;
+    if (!f || !showFlipRef.current) return;
+    const c = themeColors();
+    const word = (d: string) => (d === "bullish" ? "Buy" : d === "bearish" ? "Sell" : "Neutral");
+    const color = (d: string) => (d === "bullish" ? c.up : d === "bearish" ? c.down : "#8597a8");
+    const lines: { price: number; to: string; side: string }[] = [];
+    if (f.up) lines.push({ ...f.up, side: "Above" });
+    if (f.down) lines.push({ ...f.down, side: "Below" });
+    if (f.buy && !lines.some((x) => Math.abs(x.price - f.buy!.price) / x.price < 0.001)) lines.push({ ...f.buy, side: "Above" });
+    if (f.sell && !lines.some((x) => Math.abs(x.price - f.sell!.price) / x.price < 0.001)) lines.push({ ...f.sell, side: "Below" });
+    for (const l of lines) {
+      flipLinesRef.current.push(series.createPriceLine({
+        price: l.price, color: color(l.to), lineWidth: 2, lineStyle: LineStyle.Solid, axisLabelVisible: true,
+        title: `${l.side}: ${word(l.to)}`,
+      }));
+    }
+  }
+
+  useEffect(() => { flipRef.current = flip; applyFlips(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [flip]);
+  useEffect(() => { showFlipRef.current = showFlip; applyFlips(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [showFlip]);
+
   return (
     <div className={`chart ${compact ? "chart-compact" : ""}`}>
       <div className="chart-head">
@@ -247,6 +282,11 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
         {levels.length > 0 && (
           <button className={`btn lv-toggle ${showLevels ? "lv-on" : ""}`} aria-pressed={showLevels} onClick={() => setShowLevels((v) => !v)}>
             Support and resistance
+          </button>
+        )}
+        {flip && (flip.up || flip.down) && (
+          <button className={`btn lv-toggle ${showFlip ? "lv-on" : ""}`} aria-pressed={showFlip} onClick={() => setShowFlip((v) => !v)}>
+            Flip prices
           </button>
         )}
         {!compact && placed.groups.length > 0 && (
@@ -276,6 +316,7 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
       </div>
       {!compact && <div className="chart-legend">
         <span className="up">▲ Buy</span> <span className="down">▼ Sell</span>{" "}
+        {showFlip && flip && (flip.up || flip.down) && <><span>Solid lines: flip prices, where the {tf} read changes</span>{" "}</>}
         {showNews && placed.groups.length > 0 && <><span className="news-dot">● News, hover or tap for the story</span>{" "}</>}
         {sig.state === "loading" && <span className="loading">Reading past signals for {tf}</span>}
         {sig.state === "ready" && (

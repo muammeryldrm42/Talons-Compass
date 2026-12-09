@@ -1,155 +1,428 @@
-# Talons Compass
+# 🧭 Talons Compass
 
 **A Buy, Sell or Neutral read for every Solana token, from SOL to the long tail, with the safety checks and context to act on it.**
 
-Talons Compass runs 276 trading strategies on live Solana DEX candles from the CoinGecko API and counts their votes into one read per token, on four timeframes. Around that read it adds what a trader needs before clicking buy: is the token safe, are the most profitable wallets still in, how far is it from its high, and what is the rest of the market doing.
+> ⚠️ For information only. Nothing here is financial advice.
 
-Built for **Long Tail: a CoinGecko API Hackathon on Solana** (Superteam Earn).
+🌐 [Live app](https://compass-dusky-tau.vercel.app) · 📚 [Docs and backtest](https://compass-dusky-tau.vercel.app/docs) · 🧩 [Browser extension](https://compass-dusky-tau.vercel.app/extension) · 🔌 [MCP server](https://compass-dusky-tau.vercel.app/api/mcp)
 
-| | |
+Talons Compass runs **276 trading strategies** on live Solana DEX candles from the CoinGecko API and counts their votes into one read per token, on four timeframes. Most traders look at a handful of indicators and argue with themselves; Compass runs the whole library at once and shows where it agrees.
+
+Around that read it adds what a trader needs before clicking buy: is the token safe, are the most profitable wallets still in, who holds the locked supply, is the crowd leveraged against the chart, and what the rest of the Solana market is doing.
+
+🏆 Built for **Long Tail: a CoinGecko API Hackathon on Solana** (Superteam Earn).
+
+---
+
+## ⚡ Try it in one minute
+
+1. **Home page:** every trending Solana token with its read on 15m, 1h, 4h and 1d.
+2. **Click any token:** chart with past Buy and Sell signals and news, a plain-language summary, the safety panel, smart money, insiders, futures and a Jupiter swap.
+3. **Flip prices** on the token page: the exact prices where the read would turn Buy or Sell, drawn on the chart.
+4. **Make a video** on the token page: a 15 second vertical clip of its chart, signals and read, ready for X and TikTok.
+5. **Tools > Live launches:** Solana tokens appear as they launch; a card turns red when someone pulls the liquidity.
+6. **Tools > Check before buying:** paste any contract address and a trade size; one report says what could go wrong.
+7. **Tools > Position planner:** turn a token and a bankroll into entry, stop, targets and size, then watch it with alerts.
+8. **Tools > Compass Daily:** today's Solana market in one report, written from live data, with a ready X thread.
+9. **Tools > Multi chart:** four tokens side by side, like a trading terminal.
+
+---
+
+## 🗂️ Map of the app
+
+| 🧭 Main tabs | 🆕 New tokens | 🎯 Trader tools | 📊 Market | 🌍 Everywhere |
+|---|---|---|---|---|
+| Direction | Live launches | Check before buying | Compass Daily | Meme machine |
+| Map | Fresh and safe | Position planner | Most searched | Token video |
+| Sectors | New on CoinGecko | Your positions | Narratives | Browser extension |
+| Screener | Launchpads | Multi chart | Holder growth | MCP server |
+| Watchlist | | Smart money | Supply and dilution | Link previews |
+| Token page | | Solana AI briefing | Insider wallets | Docs and backtest |
+| Flip prices | | | | |
+| Wallet read | | | Futures | |
+| | | | DEX share | |
+| | | | Distance from high | |
+| | | | Stablecoin flows | |
+| | | | SOL treasuries | |
+
+---
+
+## ✨ What's inside
+
+### 🧭 Direction: every Solana token, four timeframes
+- **Five lists:** Trending, Top volume, Gainers, Losers and tokenized Stocks
+- **Four reads per token:** Buy, Sell or Neutral on 15m, 1h, 4h and 1d, plus an overall read and its score
+- **Filter and sort:** show only Buy, Sell or Neutral, sort by conviction
+- **Clean lists:** wash-traded pools (volume far above liquidity), one-sided trading, honeypot flags and near-empty pools are filtered out
+- **Gainers and Losers that are really Solana:** CoinGecko's top movers kept to coins with a Solana mint, topped up from the Solana ecosystem, each with $50K of daily volume and a clean pool
+
+### 🔍 Search
+- **Find anything:** symbol, name, mint address or pool address
+- **Paste a link:** a DexScreener or GeckoTerminal pool link opens the right token
+- **Risk at a glance:** results show liquidity, 24h volume and pool flags
+
+### 📈 Token page: the full picture for one token
+- **Price and pool:** price, 24h change, liquidity, volume and the deepest Solana pool
+- **The read:** overall and per timeframe, how every strategy family voted, the strongest votes with their reasons
+- **Plain-language summary:** the read explained in a few sentences, written by rules, not a chatbot
+- **Candle chart:** 15m, 1h, 4h and 1d, built on TradingView Lightweight Charts
+- **Signal arrows:** every point in the last 120 candles where the read changed side, each computed without later data
+- **News on the chart:** CoinGecko news placed on the candle it came out in, with the price move over the next 24 hours; hover a marker to read it, toggle them off
+- **Flip prices on the chart:** solid lines where the read on that timeframe would change
+- **Support and resistance:** optional lines from prices where the chart turned at least twice (off by default)
+- **Safety panel:** GeckoTerminal score, mint and freeze authority, honeypot flag, holders, the 10 largest real wallets, developer holdings, official links
+- **Context lines:** check before buying link, holders and their trend, circulating supply and dilution, insider wallet activity and futures positioning, each shown only when there's real data
+- **Smart money and AI insights:** the most profitable wallets on the token, and CoinGecko's insights, news and guides for it
+- **Trade in place:** Jupiter's own swap next to the chart, signed with your wallet
+- **Star it:** one click adds it to your watchlist
+
+### 🎯 Flip prices: what would change the read
+A read says what Compass thinks now. Flip prices say what the price has to do for Compass to change its mind.
+- **For the overall read and every timeframe:** the nearest price above and below where the read changes, and where it would turn Buy or turn Sell
+- **Example:** "The overall read is Buy. It stays Buy up to +30%; below $1.18 (-4.2%) it turns Neutral. It turns Sell at $1.11 (-9.6%)."
+- **How:** the current candle is given a different close and all 276 strategies run again; twelve prices on each side from 1% to 30% away, then a binary search narrows each flip to a fraction of a percent
+- **The engine is untouched:** it is only asked again with a different last close; the overall row weighs the timeframes exactly as the read does
+- **Everywhere it helps:** a table on the token page, solid lines on the chart, a line in Check before buying, an alert in Your positions, a pill in token videos, and the `get_flip_prices` MCP tool
+- **Honest limits:** assumes the candle's volume so far; refreshed every 5 minutes because the forming candle moves them
+
+### 👛 Wallet read
+- **Any wallet:** connect Phantom, Solflare or Backpack, or paste an address
+- **Every holding read:** SOL, SPL and Token-2022 tokens, priced by CoinGecko, each with its read
+- **Wallet compass:** one overall read, weighted by dollar value
+- **Read only:** nothing is ever signed or sent
+
+### 🗺️ Solana map
+- **Heat map:** the largest Solana tokens grouped by sector
+- **Sized by volume:** box area grows with the square root of volume so giants don't hide everything else
+- **Colored by read:** pale inside the Neutral band, deeper green or red up to ±0.60
+- **Headline:** the whole map's read, weighted by volume; click any box to open the token
+
+### 🧩 Sectors
+- **Memes, AI agents, DePIN, DeFi and Stocks:** every token read, plus the sector's average read
+- **Honest gaps:** a sector with nothing trading actively on Solana says so
+
+### 🔎 Screener
+- **CoinGecko's pool megafilter:** liquidity, volume, FDV, pool age, price change, holders, top 10 share and CoinGecko's quality checks
+- **Read on every match,** 20 pools at a time
+- **High-risk filter:** the page tells you how many pools each filter hid
+
+### ⭐ Watchlist and read band
+- **Watchlist:** starred tokens with their live reads, saved in your browser
+- **Read band:** the reads of the most traded Solana tokens scroll across the top of every page
+- **Light and dark theme**
+
+### 🚀 Live launches: tokens as they launch
+- **Real time:** CoinGecko's `OnchainNewToken` WebSocket, filtered to Solana: launchpad launches, graduations to a DEX and tokens launched straight on a DEX
+- **Self-checking cards:** 40 seconds after launch and every 90 seconds for 15 minutes: liquidity, volume, buyers and sellers, mint and freeze authority, honeypot flag
+- **Rug signs:** a card turns red when liquidity removals reach half of what the pool held
+- **Counters:** launches, graduations and pulled pools since you opened the page, each token counted once
+- **Safe by design:** the socket runs on the server so the key never reaches the browser; if it can't connect, the page polls the newest pools every 10 seconds and says which mode it's in
+
+### 🛡️ Fresh and safe
+- **Last 24 hours:** tokens whose first pool is under a day old, with $10K+ liquidity and volume, not yet on CoinGecko
+- **Six checks:** mint authority, freeze authority, honeypot flag, fake volume or one-sided trading, liquidity, the 10 largest real wallets
+- **Passed, Caution or Failed:** every reason written out; failed tokens are not read
+- **Filter:** switch between Passed, Caution and Failed
+
+### 🆕 New on CoinGecko
+- **This week's listings:** coins CoinGecko added in the last 7 days, kept to those whose home chain is Solana
+- **Same checks and the read** for each, up to 40 tokens
+
+### 🏁 Launchpads
+- **Pump.fun, LetsBonk, Meteora DBC and Boop.fun** side by side
+- **Launch pace:** new pools per hour
+- **Today's volume:** trading on the launchpad itself, before graduation, without fake volume
+- **Best launch of the day** on each
+- **Survival:** how many of yesterday's tokens are still trading a day later, on any DEX
+
+### ✅ Check before buying
+- **One report:** paste a contract, pool or symbol and your trade size
+- **Nine checks, each Pass, Caution or Fail:**
+  - **Mint authority**, **freeze authority** and **honeypot flag** (any failure means red flags)
+  - **10 largest real wallets:** 30% or more is a caution, 50% fails
+  - **Liquidity:** under $50K is a caution, under $10K fails
+  - **Price impact of your trade:** buy and sell slippage estimated separately, under 1% passes, 3% or more fails
+  - **Trading quality:** fake volume or one-sided trading fails
+  - **Smart money:** are the 20 most profitable wallets still holding?
+  - **The Compass read:** Buy passes, Neutral is a caution, Sell fails
+- **Context:** flip prices, nearest support and resistance, pool age, CoinGecko listing, latest news
+- **Share:** copy the whole report as text
+- **Honest limits:** sniper and bundle wallets aren't in CoinGecko's data, so the report says they aren't checked
+
+### 🎯 Position planner
+- **Your inputs:** token, bankroll, the share of it you accept to lose, optional entry
+- **Stop from the chart:** just under the nearest support on 1h and 4h (fixed 15% when there's none)
+- **Two targets:** the next resistances above, or 2 and 3 times the risk when the chart shows none
+- **Sized to your risk:** the stop loses exactly the amount you chose, capped at your bankroll
+- **Risk to reward** with half sold at each target
+- **Exit check:** estimated slippage selling the whole position into the pool
+- **Copy the plan** as text, or watch it
+
+### 🔔 Your positions
+- **Watch a plan:** checked once a minute while a Compass tab is open
+- **Browser notifications when:**
+  - the price hits a target or the stop
+  - liquidity falls 30% from its high
+  - mint or freeze authority turns back on, or a honeypot flag appears
+  - the 10 largest real wallets gain 10 points
+  - a new fake-volume or one-sided pool flag appears
+  - five or more of the most profitable wallets sell out
+  - the overall or 4h read turns to or from Sell
+  - the price comes within 2% of the flip price where the overall read turns Sell
+- **Private:** positions stay in your browser; nothing is sent anywhere else
+
+### 🖥️ Multi chart
+- **Up to four charts** side by side, each with its read and signal arrows
+- **Any input:** cashtag, mint or pool
+- **Shareable:** the layout lives in the link
+- **Auto refresh** every 2 minutes while visible
+
+### 🐋 Smart money
+- **The 50 most profitable wallets** on any token, from CoinGecko's onchain trader data
+- **Holding, Trimming or Exited** for each wallet, with realized and unrealized profit and average buy and sell price
+- **Headline:** what the top 20 are doing, next to the Compass read
+- **Wallet view:** profit and loss, holdings (each read) and recent trades of any wallet
+
+### 🤖 Solana AI briefing
+- **CoinGecko's AI insights** that mention SOL or a Solana-native token (bridged coins left out)
+- **The read on every token they mention**
+- **Latest Solana news** from CoinGecko
+
+### 📰 Compass Daily
+- **Today's market in one report:** SOL's read, every sector, top movers, stablecoin flows, SOL treasuries and the AI briefing
+- **Written by fixed rules,** refreshed every 30 minutes; every number links back to its tool
+- **Ready to post:** a copyable X thread and a share image
+
+### 🔥 Most searched
+- **What people search on CoinGecko right now,** kept to coins whose home chain is Solana
+- **Rank, price, market cap and the read** side by side
+- **One-line verdict:** interest and the chart agree, interest is ahead of the chart, or the coin is searched while it falls
+
+### 🧵 Narratives
+- **Which stories Solana trades:** AI, cats, dogs, politics and more, from CoinGecko's onchain categories
+- **Ranked by volume and 6h volume growth;** stablecoin, wrapped, lending and RWA categories skipped
+- **The read** of each narrative's top Solana tokens and their average
+
+### 👥 Holder growth
+- **Trending and most traded Solana tokens** ranked by holders gained or lost
+- **24h and 7d change** from CoinGecko's onchain holder history
+- **7 day trend line** and the read for each
+
+### 💧 Supply and dilution
+- **Circulating share** of supply and **FDV over market cap**
+- **Dollar value not circulating yet**
+- **Flagged:** under 50% circulating, or FDV 3x market cap or more
+- **Clean data only:** tokens over $5M market cap with a verified circulating supply
+
+### 🕵️ Insider wallets
+- **Who holds the locked supply:** team, treasury, investor and vesting wallets, from CoinGecko's supply breakdown
+- **What they did:** 30 days of onchain transfers for the largest of those wallets
+- **Every move listed:** share of supply, dollar value, receiver (another insider, an exchange or elsewhere) and the transaction
+- **Three states:** Quiet, Moving between insiders, or Supply leaving (1% of supply or more left, or any amount hit an exchange)
+
+### 📊 Futures
+- **Leverage on Solana tokens:** open interest, its 1h and 24h change, funding and futures volume, CoinGecko's totals across exchanges
+- **Crowding:** funding of +0.02% or more is crowded long, -0.01% or less crowded short
+- **Crowd against the chart:** crowded long with a Sell read, or crowded short with a Buy read, gets flagged
+- **Open interest surges** of 25% or more in a day are noted
+
+### 🔀 DEX share
+- **Which Solana DEX gets the volume:** the 200 busiest pools grouped by DEX
+- **Share over 24h, 6h and the last hour,** with wash-traded pools removed
+- **Who's gaining:** 6h share against 24h share
+
+### 🏔️ Distance from high
+- **Solana-native tokens over $10M** and how far each is from its all-time high
+- **Back to high:** how many times the price would have to grow
+- **Recovery candidates** with their reads
+
+### 💵 Stablecoin flows
+- **Stablecoin supply on Solana** and its daily, weekly and monthly change, coin by coin
+- **Minted on Solana,** read live from Solana RPC
+- **Peg check:** a price 0.5% or more off $1 is marked
+- **Weekly flow chart** for the last year
+
+### 🏦 SOL treasuries
+- **Every public company holding SOL** that CoinGecko tracks
+- **Cost, profit or loss and mNAV** for each
+- **Every purchase** and SOL held over time, next to the SOL price
+
+### 🧩 Compass Everywhere: browser extension
+- **A colored dot** after every $CASHTAG (any case) and Solana address on X, DexScreener, Birdeye, Solscan, GeckoTerminal, Telegram Web and more, including shortened addresses that link to a token page
+- **Token page pill:** on DexScreener, Birdeye, Solscan and GeckoTerminal token pages; it loads first, sits above other extensions and can be dragged out of the way
+- **Hover for a card:** the read, summary, pool flags, safety check and smart money, with Open, Full check and Jupiter buttons
+- **No look-alikes:** a cashtag maps only to the Solana-native coin CoinGecko lists; fiat, stablecoins and other chains' coins are never looked up
+- **Popup:** today's Compass Daily and a switch to turn dots off on the current site
+- **Settings:** choose cashtags, addresses or both, and manage the sites it's off on
+- **Private:** only the symbols and addresses it finds are sent, never page content
+
+### 🔌 MCP server: Compass for AI agents
+Any MCP client (Claude, Cursor and others) can ask Compass directly. **15 read-only tools:**
+
+| Tool | What it answers |
 |---|---|
-| Live app | https://compass-dusky-tau.vercel.app |
-| Docs and backtest | https://compass-dusky-tau.vercel.app/docs |
-| Browser extension | https://compass-dusky-tau.vercel.app/extension |
-| MCP server for AI agents | https://compass-dusky-tau.vercel.app/api/mcp |
+| `get_token_read` | The full read for one token, with votes and strongest signals |
+| `scan_market` | Which tokens in a list have the strongest Buy or Sell read right now |
+| `list_tokens` | Trending, top volume or tokenized stocks, already cleaned |
+| `search_tokens` | Find a token by symbol, name or mint |
+| `get_signal_history` | Where the read changed side over the last 120 candles |
+| `read_wallet` | A wallet's holdings, each read, and its overall read |
+| `get_token_safety` | Score, authorities, honeypot flag, holders, links |
+| `check_before_buy` | The nine-check pre-buy report for a trade size |
+| `get_smart_money` | The most profitable wallets and what they're doing |
+| `get_fresh_tokens` | Last 24 hours' launches with their safety verdict |
+| `get_flip_prices` | The prices where the read would turn Buy, Sell or Neutral, overall and per timeframe |
+| `get_futures` | Open interest, funding and crowd-against-the-chart flags |
+| `get_insights` | CoinGecko's AI insights and news, or the Solana briefing |
+| `get_backtest` | Backtest results, overall or for one strategy |
+| `get_trade_link` | A Jupiter link and the Compass page; the agent never trades |
 
-## Try it in one minute
+### 🤡 Meme machine
+- **Today's Solana market as memes:** crypto Twitter speaks in memes, so Compass does too
+- **Every number is live:** launchpad pace and survival, futures traders crowded against the read, the top gainer the strategies don't believe, the most searched token that reads Sell, the biggest drop as expectation vs reality from its real hourly closes, distance from the all-time high, stablecoin flows, holders rising while the price falls, SOL's flip price, a sector tier list and companies holding SOL
+- **Only when the data is there:** a meme that has nothing true to say is left out
+- **Our own templates:** six typographic designs drawn in the browser at 1080x1080, several captions each
+- **Share:** another caption, download, copy the image, or open a ready X post
 
-1. Open the [home page](https://compass-dusky-tau.vercel.app): every trending Solana token with its read on 15m, 1h, 4h and 1d.
-2. Click any token: chart with past Buy and Sell signals, a plain-language summary, the safety panel, smart money and a Jupiter swap in the page.
-3. Open **Tools > Live launches**: Solana tokens appear as they launch, and a card turns red when someone pulls the liquidity.
-4. Open **Tools > Check before buying** and paste any Solana contract address with a trade size: one report says what could go wrong.
-5. Open **Tools > Fresh and safe**: tokens launched in the last 24 hours, each safety checked, with the reasons spelled out.
-6. Open **Tools > Compass Daily**: today's Solana market in one report, written from live data, with a ready X thread.
-7. Open **Tools > Multi chart**: four tokens side by side, like a trading terminal.
+### 🎬 Token video
+- **One click, 15 seconds:** any token's chart, signals and read as a vertical 1080x1920 video, ready for X, TikTok and Reels
+- **The clip:** the token and its price, then the last 120 candles play while each Buy or Sell signal lands on its candle, then the read on all four timeframes, then a closing card with the overall read, score, flip prices and summary
+- **Pick the chart:** 15m, 1h, 4h or 1d
+- **Made in your browser:** frames are drawn on a canvas and encoded to MP4 with WebCodecs, faster than real time; nothing is uploaded
+- **Share:** download it, share it straight to apps from a phone, or open a ready X post
+- **From any token page:** "Make a video" opens it with that token and timeframe
 
-## How a read is made
+### 🖼️ Link previews
+- **Share any token link** on X, Telegram or Discord: the preview shows the logo, price, 24h change and the read on all four timeframes
+- **Drawn live on the server** when the link is shared
 
-1. Compass finds the token's deepest Solana pool and pulls 300 candles for each timeframe (15 minutes, 1 hour, 4 hours, 1 day) from CoinGecko's onchain OHLCV endpoint.
-2. Each of the 276 strategies votes buy, sell or stays out. They cover trend following, momentum, mean reversion, smart money concepts, candle patterns, volume and memecoin setups.
-3. Each timeframe's score is (buy votes - sell votes) / (buy votes + sell votes), from -1 to +1. +0.15 or more reads **Buy**, -0.15 or less reads **Sell**, anything in between is **Neutral**.
-4. The overall score weights the timeframes: daily 35%, 4 hour 30%, 1 hour 20%, 15 minute 15%. When at least three timeframes agree, the read is **Strong**.
-5. A timeframe with fewer than 60 candles is shown as not enough history. Nothing is estimated or filled in.
+### 📚 Docs
+- **About, every tool explained:** how it picks tokens, what it counts and where its limits are
+- **Every CoinGecko endpoint** and what it's used for
+- **The full backtest** with every strategy's numbers
 
-A read describes what the strategies see in the price history now. It is not a forecast.
+---
 
-## What's inside
+## 🧠 How a read is made
 
-### Reads
-- **Direction table:** Trending, Top Volume, Gainers, Losers and tokenized Stocks, each token read on four timeframes, filterable by Buy, Sell or Neutral and sortable by conviction. Fake-volume and honeypot-like pools are filtered out.
-- **Token page:** price, liquidity, the full read (how every strategy family voted and the strongest votes with their reasons), a rule-based summary in plain words, a candle chart with the points where the read changed side, CoinGecko news placed on the candle it came out in (with the price move in the next 24 hours), optional support and resistance lines, and Jupiter's own swap next to the chart.
-- **Wallet read:** connect or paste any Solana wallet; every holding gets a read and the wallet gets a value-weighted compass. Read only, nothing is signed.
-- **Solana map:** a heat map of the largest Solana tokens by sector, sized by volume and colored by read.
-- **Sectors:** Memes, AI agents, DePIN, DeFi and Stocks, each with an average read.
-- **Screener:** CoinGecko's pool megafilter (liquidity, volume, FDV, age, holders, quality checks) with the read on every result.
-- **Watchlist** and a **read band** scrolling across the top of every page.
-- **Link previews:** a token link shared on X, Telegram or Discord shows a card with the logo, price, 24 hour change and the read on all four timeframes.
+```
+Deepest Solana pool  ->  300 candles per timeframe (CoinGecko onchain OHLCV)
+        |
+276 strategies vote  ->  Buy / Sell / stay out
+        |
+Score per timeframe  ->  (buy - sell) / (buy + sell), from -1 to +1
+        |                +0.15 or more = Buy, -0.15 or less = Sell, else Neutral
+        |
+Overall read         ->  1d 35% + 4h 30% + 1h 20% + 15m 15%
+                         three timeframes agreeing = Strong
+```
 
-### New tokens
-- **Live launches:** every new Solana token appears the moment CoinGecko indexes it, through CoinGecko's `OnchainNewToken` WebSocket channel: launchpad launches, graduations to a DEX and tokens launched straight on a DEX. Each card checks itself for 15 minutes (mint and freeze authority, honeypot flag, liquidity, buyers and sellers) and turns red when liquidity is pulled out of the pool, using the liquidity events endpoint. The WebSocket runs on the server, so the API key never reaches the browser; if the stream can't be reached, the page polls the newest pools every 10 seconds and says so.
-- **Fresh and safe:** tokens launched in the last 24 hours, checked for mint and freeze authority, honeypot flags, fake volume, liquidity and the share held by the 10 largest real wallets. Passed, Caution or Failed, with every reason written out.
-- **New on CoinGecko:** Solana-native tokens CoinGecko listed in the last 7 days, with the same checks and the read.
-- **Launchpads:** Pump.fun, LetsBonk, Meteora DBC and Boop.fun compared on launch pace, volume, the best launch of the day and how many tokens are still trading a day after launch.
+- **32 strategy families:** trend, momentum, moving averages, oscillators, mean reversion, breakouts, volatility, volume, VWAP, Ichimoku, Fibonacci, pivots, divergences, harmonics, Wyckoff, smart money concepts, candle and chart patterns, price action, scalping, statistical and memecoin setups
+- **No guessing:** a timeframe with fewer than 60 candles shows as not enough history
+- **Not a forecast:** a read describes what the strategies see in the price history now
 
-### Trader tools
-- **Check before buying:** paste a contract address or symbol and your trade size, and get one report: mint and freeze authority, honeypot flag, the share of the 10 largest real wallets, liquidity, the estimated price impact of your trade, trading quality, whether the most profitable wallets still hold, and the Compass read, plus the nearest support and resistance, pool age and the latest news. Copy the report to share it.
-- **Position planner:** pick a token, your bankroll and the share of it you accept to lose. Take-profit and stop levels come from repeated support and resistance on the 1h and 4h charts (2 and 3 times the risk when the chart shows none), the position is sized so the stop loses exactly your risk, and the pool's liquidity is checked for the exit. Copy the plan as text.
-- **Your positions:** press "Watch this position" on a plan and Compass checks it once a minute while a tab is open. A browser notification arrives when a target or the stop is hit, liquidity falls 30% from its high, mint or freeze authority turns back on, the 10 largest wallets add 10 points, fake volume appears, five or more of the most profitable wallets sell out, or the read turns to Sell. Positions stay in the browser.
-- **Multi chart:** up to four charts with their reads, saved in the link so a layout can be shared.
-- **Smart money:** the 50 most profitable wallets on any token, whether each is still holding, trimming or out, and a full view of any wallet.
-- **Solana AI briefing:** CoinGecko's AI insights and news, with the current read on every token they mention.
+---
 
-### Market
-- **Compass Daily:** a daily report written by rules from every tool, with a copyable X thread and a share image.
-- **Most searched:** the Solana tokens among the coins people search most on CoinGecko right now, next to the Compass read, so you can see when interest runs ahead of the chart.
-- **Narratives:** which stories Solana is trading (AI, cats, dogs, politics and more) by volume growth, with their reads.
-- **Holder growth:** trending and most traded Solana tokens ranked by how many holders they gained or lost in 24 hours and 7 days, from CoinGecko's onchain holder history, with a 7 day trend line and the Compass read.
-- **Supply and dilution:** Solana-native tokens over $5M market cap by the share of supply circulating, fully diluted value over market cap, and the dollar value not circulating yet; tokens with most of their supply still to come are flagged. Token pages show holders, their trend and dilution in one line.
-- **Insider wallets:** where a Solana token's non-circulating supply sits (team, treasury, investor and vesting wallets, from CoinGecko's supply breakdown) and what the largest of those wallets did with the token over the last 30 days, from onchain transfers by wallet. Each token is Quiet, Moving between insiders, or Supply leaving (1% of total supply or more left in 30 days, or any amount reached an exchange wallet). Every move is listed with its share of supply, dollar value, receiver and transaction. Token pages show the same in one line.
-- **Futures:** open interest, its 24 hour change, funding and futures volume for every Solana-native token with futures, from CoinGecko's derivatives data per underlying coin, next to the Compass read. Tokens where the crowd leans against the chart are flagged: crowded long with a Sell read, crowded short with a Buy read. Token pages show the same in one line.
-- **DEX share:** which Solana DEX is getting the volume, and who is gaining share right now.
-- **Distance from high:** how far the largest Solana tokens are from their all-time high, with recovery candidates.
-- **Stablecoin flows:** stablecoin money moving into or out of Solana, coin by coin.
-- **SOL treasuries:** public companies holding SOL, their cost, profit or loss, mNAV and every purchase.
-
-### Everywhere else
-- **Browser extension (Compass Everywhere):** a colored dot after every $CASHTAG and Solana address on X, DexScreener, Birdeye, Solscan, GeckoTerminal, Telegram Web and more. Hover for the read, safety check and smart money. Only real Solana-native tokens get a dot, so look-alike tickers are skipped.
-- **MCP server:** 14 read-only tools so AI agents can ask Compass for a read, a market scan, a pre-buy check, futures positioning, a safety check, smart money, fresh tokens, insights or a trade link.
-
-## Principles
-
-- **Real data only.** Every number comes from the CoinGecko API, Solana RPC or DefiLlama. When data is missing, the page says so instead of guessing.
-- **Safety first.** Fake volume, one-sided trading, active mint or freeze authority and honeypot flags are surfaced everywhere a token appears.
-- **Real holders.** Top holder figures leave out liquidity pools and program vaults (their addresses sit off the ed25519 curve), burn addresses and exchange wallets.
-- **Native tokens.** A ticker maps to the Solana-native coin CoinGecko lists with that symbol, never to an unlisted copy.
-- **No custody.** Compass never holds funds or signs anything. Trades open in Jupiter with the user's own wallet.
-
-## How the CoinGecko API is used
+## 🦎 How the CoinGecko API is used
 
 All calls run on the server; the API key never reaches the browser. "Data by CoinGecko API" appears wherever the data is shown.
 
 | Endpoint | Used for |
 |---|---|
-| `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | Candles for every read, every chart, the signal arrows and the backtest |
+| `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | Candles for every read, chart, signal arrow and the backtest |
 | `/onchain/networks/solana/trending_pools` | Trending list |
-| `/onchain/networks/solana/tokens/{mint}/pools` | A token's deepest pool, its age and logo |
+| `/onchain/networks/solana/tokens/{mint}/pools` | A token's deepest pool, age and logo |
 | `/onchain/networks/solana/pools/{pool}` | Reading a pool address from a DexScreener or GeckoTerminal link |
 | `/onchain/networks/solana/pools?sort=h24_volume_usd_desc` | DEX share: the 200 busiest pools |
 | `/onchain/search/pools` | Token search |
-| `wss://stream.coingecko.com/v1`, channel `OnchainNewToken` | Live launches: new tokens and graduations as they happen |
+| `wss://stream.coingecko.com/v1` (`OnchainNewToken`) | Live launches: new tokens and graduations as they happen |
 | `/onchain/networks/solana/pools/{pool}/liquidity_events` | Live launches: liquidity pulled out of a new pool |
 | `/onchain/networks/solana/new_pools` | Live launches: fallback when the stream can't be reached |
-| `/onchain/pools/megafilter` | Screener, Fresh and safe, and Launchpads (each launchpad is its own DEX id) |
-| `/onchain/networks/solana/tokens/{mint}/info` | Safety: GeckoTerminal score, mint and freeze authority, honeypot flag, holders, links |
+| `/onchain/pools/megafilter` | Screener, Fresh and safe, Launchpads (each launchpad is its own DEX id) |
+| `/onchain/networks/solana/tokens/{mint}/info` | Safety: GeckoTerminal score, authorities, honeypot flag, holders |
 | `/onchain/networks/solana/tokens/{mint}/top_holders` | The 10 largest real wallets |
-| `/onchain/networks/solana/tokens/multi/{mints}` | Wallet holdings, and launchpad survival with each token's top pools |
+| `/onchain/networks/solana/tokens/{mint}/holders_chart` | Holder growth |
+| `/onchain/networks/solana/tokens/multi/{mints}` | Wallet holdings, launchpad survival |
 | `/onchain/networks/solana/tokens/{mint}/top_traders` | Smart money |
 | `/onchain/wallets/{address}/pnl`, `/balances`, `/onchain/networks/solana/wallets/{address}/trades` | Smart money wallet view |
+| `/onchain/networks/solana/wallets/{address}/transfers` | Insider wallets: 30 days of moves |
+| `/coins/{id}/supply_breakdown` | Insider wallets: who holds the non-circulating supply |
+| `/derivatives/underlyings` | Futures: open interest, funding and volume |
 | `/onchain/categories`, `/onchain/categories/{id}/pools` | Narratives |
-| `/coins/markets` | Top Volume, Sectors, Stocks, Distance from high, New on CoinGecko prices, stablecoin peg check |
-| `/onchain/networks/solana/tokens/{mint}/holders_chart` | Holder growth: holder count over 7 days |
-| `/coins/{id}/supply_breakdown` | Insider wallets: the wallets holding non-circulating supply |
-| `/onchain/networks/solana/wallets/{address}/transfers` | Insider wallets: what those wallets did with the token in 30 days |
-| `/derivatives/underlyings` | Futures: open interest, its change, funding and volume per Solana token |
+| `/coins/markets` | Top volume, Sectors, Stocks, Distance from high, Supply and dilution, prices |
 | `/coins/top_gainers_losers` | Gainers and Losers |
 | `/coins/list?include_platform=true` | Mapping coins to Solana mints and their home chain |
 | `/coins/list/new`, `/coins/{id}` | New on CoinGecko |
-| `/search` | Matching a cashtag to the right Solana-native coin |
-| `/search/trending` | Most searched: the coins people search most on CoinGecko |
-| `/insights`, `/news` | Solana AI briefing and token news |
+| `/search`, `/search/trending` | Matching a cashtag to the right coin; Most searched |
+| `/insights`, `/news` | Solana AI briefing, token news and news on the chart |
 | `/companies/public_treasury/solana`, `/entities/list`, `/public_treasury/{id}`, `/transaction_history`, `/holding_chart` | SOL treasuries |
 | `/coins/solana/market_chart` | SOL price lines |
 
-## How Solana is used
+---
 
-- Every price, candle and liquidity figure comes from Solana DEX pools (Raydium, Orca, Meteora, PumpSwap and others) through CoinGecko's onchain data.
-- Tokenized stocks are SPL tokens, read on their Solana pools by mint address.
-- Wallet reads use Solana RPC (`getBalance`, `getTokenAccountsByOwner` for SPL Token and Token-2022). Stablecoin supply minted on Solana is read live with `getTokenSupply`.
-- Trades run through the embedded Jupiter swap with the user's Solana wallet.
+## 🟣 How Solana is used
 
-## Backtest
+- **Onchain prices:** every price, candle and liquidity figure comes from Solana DEX pools (Raydium, Orca, Meteora, PumpSwap and others) through CoinGecko
+- **Launchpads:** Pump.fun, LetsBonk, Meteora DBC and Boop.fun read as their own DEXes
+- **Tokenized stocks:** SPL tokens, read on their Solana pools by mint
+- **Solana RPC:** wallet balances (`getBalance`, `getTokenAccountsByOwner` for SPL Token and Token-2022) and stablecoin supply (`getTokenSupply`)
+- **Real holders:** pools and program vaults are recognised because their addresses sit off the ed25519 curve
+- **Jupiter:** trades run through the embedded swap with the user's own wallet
 
-The [Docs page](https://compass-dusky-tau.vercel.app/docs#backtest) publishes a backtest of all 276 strategies on 19 Solana tokens (majors, DeFi, infrastructure and memecoins), on 1 hour and 4 hour candles from CoinGecko onchain data. Each strategy trades with its own stop and target, with a trend filter and no look-ahead. Results are split into the first 70% and the last 30% of every series to check that they hold out of sample, and a strategy is marked robust only if it passes significance and consistency tests too. The page also shows how often Compass Buy and Sell reads were right against the base rate. Series without enough real candles are left out and listed; nothing is synthetic.
+---
 
-## Built during the hackathon (from December 1, 2026)
+## 🔬 Backtest
 
-The strategy library (`lib/strategies`, `lib/registry.ts`, `lib/indicators.ts`) comes from our earlier project, Strategy DEX. Everything else was built during the hackathon:
+- **276 strategies on 19 Solana tokens:** majors, DeFi, infrastructure and memecoins, on 1h and 4h candles
+- **Honest testing:** own stop and target per strategy, trend filter, no look-ahead
+- **Out of sample:** first 70% and last 30% of every series compared; robust only if significance and consistency tests pass too
+- **Results by family** and every single strategy in a sortable table
+- **The read itself:** how often Compass Buy and Sell reads were right against the base rate
+- **Real candles only:** series without enough data are left out and listed
 
-- the CoinGecko data layer and every API route
-- the direction engine that turns strategy votes into timeframe and overall reads
-- the direction table, token lists, tokenized stocks, search and watchlist
-- the token page: chart, signal arrows, support and resistance, summary, safety panel and Jupiter swap
-- the wallet read, Solana map, Sectors and Screener
-- Live launches, Fresh and safe, New on CoinGecko and Launchpads
-- Check before buying, the Position planner, the position watcher, Multi chart, Smart money and the Solana AI briefing
-- Compass Daily, Most searched, Narratives, Holder growth, Supply and dilution, Insider wallets, Futures, DEX share, Distance from high, Stablecoin flows and SOL treasuries
-- the read band, the grouped Tools menu and link preview images with the live read for every token
-- the Compass Everywhere browser extension
-- the MCP server
-- the backtest engine and the Docs page
+Full results on the [Docs page](https://compass-dusky-tau.vercel.app/docs#backtest).
 
-## Built with
+---
 
-Next.js 14 and TypeScript on Vercel, the CoinGecko Pro API (onchain and coins), Solana RPC, DefiLlama stablecoin data, [TradingView Lightweight Charts](https://www.tradingview.com/lightweight-charts/) and the [Jupiter Plugin](https://dev.jup.ag/docs/tool-kits/plugin).
+## 🔒 Principles and privacy
 
-Data by [CoinGecko API](https://www.coingecko.com/en/api). For information only, not financial advice.
+- **Real data only:** every number comes from CoinGecko, Solana RPC or DefiLlama; missing data is said, never guessed
+- **Safety first:** fake volume, one-sided trading, active authorities and honeypot flags show wherever a token appears
+- **Real holders:** pools, program vaults, burn addresses and exchanges are left out of holder figures
+- **Native tokens:** a ticker maps to the Solana-native coin CoinGecko lists, never to an unlisted copy
+- **No custody, no accounts:** Compass never holds funds or signs anything; watchlist and positions stay in your browser
+- **Key stays on the server:** every CoinGecko call, the WebSocket included, runs server side
+
+---
+
+## 🏗️ Built during the hackathon
+
+The strategy library (`lib/strategies`, `lib/registry.ts`, `lib/indicators.ts`) comes from our earlier project, Strategy DEX. Everything else was built from December 1, 2026:
+
+- **Engine and data:** the CoinGecko data layer, every API route, and the engine that turns votes into reads
+- **Reads:** direction table, search, token page, signal arrows, news on the chart, flip prices, wallet read, map, sectors, screener, watchlist
+- **New tokens:** Live launches, Fresh and safe, New on CoinGecko, Launchpads
+- **Trader tools:** Flip prices, Check before buying, Position planner, Your positions, Multi chart, Smart money, AI briefing
+- **Market:** Compass Daily, Most searched, Narratives, Holder growth, Supply and dilution, Insider wallets, Futures, DEX share, Distance from high, Stablecoin flows, SOL treasuries
+- **Everywhere:** the meme machine, token videos, the browser extension, the MCP server, link previews, the read band and the grouped Tools menu
+- **Proof:** the backtest engine and the Docs page
+
+---
+
+## 🛠️ Tech stack
+
+- **Next.js 14** and **TypeScript** on **Vercel**
+- **CoinGecko Pro API:** onchain, coins, derivatives, treasuries, insights and the WebSocket stream
+- **Solana RPC** and **DefiLlama** stablecoin data
+- **[TradingView Lightweight Charts](https://www.tradingview.com/lightweight-charts/)** and the **[Jupiter Plugin](https://dev.jup.ag/docs/tool-kits/plugin)**
+- **WebCodecs** and **[mp4-muxer](https://github.com/Vanilagy/mp4-muxer)** for token videos
+- **Model Context Protocol** server over Streamable HTTP
+- **Chrome extension** (Manifest V3)
+
+---
+
+## ⚠️ Disclaimer
+
+Talons Compass shows what trading strategies and onchain data say right now. It does not predict prices, and passing every check is not a guarantee. New Solana tokens are high risk and most go to zero. Nothing here is financial advice. Data by [CoinGecko API](https://www.coingecko.com/en/api).
+
+*Built for traders who want to see the whole picture before they click buy.*

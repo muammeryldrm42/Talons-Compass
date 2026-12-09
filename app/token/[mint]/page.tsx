@@ -15,6 +15,7 @@ import { FuturesBox } from "@/components/FuturesBox";
 import { InsiderBox } from "@/components/InsiderBox";
 import { SupplyBox } from "@/components/SupplyBox";
 import { InsightsPanel } from "@/components/InsightsPanel";
+import { FlipBox, useFlip } from "@/components/FlipBox";
 import { readSummary } from "@/lib/summary";
 
 const ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -30,6 +31,8 @@ export default function TokenPage({ params }: { params: { mint: string } }) {
   const [readState, setReadState] = useState<"loading" | "ready" | "error">("loading");
   const [tf, setTf] = useState("4h");
   const [copied, setCopied] = useState(false);
+  const flip = useFlip(token?.address, mint);
+  const flipRow = flip.data?.timeframes.find((r) => r.tf === tf && r.ok) || null;
 
   useEffect(() => {
     if (!ADDR.test(mint)) { setMetaState("none"); return; }
@@ -120,13 +123,14 @@ export default function TokenPage({ params }: { params: { mint: string } }) {
           <section className="tok-grid">
             <div>
               {readState === "ready" && read && <TfTabs data={read} tf={tf} onPick={setTf} />}
-              <PriceChart pool={token.address} mint={mint} tf={tf} symbol={token.symbol} height={430} />
+              <PriceChart pool={token.address} mint={mint} tf={tf} symbol={token.symbol} height={430} flip={flipRow} />
             </div>
             <aside>
               <TokenSwap mint={mint} symbol={token.symbol} />
             </aside>
           </section>
 
+          <FlipBox symbol={token.symbol} flip={flip} />
           <SafetyPanel mint={mint} isStock={!!token.stockName} />
           {!token.stockName && <SupplyBox mint={mint} symbol={token.symbol} />}
           {!token.stockName && <InsiderBox mint={mint} symbol={token.symbol} />}
@@ -142,6 +146,10 @@ export default function TokenPage({ params }: { params: { mint: string } }) {
               <Link className="btn" href={`/check?q=${mint}`}>Check before buying</Link>
             </div>
           )}
+          <div className="sm-link">
+            <span>Share {token.symbol} as a 15 second video: the chart, the signals and the read, ready for X and TikTok.</span>
+            <Link className="btn" href={`/video?q=${mint}&tf=${tf}`}>Make a video</Link>
+          </div>
 
           <section className="tok-read" id="read">
             {readState === "loading" && <div className="muted loading">Running the strategies on every timeframe</div>}

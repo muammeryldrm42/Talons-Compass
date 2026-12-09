@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { TokenLogo } from "@/components/TokenLogo";
 import { fmtPrice } from "@/lib/format";
+import { useFlip, flipSentence, flipWord } from "@/components/FlipBox";
 
 type St = "pass" | "warn" | "fail" | "unknown";
 interface Check { key: string; label: string; state: St; value: string; note: string }
@@ -64,11 +65,15 @@ function CheckInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const flip = useFlip(d?.found ? d.pool : null, d?.mint || "");
+  const fo = flip.state === "ready" && flip.data?.overall.ok ? flip.data.overall : null;
+
   const copy = () => {
     if (!d || !d.found) return;
     const lines = [
       `${d.symbol} check for a ${"$" + d.amount.toLocaleString("en-US")} buy: ${d.passed} of ${d.total} passed. ${VERDICT[d.verdict]}.`,
       ...d.checks.filter((c) => c.state !== "pass").map((c) => `${MARK[c.state]} ${c.label}: ${c.value}`),
+      ...(fo && flip.data ? [`Flip prices: the read is ${flipWord(fo.dir)}. ${flipSentence(fo, flip.data.range)}`] : []),
       d.links.report,
     ];
     navigator.clipboard?.writeText(lines.join("\n")).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {});
@@ -140,6 +145,14 @@ function CheckInner() {
                 {d.levels.resistance ? `Resistance ${fmtPrice(d.levels.resistance.price)} (${pct(d.levels.resistance.pct)})` : "No resistance repeats above"}
                 {" · "}
                 {d.levels.support ? `support ${fmtPrice(d.levels.support.price)} (${pct(d.levels.support.pct)})` : "no support repeats below"}
+              </dd>
+            </div>
+            <div>
+              <dt>Flip prices</dt>
+              <dd>
+                {fo && flip.data ? <>The overall read is {flipWord(fo.dir)}. {flipSentence(fo, flip.data.range)}</>
+                  : flip.state === "error" ? <span className="faint">Couldn&apos;t work them out right now</span>
+                  : <span className="faint loading">Running every strategy again at other prices</span>}
               </dd>
             </div>
             <div><dt>Age and listing</dt><dd>{age(d.ageDays)} · {d.listed ? "Listed on CoinGecko" : "Not listed on CoinGecko"}{d.gtScore !== null ? ` · GeckoTerminal score ${Math.round(d.gtScore)}` : ""}</dd></div>
