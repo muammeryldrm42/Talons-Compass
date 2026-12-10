@@ -27,7 +27,7 @@ export async function snapshot(mint: string) {
     freezeAuthority: info ? authority(a.freeze_authority) : null,
     honeypot: a.is_honeypot === true || a.is_honeypot === "yes" ? true : a.is_honeypot === false || a.is_honeypot === "no" ? false : null,
     top10: holders && holders.wallets ? Math.round(holders.top10 * 10) / 10 : null,
-    risks: pool.risks.filter((r) => !/liquidity/i.test(r) || /fake volume/i.test(r)),
+    risks: pool.risks.filter((r) => !/liquidity/i.test(r) || /fake/i.test(r)),
     smartIn: smart && smart.count - smart.unknown > 0 ? smart.holding + smart.trimming : null,
     smartKnown: smart ? smart.count - smart.unknown : null,
     read: ov?.tfAvailable ? ov.dir : null,

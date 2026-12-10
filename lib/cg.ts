@@ -16,13 +16,17 @@ export function hasKey(): boolean {
 // CoinGecko sends some token names and symbols HTML escaped ("W&amp;K"). React escapes text
 // itself, so turn the common entities back into characters once, here.
 const ENT: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+// Direction overrides and invisible marks let a token name show different text than it holds
+// (an RTL override turns "LAED ON" into "NO DEAL"), so they are removed from everything CoinGecko returns
+const HIDDEN_MARKS = /[\u061C\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
 export function unescapeText(v: string): string {
+  v = v.replace(HIDDEN_MARKS, "");
   if (v.indexOf("&") < 0) return v;
   return v.replace(/&(#x[0-9a-fA-F]{1,6}|#[0-9]{1,7}|amp|lt|gt|quot|apos|nbsp);/g, (m, e: string) => {
     if (e[0] !== "#") return ENT[e];
     const n = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
     return n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : m;
-  });
+  }).replace(HIDDEN_MARKS, "");
 }
 export function unescapeDeep<T>(x: T): T {
   if (typeof x === "string") return unescapeText(x) as unknown as T;
@@ -93,9 +97,15 @@ const RISK_MIN_VOL_FOR_WALLETS = 1_000_000;  // only judge volume per wallet on 
 const RISK_MAX_VOL_PER_WALLET = 1_000_000;   // real pools average far below $1M per trading wallet
 const RISK_MIN_VOL_FEW_WALLETS = 50_000;     // a pool trading this much in a day has more than a few wallets
 const RISK_MAX_WALLETS_FOR_VOL = 5;
+const RISK_NEW_POOL_DAYS = 7;                // pools younger than this get the stricter wallet check
+const RISK_NEW_POOL_MIN_WALLETS = 50;          // a real new pool trading $50K+ a day has far more wallets
+const RISK_MAX_DAY_GAIN_PCT = 50_000;         // 500x in a day: a staged price, not trading
+const RISK_FAKE_LIQ_MIN = 250_000;           // only judge the liquidity to value ratio on sizable pools
+const RISK_FAKE_LIQ_SHARE = 0.8;             // a pool worth 80%+ of the whole token holds nearly all its supply
+const RISK_FAKE_LIQ_DAYS = 30;               // old pools of minted on demand assets (stock tokens) can hold most supply
 const STABLES = new Set(["usdc", "usdt", "usdg", "pyusd", "usd1", "usds", "usde", "fdusd", "dai", "usdh", "uxd", "eurc", "eurcv", "usdy", "ausd", "paxg", "xaut"]);
 
-export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: number; sellers24: number; change24h?: number }): string[] {
+export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: number; sellers24: number; change24h?: number; createdAt?: string | null; fdv?: number | null }): string[] {
   const flags: string[] = [];
   if ((r.change24h ?? 0) <= -90) flags.push(`Price fell ${Math.abs(Math.round(r.change24h!))}% in 24 hours`);
   if (r.liquidity < RISK_MIN_LIQUIDITY) flags.push(r.liquidity < 1000 ? "Almost no liquidity in the pool" : "Low liquidity");
@@ -108,6 +118,16 @@ export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: n
   // A bot trading a pool with itself: tens of thousands of dollars, a handful of wallets
   else if (traders > 0 && traders <= RISK_MAX_WALLETS_FOR_VOL && r.volume24h >= RISK_MIN_VOL_FEW_WALLETS && !flags.some((f) => /fake volume/.test(f)))
     flags.push(`$${r.volume24h >= 1e6 ? `${(r.volume24h / 1e6).toFixed(1)}M` : `${Math.round(r.volume24h / 1000).toLocaleString("en-US")}K`} traded in 24h by only ${traders} ${traders === 1 ? "wallet" : "wallets"}, a sign of fake volume`);
+  // A new pool that a handful of wallets trade heavily, or whose price rose hundreds of times in a
+  // day: token farms stage both, then pull the liquidity
+  const ageDays = r.createdAt ? (Date.now() - Date.parse(r.createdAt)) / 86400_000 : null;
+  if (ageDays !== null && ageDays < RISK_NEW_POOL_DAYS && traders > 0 && traders < RISK_NEW_POOL_MIN_WALLETS && r.volume24h >= RISK_MIN_VOL_FEW_WALLETS && !flags.some((f) => /fake volume|staged/.test(f)))
+    flags.push(`Only ${traders} wallets traded this ${ageDays < 1 ? "day-old" : "new"} pool for $${r.volume24h >= 1e6 ? `${(r.volume24h / 1e6).toFixed(1)}M` : `${Math.round(r.volume24h / 1000).toLocaleString("en-US")}K`} in 24h, a sign of staged trading`);
+  if ((r.change24h ?? 0) >= RISK_MAX_DAY_GAIN_PCT)
+    flags.push(`Price up ${Math.round(r.change24h! / 100).toLocaleString("en-US")}x in 24 hours, too fast for real trading`);
+  // A pool that holds nearly the whole supply: its "liquidity" is the token priced by itself, not cash
+  if (r.fdv && r.fdv > 0 && ageDays !== null && ageDays < RISK_FAKE_LIQ_DAYS && r.liquidity >= RISK_FAKE_LIQ_MIN && r.liquidity >= r.fdv * RISK_FAKE_LIQ_SHARE)
+    flags.push(`$${r.liquidity >= 1e6 ? `${Math.round(r.liquidity / 1e6).toLocaleString("en-US")}M` : `${Math.round(r.liquidity / 1000)}K`} of liquidity is ${Math.min(100, Math.round((r.liquidity / r.fdv) * 100))}% of the token's whole value, a sign of fake liquidity`);
   if (r.buyers24 >= 50 && r.sellers24 / r.buyers24 < RISK_MIN_SELLER_SHARE) flags.push(`${r.buyers24.toLocaleString("en-US")} buyers but only ${r.sellers24} sellers in 24h, holders may not be able to sell`);
   return flags;
 }
@@ -156,8 +176,27 @@ export function toPoolRow(p: any, images?: Map<string, string>): PoolRow | null 
     risks: [],
     image: (mint && images?.get(mint)) || null,
   };
-  row.risks = riskFlags(row);
+  row.risks = riskFlags({ ...row, fdv: Number(a.fdv_usd) || null });
   return row;
+}
+
+// Copycats: tokens launched this week that share a name with another mint in the same list.
+// Token farms launch many coins under one name; the flag goes on each of them
+export function markCopycats<T extends { symbol: string; mint: string; createdAt: string | null; risks: string[] }>(rows: T[]): T[] {
+  const WEEK = 7 * 86400_000;
+  const recent = (t: T) => !!t.createdAt && Date.now() - Date.parse(t.createdAt) <= WEEK;
+  const mintsByName = new Map<string, Set<string>>();
+  for (const t of rows) {
+    const k = String(t.symbol || "").toUpperCase();
+    if (!k || !t.mint || !recent(t)) continue;
+    if (!mintsByName.has(k)) mintsByName.set(k, new Set());
+    mintsByName.get(k)!.add(t.mint);
+  }
+  for (const t of rows) {
+    const n = mintsByName.get(String(t.symbol || "").toUpperCase());
+    if (n && n.size > 1 && recent(t)) t.risks = [...(t.risks || []), `${n.size} different tokens named ${t.symbol} launched this week, a copycat pattern common in rug pulls`];
+  }
+  return rows;
 }
 
 // Picks the deepest pool for a token mint on Solana.

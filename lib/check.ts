@@ -46,7 +46,9 @@ export async function checkToken(q: string, amount: number, origin: string) {
   const R = pool.liquidity / 2;
   const buySlip = R > 0 ? (amount / R) * 100 : null;
   const sellSlip = R > 0 ? (amount / (R + amount)) * 100 : null;
-  const hardRisks = pool.risks.filter((r) => !/liquidity/i.test(r) || /fake volume/i.test(r));
+  const hardRisks = pool.risks.filter((r) => !/liquidity/i.test(r) || /fake/i.test(r));
+  // A pool holding nearly the whole supply shows the token itself as liquidity: no real depth to trade against
+  const fakeLiq = pool.risks.some((r) => /fake liquidity/i.test(r));
   const known = smart ? smart.count - smart.unknown : 0;
   const inNow = smart ? smart.holding + smart.trimming : 0;
   const ov = read?.overall;
@@ -64,10 +66,10 @@ export async function checkToken(q: string, amount: number, origin: string) {
       value: honey === false ? "Yes" : honey ? "Flagged" : "Not reported", note: honey ? "Flagged as a honeypot: buyers may not be able to sell." : honey === false ? "Not flagged as a honeypot." : "No honeypot check reported." },
     { key: "holders", label: "10 largest real wallets", state: top10 === null ? "unknown" : top10 >= 50 ? "fail" : top10 >= 30 ? "warn" : "pass",
       value: top10 === null ? "Not available" : `${top10.toFixed(0)}% of supply`, note: top10 === null ? "The holder list isn't available yet." : top10 >= 30 ? "A few wallets hold a lot; one big sale moves the price." : "Supply is spread out. Pools, exchanges and burn addresses are left out." },
-    { key: "liquidity", label: "Liquidity", state: pool.liquidity >= 50_000 ? "pass" : pool.liquidity >= 10_000 ? "warn" : "fail",
-      value: usd(pool.liquidity), note: pool.liquidity >= 50_000 ? "Deep enough for normal trades." : "Thin pool: prices jump on small trades and exits can be costly." },
-    { key: "impact", label: `Price impact of ${dollars(amount)}`, state: buySlip === null ? "unknown" : buySlip < 1 ? "pass" : buySlip < 3 ? "warn" : "fail",
-      value: buySlip === null ? "Unknown" : `~${pct(buySlip)}`, note: buySlip === null ? "No liquidity figure for this pool." : `You pay about ${pct(buySlip)} above the current price. Selling ${dollars(amount)} later costs about ${pct(sellSlip!)}. Pool fees come on top. An estimate from the pool's liquidity; Jupiter may route better.` },
+    { key: "liquidity", label: "Liquidity", state: fakeLiq ? "fail" : pool.liquidity >= 50_000 ? "pass" : pool.liquidity >= 10_000 ? "warn" : "fail",
+      value: usd(pool.liquidity), note: fakeLiq ? "The pool holds nearly the whole supply, so most of this figure is the token itself, not cash to sell into." : pool.liquidity >= 50_000 ? "Deep enough for normal trades." : "Thin pool: prices jump on small trades and exits can be costly." },
+    { key: "impact", label: `Price impact of ${dollars(amount)}`, state: fakeLiq || buySlip === null ? "unknown" : buySlip < 1 ? "pass" : buySlip < 3 ? "warn" : "fail",
+      value: fakeLiq ? "Unreliable" : buySlip === null ? "Unknown" : `~${pct(buySlip)}`, note: fakeLiq ? "The liquidity figure is inflated by the token itself, so the real impact is far larger than any estimate from it." : buySlip === null ? "No liquidity figure for this pool." : `You pay about ${pct(buySlip)} above the current price. Selling ${dollars(amount)} later costs about ${pct(sellSlip!)}. Pool fees come on top. An estimate from the pool's liquidity; Jupiter may route better.` },
     { key: "trading", label: "Trading quality", state: hardRisks.length ? "fail" : "pass",
       value: `${pool.buyers24.toLocaleString("en-US")} buyers / ${pool.sellers24.toLocaleString("en-US")} sellers`, note: hardRisks.length ? hardRisks.join(". ") + "." : "No fake volume or one-sided trading in the last 24 hours." },
     { key: "smart", label: "Most profitable wallets", state: !smart || known === 0 ? "unknown" : inNow / known >= 0.5 ? "pass" : inNow / known >= 0.25 || matureToken ? "warn" : "fail",

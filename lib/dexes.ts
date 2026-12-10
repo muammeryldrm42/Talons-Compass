@@ -53,7 +53,7 @@ export async function dexShares() {
     const v = p.attributes?.volume_usd || {};
     const v24 = num(v.h24), v6 = num(v.h6), v1 = num(v.h1);
     // Wash-traded pools would hand a DEX share it didn't earn
-    if (row.risks.some((r) => /fake volume/i.test(r))) { excluded.pools++; excluded.vol24 += v24; continue; }
+    if (row.risks.some((r) => /fake volume|staged/i.test(r))) { excluded.pools++; excluded.vol24 += v24; continue; }
     const dexId = String(p.relationships?.dex?.data?.id || "unknown");
     const f = family(dexId, names.get(dexId) || "");
     let d = by.get(f.id);

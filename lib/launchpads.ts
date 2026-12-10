@@ -95,7 +95,7 @@ async function one(lp: (typeof LAUNCHPADS)[number], feed: FeedRow[]) {
       paceWindowMin = Math.round(feedSpanH * 60);
     }
   }
-  const clean = today.filter((r) => !r.risks.some((x) => /fake volume|not be able to sell/i.test(x)));
+  const clean = today.filter((r) => !r.risks.some((x) => /fake|staged|too fast|not be able to sell/i.test(x)));
   const volume = clean.reduce((a, r) => a + r.volume24h, 0);
   const best = [...clean].filter((r) => r.liquidity >= 20_000).sort((a, b) => b.change24h - a.change24h)[0] || null;
   const up = clean.filter((r) => r.change24h > 0).length;

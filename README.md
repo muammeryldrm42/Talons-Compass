@@ -117,7 +117,8 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
 ### 🔎 Screener
 - **CoinGecko's pool megafilter:** liquidity, volume, FDV, pool age, price change, holders, top 10 share and CoinGecko's quality checks
 - **Read on every match,** 20 pools at a time
-- **High-risk filter:** the page tells you how many pools each filter hid
+- **High-risk filter:** hides pools with risk flags, staged trading and copycat launches (this week's tokens sharing a name with another mint), and tells you how many it hid
+- **Presets:** Fresh pools, Established, Momentum (3+ days old, so day-old pumps don't crowd it) and Oversold
 
 ### ⭐ Watchlist and read band
 - **Watchlist:** starred tokens with their live reads, saved in your browser
@@ -133,7 +134,7 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
 
 ### 🛡️ Fresh and safe
 - **Last 24 hours:** tokens whose first pool is under a day old, with $10K+ liquidity and volume, not yet on CoinGecko
-- **Six checks:** mint authority, freeze authority, honeypot flag, fake volume or one-sided trading, liquidity, the 10 largest real wallets
+- **Six checks:** mint authority, freeze authority, honeypot flag, trading quality (fake volume, staged prices, copycat launches, one-sided trading), liquidity (fake liquidity fails), the 10 largest real wallets
 - **Passed, Caution or Failed:** every reason written out; failed tokens are not read
 - **Filter:** switch between Passed, Caution and Failed
 
@@ -144,8 +145,8 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
 ### 🏁 Launchpads
 - **Pump.fun, LetsBonk, StonkFun, Bags.fm, Meteora DBC and Moonshot** side by side
 - **Launch pace:** new pools per hour
-- **Today's volume:** trading on the launchpad itself, before graduation, without fake volume
-- **Best launch of the day** on each
+- **Today's volume:** trading on the launchpad itself, before graduation, without fake volume or staged trading
+- **Best launch of the day** on each, picked only from pools with no fake volume, staged trading or impossible price jumps
 - **Survival:** how many of yesterday's tokens are still trading a day later, on any DEX
 
 ### ✅ Check before buying
@@ -404,7 +405,9 @@ Full results on the [Docs page](https://talons-compass.vercel.app/docs#backtest)
 
 - **The API key never leaves the server:** every CoinGecko call, the WebSocket included, runs in a server route; nothing in the browser bundle or any response carries it
 - **CDN caching on every route:** each API route sets a cache time that fits how fast its data moves, from 30 seconds for live data to 30 minutes for slow lists like holder growth and dilution, so CoinGecko is asked once and every visitor shares the answer
-- **Fake volume caught three ways:** volume over 50 times liquidity, over $1M per trading wallet, or $50K or more from five wallets or fewer; flagged pools never rank
+- **Staged trading caught five ways:** volume over 50 times liquidity, over $1M per trading wallet, $50K or more from five wallets or fewer, a pool under a week old that fewer than 50 wallets trade for $50K or more, or a price up 500 times in a day; in the Screener and Fresh and safe, this week's tokens that share a name with another mint are flagged as copycats. Flagged pools never rank
+- **Fake liquidity caught:** a pool under 30 days old whose $250K+ liquidity is 80% or more of the token's whole value holds nearly all the supply, so its liquidity is the token pricing itself; the safety check fails it and calls its price impact unreliable
+- **No disguised names:** direction overrides and invisible characters are stripped from every name CoinGecko returns, so a token can't show "NO DEAL" while its name is spelled backwards
 - **Hardened routes:** the logo proxy only fetches CoinGecko and GeckoTerminal images (https, default port, redirects re-checked, size capped, raster only); the MCP server limits batches to 10 calls and returns generic errors
 - **Security headers:** `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS on every page
 - **Extension:** Manifest V3, cards built from text nodes only (no HTML from the network), one host permission for its own API, and nothing but the symbols and addresses it finds is ever sent

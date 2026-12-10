@@ -1,6 +1,6 @@
 // Fresh and safe: Solana tokens whose first pools opened in the last 24 hours,
 // each run through a safety check and, when there is enough history, the Compass read.
-import { cg, tokenImages, isStable, WSOL_MINT, PoolRow, RISK_MIN_LIQUIDITY } from "@/lib/cg";
+import { cg, tokenImages, isStable, WSOL_MINT, PoolRow, RISK_MIN_LIQUIDITY, markCopycats } from "@/lib/cg";
 import { dedupe } from "@/lib/universe";
 import { readPool } from "@/lib/read";
 import { coinIdForMint } from "@/lib/insights";
@@ -40,13 +40,14 @@ function checksFor(t: PoolRow, info: any, holders: { top10: number; wallets: num
   const gt = num(a.gt_score);
   const top10 = holders && holders.wallets ? holders.top10 : null;
   // Thin liquidity is normal on day one, so it is a caution; fake volume and one-sided trading fail
-  const hard = t.risks.filter((r) => !/liquidity/i.test(r) || /fake volume/i.test(r));
+  const hard = t.risks.filter((r) => !/liquidity/i.test(r) || /fake/i.test(r));
+  const fakeLiq = t.risks.some((r) => /fake liquidity/i.test(r));
   const checks: Check[] = [
     { key: "mint", label: "Mint", state: mintA === false ? "pass" : mintA ? "fail" : "unknown", note: mintA === false ? "Mint authority revoked, no new supply can be made" : mintA ? "Someone can still mint new tokens" : "Mint authority not reported" },
     { key: "freeze", label: "Freeze", state: freezeA === false ? "pass" : freezeA ? "fail" : "unknown", note: freezeA === false ? "Freeze authority revoked, wallets can't be frozen" : freezeA ? "Someone can freeze holders' tokens" : "Freeze authority not reported" },
     { key: "honeypot", label: "Sellable", state: honey === false ? "pass" : honey ? "fail" : "unknown", note: honey === false ? "Not flagged as a honeypot" : honey ? "Flagged as a honeypot: buyers may not be able to sell" : "Honeypot check not reported" },
     { key: "pool", label: "Trading", state: hard.length ? "fail" : "pass", note: hard.length ? hard.join(". ") : "No fake volume or one-sided trading seen" },
-    { key: "liquidity", label: "Liquidity", state: t.liquidity >= RISK_MIN_LIQUIDITY ? "pass" : "warn", note: t.liquidity >= RISK_MIN_LIQUIDITY ? `${usd(t.liquidity)} in the pool` : `Only ${usd(t.liquidity)} in the pool, a large sale moves the price a lot` },
+    { key: "liquidity", label: "Liquidity", state: fakeLiq ? "fail" : t.liquidity >= RISK_MIN_LIQUIDITY ? "pass" : "warn", note: fakeLiq ? `${usd(t.liquidity)} shown, but the pool holds nearly the whole supply: most of it is the token itself, not cash to sell into` : t.liquidity >= RISK_MIN_LIQUIDITY ? `${usd(t.liquidity)} in the pool` : `Only ${usd(t.liquidity)} in the pool, a large sale moves the price a lot` },
     {
       key: "holders", label: "Top 10",
       state: top10 === null ? "unknown" : top10 >= TOP10_DANGER ? "fail" : top10 >= TOP10_CAUTION ? "warn" : "pass",
@@ -79,7 +80,8 @@ export async function freshTokens() {
   // A new pool for an old coin is not a new token: coins CoinGecko already lists are left out
   const rows = dedupe(raw, imgs).filter((t) => t.mint && t.mint !== WSOL_MINT && !isStable(t.symbol));
   const listed = await pool(rows, (t) => coinIdForMint(t.mint).catch(() => null));
-  const fresh = rows.filter((_, i) => !listed[i]).slice(0, CANDIDATES);
+  // Several new tokens under one name are a token farm's copies: each gets the copycat flag
+  const fresh = markCopycats(rows.filter((_, i) => !listed[i])).slice(0, CANDIDATES);
 
   const checked = await pool(fresh, async (t): Promise<FreshToken | null> => {
     // The token's oldest pool decides its age, not the pool the filter found

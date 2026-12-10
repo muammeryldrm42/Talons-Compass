@@ -343,7 +343,9 @@ export default function DocsPage() {
             largest real wallets leave out pools, exchanges and burn addresses (30% or more is a caution, 50% fails). Liquidity under $50K is a caution,
             under $10K fails. Price impact treats the pool as constant product: buying $A against $R on the quote side (half the liquidity) pays about
             A / R above the current price, so under 1% passes and 3% or more fails; concentrated liquidity pools and Jupiter routing are usually better
-            than this estimate, and pool fees come on top. Trading quality fails on fake volume or one-sided trading. Smart money looks at the 20 most
+            than this estimate, and pool fees come on top. Trading quality fails on fake volume or one-sided trading. When a pool under 30 days old
+            reports $250K or more of liquidity that is 80% or more of the token&apos;s whole value (FDV), the pool holds nearly the whole supply and
+            the figure is the token pricing itself: Liquidity fails and the price impact is marked unreliable. Smart money looks at the 20 most
             profitable wallets: half or more still holding passes, under a quarter fails (only a caution on a token trading over a month, where early winners selling is normal). A Buy read passes, Neutral is a caution, Sell fails. Sniper and
             bundle wallets are not reported by CoinGecko and are not checked. Cached for 1 minute.
           </p>
@@ -391,7 +393,7 @@ export default function DocsPage() {
             (stonkfun), Bags.fm (bags-fm), Meteora DBC (meteora-dbc) and Moonshot (moonshot). Launch pace comes from the same feed as Live launches:
             the 100 newest Solana pools across every DEX, counting the ones on each launchpad over the hours the feed covers; a launchpad with fewer than
             two launches in that window falls back to its own newest pools, and says how long it went without one when even those are old. Today&apos;s volume adds up the 40 busiest pools created in the last 24
-            hours, without fake-volume or one-sided pools; it is trading on the launchpad itself, before graduation. For survival, up to 30 tokens
+            hours, without fake-volume, staged or one-sided pools (the best launch of the day comes from the same clean list); it is trading on the launchpad itself, before graduation. For survival, up to 30 tokens
             created just over 24 hours ago are looked up together with their top pools on every DEX; a token is alive if its busiest pool traded $50 or
             more in the last hour. A launchpad with no launch in the last day shows no pace and no survival rate, instead of numbers built from old
             launches. Cached for 5 minutes.
@@ -480,7 +482,8 @@ export default function DocsPage() {
           <p>
             Fresh and safe asks CoinGecko&apos;s megafilter for Solana pools under 24 hours old with at least $10K of liquidity and 24 hour volume, sorted
             by volume, three pages deep. One row is kept per token. Tokens with a CoinGecko coin page are dropped, and so is any token whose oldest pool is
-            more than 26 hours old. Up to 36 tokens are checked: mint and freeze authority and the honeypot flag from onchain token info, fake volume and
+            more than 26 hours old. New tokens that share a name with another new mint in the list are flagged as copycats. Up to 36 tokens are checked:
+            mint and freeze authority and the honeypot flag from onchain token info, fake volume, fake liquidity, staged prices, copycats and
             one-sided trading from the pool, liquidity under $50K as a caution, and the 10 largest real wallets from the top 40 holders (30% or more is a
             caution, 50% or more fails). A failed check marks the token Failed and it is not read; an unknown value is a caution. The list is cached for
             5 minutes.
@@ -609,7 +612,10 @@ export default function DocsPage() {
           <p>
             The Screener sends your pool filters (liquidity, volume, FDV, pool age, price change, holders, top 10 share and CoinGecko&apos;s quality checks)
             to CoinGecko&apos;s onchain megafilter, 20 pools at a time, and reads every match. The read and the high risk filter then run in the browser,
-            so the page says how many pools each one hid. Gainers and Losers on the Direction page start from CoinGecko&apos;s top gainers and losers,
+            so the page says how many pools each one hid. Besides the usual flags, a pool under a week old that fewer than 50 wallets traded for $50K or
+            more, a price up 500 times in a day, a new pool whose liquidity is 80% or more of the token&apos;s whole value, and this week&apos;s tokens that share a name with another mint in the same results (copycats) count as
+            high risk. The Momentum preset only takes pools at least 3 days old. When only a maximum price change is set, the minimum is sent as -100%.
+            Gainers and Losers on the Direction page start from CoinGecko&apos;s top gainers and losers,
             keep the coins that have a Solana mint, and fill the list from the Solana ecosystem category, because only a few of the biggest movers on
             all chains trade on Solana. Coins need $50K of daily volume and a Solana pool with no risk flags.
           </p>
