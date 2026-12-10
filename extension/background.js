@@ -1,6 +1,6 @@
 // Fetches reads for the content script and popup, with a short cache so a page
 // full of the same cashtag sends one request.
-const DEFAULT_API = "https://compass-dusky-tau.vercel.app";
+const DEFAULT_API = "https://talons-compass.vercel.app";
 const TTL = 3 * 60 * 1000;
 const cache = new Map();   // key -> { at, data }
 const inflight = new Map(); // key -> Promise
@@ -18,6 +18,8 @@ function safeBase(u) {
 }
 async function api() {
   const { apiBase } = await chrome.storage.sync.get({ apiBase: DEFAULT_API });
+  // The site moved; a saved copy of the old default address means the default
+  if (/^https:\/\/compass-dusky-tau\.vercel\.app\/?$/.test(apiBase || "")) return DEFAULT_API;
   return safeBase(apiBase) || DEFAULT_API;
 }
 

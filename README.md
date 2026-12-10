@@ -4,13 +4,25 @@
 
 > ⚠️ For information only. Nothing here is financial advice.
 
-🌐 [Live app](https://compass-dusky-tau.vercel.app) · 📚 [Docs and backtest](https://compass-dusky-tau.vercel.app/docs) · 🧩 [Chrome extension](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci) · 🔌 [MCP server](https://compass-dusky-tau.vercel.app/api/mcp)
+🌐 [Live app](https://talons-compass.vercel.app) · 📚 [Docs and backtest](https://talons-compass.vercel.app/docs) · 🧩 [Chrome extension](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci) · 🔌 [MCP server](https://talons-compass.vercel.app/api/mcp)
 
 Talons Compass runs **276 trading strategies** on live Solana DEX candles from the CoinGecko API and counts their votes into one read per token, on four timeframes. Most traders look at a handful of indicators and argue with themselves; Compass runs the whole library at once and shows where it agrees.
 
 Around that read it adds what a trader needs before clicking buy: is the token safe, are the most profitable wallets still in, who holds the locked supply, is the crowd leveraged against the chart, and what the rest of the Solana market is doing.
 
 🏆 Built for **Long Tail: a CoinGecko API Hackathon on Solana** (Superteam Earn).
+
+### 👩‍⚖️ For judges: where to look
+
+| What | Where |
+|---|---|
+| The live app | [talons-compass.vercel.app](https://talons-compass.vercel.app) |
+| How every tool works, every CoinGecko endpoint, the full backtest | [/docs](https://talons-compass.vercel.app/docs) |
+| The browser extension (live on the Chrome Web Store) | [Talons Compass](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci) |
+| The MCP server for AI agents | `https://talons-compass.vercel.app/api/mcp` |
+| The read engine | [`lib/direction.ts`](lib/direction.ts), [`lib/read.ts`](lib/read.ts) |
+| The CoinGecko data layer | [`lib/cg.ts`](lib/cg.ts) |
+| Every API route | [`app/api`](app/api) |
 
 ---
 
@@ -89,6 +101,7 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
 - **Any wallet:** connect Phantom, Solflare or Backpack, or paste an address
 - **Every holding read:** SOL, SPL and Token-2022 tokens, priced by CoinGecko, each with its read
 - **Wallet compass:** one overall read, weighted by dollar value
+- **Big wallets handled:** exchange and program wallets with hundreds of thousands of token accounts get a clear message instead of a timeout
 - **Read only:** nothing is ever signed or sent
 
 ### 🗺️ Solana map
@@ -143,7 +156,7 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
   - **Liquidity:** under $50K is a caution, under $10K fails
   - **Price impact of your trade:** buy and sell slippage estimated separately, under 1% passes, 3% or more fails
   - **Trading quality:** fake volume or one-sided trading fails
-  - **Smart money:** are the 20 most profitable wallets still holding?
+  - **Smart money:** are the 20 most profitable wallets still holding? (on a token trading over a month, early winners selling is only a caution)
   - **The Compass read:** Buy passes, Neutral is a caution, Sell fails
 - **Context:** flip prices, nearest support and resistance, pool age, CoinGecko listing, latest news
 - **Share:** copy the whole report as text
@@ -249,9 +262,11 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
 
 ### 🧩 Compass Everywhere: browser extension
 - **Install:** [Talons Compass on the Chrome Web Store](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci), works in Chrome, Brave, Edge and Arc
-- **A colored compass mark** after every $CASHTAG (any case) and Solana address on X, DexScreener, Birdeye, Solscan, GeckoTerminal, Telegram Web and more, including shortened addresses that link to a token page
-- **Token page pill:** on DexScreener, Birdeye, Solscan, GeckoTerminal and CoinGecko coin pages, plus a mark next to the token's name and shortened address; it loads first, sits above other extensions and can be dragged out of the way
-- **Hover for a card:** the read, summary, pool flags, safety check and smart money, with Open, Full check and Jupiter buttons
+- **Runs on:** X, Telegram Web, Discord, Reddit, DexScreener, GeckoTerminal, CoinGecko, Birdeye (and Birdeye Terminal) and Solscan
+- **A colored compass mark** after every $CASHTAG (any case) and Solana address, including shortened addresses that link to a token page
+- **Token page pill:** on DexScreener, GeckoTerminal, CoinGecko coin pages, Birdeye and Solscan, plus a mark next to the token's name in the heading and next to its shortened address; it loads first, sits above other extensions and can be dragged out of the way
+- **DexScreener-proof:** DexScreener writes Solana addresses in lower case in its links; the extension takes the real spelling from the page's Solscan link
+- **Hover or click for a card:** the read on all four timeframes, the summary, GeckoTerminal score, mint and freeze authority, top 10 real wallets, smart money and liquidity, with Open, Full check and Jupiter buttons
 - **No look-alikes:** a cashtag maps only to the Solana-native coin CoinGecko lists, or to a tokenized stock in CoinGecko's xStocks list ($NVDAx); fiat, stablecoins and other chains' coins are never looked up
 - **Popup:** today's Compass Daily and a switch to turn the marks off on the current site
 - **Settings:** choose cashtags, addresses or both, and manage the sites it's off on
@@ -315,7 +330,7 @@ Score per timeframe  ->  (buy - sell) / (buy + sell), from -1 to +1
         |                +0.15 or more = Buy, -0.15 or less = Sell, else Neutral
         |
 Overall read         ->  1d 35% + 4h 30% + 1h 20% + 15m 15%
-                         three timeframes agreeing = Strong
+                         3+ timeframes read, all pointing the same way = Strong
 ```
 
 - **32 strategy families:** trend, momentum, moving averages, oscillators, mean reversion, breakouts, volatility, volume, VWAP, Ichimoku, Fibonacci, pivots, divergences, harmonics, Wyckoff, smart money concepts, candle and chart patterns, price action, scalping, statistical and memecoin setups
@@ -338,7 +353,7 @@ All calls run on the server; the API key never reaches the browser. "Data by Coi
 | `/onchain/search/pools` | Token search |
 | `wss://stream.coingecko.com/v1` (`OnchainNewToken`) | Live launches: new tokens and graduations as they happen |
 | `/onchain/networks/solana/pools/{pool}/liquidity_events` | Live launches: liquidity pulled out of a new pool |
-| `/onchain/networks/solana/new_pools` | Live launches: fallback when the stream can't be reached |
+| `/onchain/networks/solana/new_pools` | Launchpads: launch pace from the newest pools on every DEX; Live launches: fallback when the stream can't be reached |
 | `/onchain/pools/megafilter` | Screener, Fresh and safe, Launchpads (each launchpad is its own DEX id) |
 | `/onchain/networks/solana/tokens/{mint}/info` | Safety: GeckoTerminal score, authorities, honeypot flag, holders |
 | `/onchain/networks/solana/tokens/{mint}/top_holders` | The 10 largest real wallets |
@@ -374,14 +389,52 @@ All calls run on the server; the API key never reaches the browser. "Data by Coi
 
 ## 🔬 Backtest
 
-- **276 strategies on 19 Solana tokens:** majors, DeFi, infrastructure and memecoins, on 1h and 4h candles
+- **276 strategies on 19 Solana tokens:** majors, DeFi, infrastructure and memecoins, on 1h and 4h candles from CoinGecko onchain data
 - **Honest testing:** own stop and target per strategy, trend filter, no look-ahead
 - **Out of sample:** first 70% and last 30% of every series compared; robust only if significance and consistency tests pass too
 - **Results by family** and every single strategy in a sortable table
 - **The read itself:** how often Compass Buy and Sell reads were right against the base rate
 - **Real candles only:** series without enough data are left out and listed
 
-Full results on the [Docs page](https://compass-dusky-tau.vercel.app/docs#backtest).
+Full results on the [Docs page](https://talons-compass.vercel.app/docs#backtest).
+
+---
+
+## 🛡️ Engineering and security
+
+- **The API key never leaves the server:** every CoinGecko call, the WebSocket included, runs in a server route; nothing in the browser bundle or any response carries it
+- **CDN caching on every route:** each API route sets a cache time that fits how fast its data moves, from 30 seconds for live data to 30 minutes for slow lists like holder growth and dilution, so CoinGecko is asked once and every visitor shares the answer
+- **Fake volume caught three ways:** volume over 50 times liquidity, over $1M per trading wallet, or $50K or more from five wallets or fewer; flagged pools never rank
+- **Hardened routes:** the logo proxy only fetches CoinGecko and GeckoTerminal images (https, default port, redirects re-checked, size capped, raster only); the MCP server limits batches to 10 calls and returns generic errors
+- **Security headers:** `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS on every page
+- **Extension:** Manifest V3, cards built from text nodes only (no HTML from the network), one host permission for its own API, and nothing but the symbols and addresses it finds is ever sent
+- **Honest empty states:** when CoinGecko has no data for something, the page says so; nothing is filled in
+
+---
+
+## 📁 Project structure
+
+```
+app/            pages (Next.js App Router) and app/api/* server routes
+lib/            CoinGecko data layer (cg.ts), read engine (direction.ts, read.ts),
+                one module per tool (launchpads.ts, check.ts, flip.ts, ...)
+lib/strategies  the 276 strategies (from Strategy DEX)
+components/     chart, flip prices, tools menu and shared UI
+extension/      the Chrome extension (Manifest V3)
+scripts/        backtest.ts, which writes data/backtest.json
+data/           backtest results shown on /docs
+```
+
+## 🧪 Run it locally
+
+```bash
+npm install
+cp .env.example .env.local      # add COINGECKO_API_KEY (CoinGecko Pro API)
+npm run dev                     # http://localhost:3000
+npm run backtest                # optional: rebuild data/backtest.json
+```
+
+`SOLANA_RPC_URL` is optional; the public Solana RPC is used when it is empty.
 
 ---
 

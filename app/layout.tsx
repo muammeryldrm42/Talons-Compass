@@ -6,7 +6,7 @@ import { ToolsMenu } from "@/components/ToolsMenu";
 import { Ticker } from "@/components/Ticker";
 import Script from "next/script";
 
-const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://compass-dusky-tau.vercel.app";
+const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://talons-compass.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

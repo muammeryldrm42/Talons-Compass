@@ -247,7 +247,7 @@ export default function DocsPage() {
           </ul>
           <h3>Everywhere else</h3>
           <ul>
-            <li>The <a href="/extension">browser extension</a> puts the read next to every Solana token on X, DexScreener, Birdeye and more.</li>
+            <li>The <a href="/extension">browser extension</a> puts the read next to every Solana token on X, GeckoTerminal, CoinGecko, DexScreener, Birdeye, Solscan, Telegram, Discord and Reddit.</li>
             <li><a href="/memes">Meme machine</a> turns today&apos;s live numbers into shareable memes.</li>
             <li><a href="/video">Token video</a> turns any token&apos;s chart, signals and read into a 15 second vertical video for X and TikTok.</li>
             <li>The <a href="#agents">MCP server</a> lets AI agents ask Compass for reads, scans, safety checks and trade links.</li>
@@ -273,7 +273,7 @@ export default function DocsPage() {
             <li>For each timeframe, the score is (buy votes − sell votes) ÷ (buy votes + sell votes), from −1 to +1.</li>
             <li>A score of +0.15 or more reads <span className="up">Buy</span>, −0.15 or less reads <span className="down">Sell</span>, anything between reads Neutral.</li>
             <li>The overall score weights the timeframes: daily 35%, 4 hour 30%, 1 hour 20%, 15 minute 15%. Timeframes with fewer than 60 candles are left out.</li>
-            <li>When at least three timeframes agree with the overall read, it is marked <b>strong</b>.</li>
+            <li>When at least three timeframes have a read and all of them point the same way as the overall read, it is marked <b>strong</b>.</li>
           </ol>
           <p className="muted">A read describes what the strategies see in the price history right now. It is not a forecast and not financial advice.</p>
         </section>
@@ -387,8 +387,10 @@ export default function DocsPage() {
         <section id="launchpads">
           <h2>Launchpads</h2>
           <p>
-            Each launchpad is a DEX id on CoinGecko (pump-fun, raydium-launchlab, meteora-dbc, boop-fun). Launch pace is the number of the 20 newest
-            pools divided by the hours between the newest and the oldest of them. Today&apos;s volume adds up the 40 busiest pools created in the last 24
+            Each launchpad is one or more DEX ids on CoinGecko: Pump.fun (pump-fun), LetsBonk (raydium-launchlab and letsbonk-fun, merged), StonkFun
+            (stonkfun), Bags.fm (bags-fm), Meteora DBC (meteora-dbc) and Moonshot (moonshot). Launch pace comes from the same feed as Live launches:
+            the 100 newest Solana pools across every DEX, counting the ones on each launchpad over the hours the feed covers; a launchpad with fewer than
+            two launches in that window falls back to its own newest pools, and says how long it went without one when even those are old. Today&apos;s volume adds up the 40 busiest pools created in the last 24
             hours, without fake-volume or one-sided pools; it is trading on the launchpad itself, before graduation. For survival, up to 30 tokens
             created just over 24 hours ago are looked up together with their top pools on every DEX; a token is alive if its busiest pool traded $50 or
             more in the last hour. A launchpad with no launch in the last day shows no pace and no survival rate, instead of numbers built from old
@@ -515,15 +517,17 @@ export default function DocsPage() {
         <section id="extension">
           <h2>Browser extension</h2>
           <p>
-            The Compass Everywhere extension scans the text of the pages it runs on for cashtags (two to ten characters, any case) and base58 strings
+            The Compass Everywhere extension runs on X, Telegram Web, Discord, Reddit, DexScreener, GeckoTerminal, CoinGecko, Birdeye and Solscan. It scans the text of those pages for cashtags (two to ten characters, any case) and base58 strings
             of 32 to 44 characters, and links to token pages that show a shortened address, skipping inputs, editable fields and code. Fiat, stablecoins and well known coins from other chains are never looked
             up. Each match visible on screen sends one request to <code>/api/badge</code>: an address is tried as a token mint, then as a pool; a
             cashtag goes through CoinGecko search and is accepted only when the matching coin&apos;s home chain is Solana, best market cap rank first;
             tokenized stocks (NVDAx, SPYx) are found through CoinGecko&apos;s xStocks list. On DEX token pages and CoinGecko coin pages (the mint comes from the page&apos;s Solscan link) a floating pill shows the read for the
-            page&apos;s token. DexScreener writes addresses in lower case in its own links, so the pill takes the real spelling from the page&apos;s
+            page&apos;s token, and a mark is placed next to the token&apos;s name in the page heading and next to its shortened address
+            (&quot;EKpQ...zcjm&quot;). DexScreener writes addresses in lower case in its own links, so the pill takes the real spelling from the page&apos;s
             Solscan link.
             The answer is the same read, summary and pool risk flags as the token page, cached for two minutes on the CDN and three minutes in the
-            extension. Hovering a mark also loads the safety panel and smart money for that token.{" "}
+            extension. Hovering or clicking a mark opens a card with the read on all four timeframes, the summary, the GeckoTerminal score, mint and
+            freeze authority, the top 10 real wallets, smart money and liquidity, with links to the token page, Check before buying and Jupiter.{" "}
             <a href="https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci" target="_blank" rel="noopener noreferrer">Add it from the Chrome Web Store</a>.
           </p>
         </section>
@@ -637,7 +641,8 @@ export default function DocsPage() {
           <p>
             Connect Phantom, Solflare or Backpack, or paste any address. Balances come straight from Solana (SOL, SPL tokens and Token-2022 tokens such as xStocks).
             CoinGecko prices each holding and gives its deepest pool, which is read like any other token. The wallet needle is the average of the holdings&apos; scores,
-            weighted by dollar value. Nothing is signed or sent.
+            weighted by dollar value. Exchange and program wallets with hundreds of thousands of token accounts are too large to read in one request;
+            the page says so instead of failing. Nothing is signed or sent.
           </p>
         </section>
 

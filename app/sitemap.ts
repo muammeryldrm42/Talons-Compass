@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const SITE = "https://compass-dusky-tau.vercel.app";
+const SITE = "https://talons-compass.vercel.app";
 const PAGES = [
   "", "/map", "/sectors", "/screener", "/wallet", "/docs", "/extension", "/privacy",
   "/launches", "/fresh", "/new-listings", "/launchpads",

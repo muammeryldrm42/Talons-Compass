@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <h2>What the extension sends</h2>
       <p>
         The extension looks for $CASHTAGS and Solana token or pool addresses in the pages you open on the sites it lists. When one is on
-        screen, it sends that symbol or address, and nothing else, to the Compass API at compass-dusky-tau.vercel.app to get the read. It
+        screen, it sends that symbol or address, and nothing else, to the Compass API at talons-compass.vercel.app to get the read. It
         never sends page text, URLs you visit, your browsing history, cookies, wallet addresses you own, or anything you type.
       </p>
 

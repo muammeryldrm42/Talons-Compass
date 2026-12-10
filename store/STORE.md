@@ -53,7 +53,7 @@ Show the Talons Compass market read for Solana tokens mentioned on the web pages
 **Permission justifications:**
 
 - `storage`: saves the user's settings (which kinds of tokens to mark, sites where badges are off, server address).
-- Host permission `https://compass-dusky-tau.vercel.app/*`: the extension's own API, which returns the read for a token symbol or address.
+- Host permission `https://talons-compass.vercel.app/*`: the extension's own API, which returns the read for a token symbol or address.
 - Content scripts on x.com, twitter.com, pro.x.com, dexscreener.com, birdeye.so, solscan.io, geckoterminal.com, coingecko.com, web.telegram.org, discord.com and reddit.com: these are the sites where Solana tokens are discussed or listed. The script finds cashtags and token addresses in the page and adds a badge next to them.
 
 **Remote code:** No. All code ships in the package.
@@ -62,7 +62,7 @@ Show the Talons Compass market read for Solana tokens mentioned on the web pages
 
 Certify: not sold to third parties, not used for unrelated purposes, not used for creditworthiness.
 
-**Privacy policy URL:** https://compass-dusky-tau.vercel.app/privacy
+**Privacy policy URL:** https://talons-compass.vercel.app/privacy
 
 ## Distribution
 

@@ -221,7 +221,7 @@ export default function MapPage() {
     }
     g.fillStyle = rgb(pal.ink); g.font = "500 13px 'IBM Plex Sans', system-ui, sans-serif";
     g.fillText("Data by CoinGecko API", pad, ch - 16);
-    g.textAlign = "right"; g.fillText("Talons Compass  compass-dusky-tau.vercel.app/map", cw - pad, ch - 16);
+    g.textAlign = "right"; g.fillText("Talons Compass  talons-compass.vercel.app/map", cw - pad, ch - 16);
     const a = document.createElement("a");
     a.download = `solana-map-${new Date().toISOString().slice(0, 10)}.png`;
     a.href = c.toDataURL("image/png");

@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 chrome.storage.sync.get({ cashtags: true, addresses: true, disabledHosts: [], apiBase: "" }, (s) => {
   $("cashtags").checked = s.cashtags;
   $("addresses").checked = s.addresses;
-  $("apiBase").value = s.apiBase === "https://compass-dusky-tau.vercel.app" ? "" : s.apiBase;
+  $("apiBase").value = s.apiBase === "https://talons-compass.vercel.app" || s.apiBase === "https://compass-dusky-tau.vercel.app" ? "" : s.apiBase;
   const ul = $("hosts");
   if (s.disabledHosts.length) {
     ul.textContent = "";
@@ -31,7 +31,7 @@ $("save").onclick = () => {
       return;
     }
   }
-  chrome.storage.sync.set({ cashtags: $("cashtags").checked, addresses: $("addresses").checked, apiBase: api || "https://compass-dusky-tau.vercel.app" }, () => {
+  chrome.storage.sync.set({ cashtags: $("cashtags").checked, addresses: $("addresses").checked, apiBase: api || "https://talons-compass.vercel.app" }, () => {
     $("saved").textContent = "Saved. Reload open pages to apply.";
   });
 };

@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 
 (async () => {
   const a = await send({ t: "api" });
-  const base = a && a.ok ? a.data : "https://compass-dusky-tau.vercel.app";
+  const base = a && a.ok ? a.data : "https://talons-compass.vercel.app";
   $("site").href = base;
 
   // Today's headline from Compass Daily
