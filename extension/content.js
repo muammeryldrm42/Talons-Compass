@@ -14,6 +14,7 @@
   const TOKEN_LINKS = [
     new RegExp("solscan\\.io/token/" + B58L),
     new RegExp("birdeye\\.so/(?:solana/)?token/" + B58L),
+    new RegExp("birdeyeterminal\\.com/(?:solana/)?token/" + B58L),
     new RegExp("dexscreener\\.com/solana/" + B58L),
     new RegExp("geckoterminal\\.com/solana/(?:pools|tokens)/" + B58L),
     new RegExp("pump\\.fun/(?:coin/)?" + B58L),
@@ -248,6 +249,7 @@
   const PAGE = [
     ["dexscreener.com", new RegExp("/solana/(" + B58 + ")", "i")],
     ["birdeye.so", new RegExp("/(?:solana/)?token/(" + B58 + ")", "i")],
+    ["birdeyeterminal.com", new RegExp("/(?:solana/)?token/(" + B58 + ")", "i")],
     ["solscan.io", new RegExp("/token/(" + B58 + ")", "i")],
     ["geckoterminal.com", new RegExp("/solana/(?:pools|tokens)/(" + B58 + ")", "i")],
     ["coingecko.com", new RegExp("/solana/(" + B58 + ")", "i")],
@@ -262,7 +264,17 @@
       const m = (location.pathname + location.search).match(re);
       if (m) return properCase(m[1]);
     }
+    if (h === "coingecko.com" || h.endsWith(".coingecko.com")) return coingeckoCoinMint();
     return null;
+  }
+
+  // CoinGecko coin pages (/en/coins/pudgy-penguins) name the coin, not its address.
+  // A coin that lives on Solana links its contract to Solscan; others get no pill.
+  function coingeckoCoinMint() {
+    if (!/^\/(?:[a-z]{2}(?:-[a-z]{2,4})?\/)?coins\/[a-z0-9-]+\/?$/i.test(location.pathname)) return null;
+    const a = document.querySelector('a[href^="https://solscan.io/token/"]');
+    const m = a && a.getAttribute("href").match(/^https:\/\/solscan\.io\/token\/([1-9A-HJ-NP-Za-km-z]{32,44})(?:[?#/]|$)/);
+    return m ? m[1] : null;
   }
 
   // DexScreener writes Solana addresses in lower case in its own links, but they are
@@ -386,8 +398,10 @@
       }
       pill.dataset.state = "ok";
       pageAddrs = [d.mint, d.pool].filter((a) => typeof a === "string" && a.length >= 32);
+      pageSym = String(d.symbol || "").replace(/^\$/, "").trim();
       if (d.mint) results.set(d.mint, d);
       markShortAddrs();
+      markPageSymbol();
       const dir = d.read ? d.read.dir : "neutral";
       setPill(d.risky ? "#c03548" : COLORS[dir],
         d.symbol + ": " + (d.read ? (d.read.strong ? "Strong " : "") + (dir === "bullish" ? "Buy" : dir === "bearish" ? "Sell" : "Neutral") : "too new to read"),
@@ -398,6 +412,68 @@
   // DEX token pages show the token's address shortened ("EKpQ...zcjm") next to a copy
   // button. Once the pill knows the page's mint and pool, put a mark after those.
   let pageAddrs = [];
+  // The token's name in the page header ("PENGU / SOL") gets one mark, like a cashtag does
+  let pageSym = "";
+  let symMark = null;
+  let symSkip = false;
+  const TOP_AREA = 700; // px from the top of the page where a token page shows its name
+  function markPageSymbol() {
+    if (!pageSym || !pageAddrs.length || !document.body) return;
+    if (symMark && symMark.isConnected) return;
+    if (symSkip) return;
+    // The page writes the name as a cashtag ("$WIF"): the cashtag scan has marked it already
+    if ((document.body.innerText || "").includes("$" + pageSym)) { symSkip = true; return; }
+    // A visible page heading that names the token: mark its first words (GeckoTerminal's
+    // "PENGU / SOL", CoinGecko's "Pudgy Penguins")
+    const symRe = new RegExp("(^|[^A-Za-z0-9])" + pageSym.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^A-Za-z0-9]|$)");
+    for (const h1 of document.querySelectorAll("h1")) {
+      const r = h1.getBoundingClientRect();
+      if (!r.width || !r.height || !symRe.test(h1.innerText || "")) continue;
+      const tw = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeValue && n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+      const first = tw.nextNode();
+      if (!first || first.parentElement.closest(".tcx-badge")) break;
+      const next = first.nextSibling;
+      if (next && next.classList && next.classList.contains("tcx-badge")) { symMark = next; return; }
+      const b = badgeEl(pageAddrs[0]);
+      first.parentNode.insertBefore(b, next);
+      paint(b, results.get(pageAddrs[0]));
+      symMark = b;
+      return;
+    }
+    // Sites without a heading (Solscan) put the full name in large type at the top; the
+    // tab title says it as "Pudgy Penguins (PENGU)"
+    const want = [pageSym];
+    const tm = document.title.match(/^\s*([^|(]{2,40}?)\s*\(\$?([^)]{1,15})\)/);
+    if (tm && tm[2].trim().toUpperCase() === pageSym.toUpperCase()) want.push(tm[1].trim()); // "$WIF" is a cashtag and gets its mark from the cashtag scan
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        const t = n.nodeValue && n.nodeValue.trim();
+        if (!t || t.length > 24 || !want.includes(t)) return NodeFilter.FILTER_REJECT;
+        const p = n.parentElement;
+        if (!p || SKIP.has(p.tagName) || p.closest(".tcx-badge, #tcx-host, #tcx-page-host")) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    // The header shows the name in the biggest type; tickers and tables use small type
+    let best = null, bestSize = 0, seen = 0;
+    while (walker.nextNode() && seen < 60) {
+      const n = walker.currentNode;
+      seen++;
+      const box = n.parentElement.getBoundingClientRect();
+      if (!box.width || !box.height) continue; // hidden copies (menus, other layouts)
+      if (box.top + window.scrollY > TOP_AREA) continue; // the header, not tables further down
+      const size = parseFloat(getComputedStyle(n.parentElement).fontSize) || 0;
+      if (size > bestSize) { best = n; bestSize = size; }
+    }
+    if (!best) return;
+    const after = best.nextSibling;
+    if (after && after.classList && after.classList.contains("tcx-badge")) { symMark = after; return; }
+    const mint = pageAddrs[0];
+    const b = badgeEl(mint);
+    best.parentNode.insertBefore(b, after);
+    paint(b, results.get(mint));
+    symMark = b;
+  }
   const SHORT = /^\s*([1-9A-HJ-NP-Za-km-z]{2,8})\s*(?:\.{2,3}|\u2026)\s*([1-9A-HJ-NP-Za-km-z]{2,8})\s*$/;
   const shortDone = new WeakSet();
   function markShortAddrs() {
@@ -432,6 +508,9 @@
     if (q !== pageKey) {
       pageKey = q;
       pageAddrs = [];
+      pageSym = "";
+      symMark = null;
+      symSkip = false;
       if (!q || q === closedKey) { removePill(); return; }
       buildPill(q);
       return;
@@ -439,6 +518,7 @@
     // Some sites rebuild the page and drop nodes they didn't make: put the pill back
     if (pillHost && !pillHost.isConnected) document.documentElement.append(pillHost);
     markShortAddrs();
+    markPageSymbol();
   }
 
   // ---------- start ----------

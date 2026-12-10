@@ -129,7 +129,7 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
 - **Same checks and the read** for each, up to 40 tokens
 
 ### 🏁 Launchpads
-- **Pump.fun, LetsBonk, Meteora DBC and Boop.fun** side by side
+- **Pump.fun, LetsBonk, StonkFun, Bags.fm, Meteora DBC and Moonshot** side by side
 - **Launch pace:** new pools per hour
 - **Today's volume:** trading on the launchpad itself, before graduation, without fake volume
 - **Best launch of the day** on each
@@ -228,7 +228,7 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
 
 ### 🔀 DEX share
 - **Which Solana DEX gets the volume:** the 200 busiest pools grouped by DEX
-- **Share over 24h, 6h and the last hour,** with wash-traded pools removed: volume far above liquidity, or hundreds of millions from a handful of wallets
+- **Share over 24h, 6h and the last hour,** with wash-traded pools removed: volume far above liquidity, or big volume from a handful of wallets (over $1M a wallet, or $50K+ from five wallets or fewer)
 - **Who's gaining:** 6h share against 24h share
 
 ### 🏔️ Distance from high
@@ -250,7 +250,7 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
 ### 🧩 Compass Everywhere: browser extension
 - **Install:** [Talons Compass on the Chrome Web Store](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci), works in Chrome, Brave, Edge and Arc
 - **A colored compass mark** after every $CASHTAG (any case) and Solana address on X, DexScreener, Birdeye, Solscan, GeckoTerminal, Telegram Web and more, including shortened addresses that link to a token page
-- **Token page pill:** on DexScreener, Birdeye, Solscan and GeckoTerminal token pages, plus a mark next to the token's shortened address; it loads first, sits above other extensions and can be dragged out of the way
+- **Token page pill:** on DexScreener, Birdeye, Solscan, GeckoTerminal and CoinGecko coin pages, plus a mark next to the token's name and shortened address; it loads first, sits above other extensions and can be dragged out of the way
 - **Hover for a card:** the read, summary, pool flags, safety check and smart money, with Open, Full check and Jupiter buttons
 - **No look-alikes:** a cashtag maps only to the Solana-native coin CoinGecko lists, or to a tokenized stock in CoinGecko's xStocks list ($NVDAx); fiat, stablecoins and other chains' coins are never looked up
 - **Popup:** today's Compass Daily and a switch to turn the marks off on the current site
@@ -364,7 +364,7 @@ All calls run on the server; the API key never reaches the browser. "Data by Coi
 ## 🟣 How Solana is used
 
 - **Onchain prices:** every price, candle and liquidity figure comes from Solana DEX pools (Raydium, Orca, Meteora, PumpSwap and others) through CoinGecko
-- **Launchpads:** Pump.fun, LetsBonk, Meteora DBC and Boop.fun read as their own DEXes
+- **Launchpads:** Pump.fun, LetsBonk, StonkFun, Bags.fm, Meteora DBC and Moonshot read as their own DEXes
 - **Tokenized stocks:** SPL tokens, read on their Solana pools by mint
 - **Solana RPC:** wallet balances (`getBalance`, `getTokenAccountsByOwner` for SPL Token and Token-2022) and stablecoin supply (`getTokenSupply`)
 - **Real holders:** pools and program vaults are recognised because their addresses sit off the ed25519 curve

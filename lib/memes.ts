@@ -63,7 +63,7 @@ export async function buildMemes(origin: string) {
             { a: "Me: there are too many tokens already", b: "Solana launchpads:", c: `${n0(perDay / 24)} more every hour` },
             { a: "Nobody:", b: "Absolutely nobody:", c: `${n0(perDay)} new Solana tokens a day` },
           ],
-          stat: `${surv}. Pace counted on Pump.fun, LetsBonk, Meteora DBC and Boop.fun.`,
+          stat: `${surv}. Pace counted on Pump.fun, LetsBonk, StonkFun, Bags.fm, Meteora DBC and Moonshot.`,
           tweet: `Solana launchpads are on pace for about ${n0(perDay)} new tokens today. ${surv}.`,
           link: `${site}/launchpads`,
         });

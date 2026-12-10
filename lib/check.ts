@@ -52,6 +52,9 @@ export async function checkToken(q: string, amount: number, origin: string) {
   const ov = read?.overall;
   const readOk = ov && ov.tfAvailable;
 
+  const ageDays = pool.createdAt ? (Date.now() - Date.parse(pool.createdAt)) / 86400_000 : null;
+  // Early winners selling a token that has traded for months is normal, not a warning sign
+  const matureToken = ageDays !== null && ageDays > 30;
   const checks: Check[] = [
     { key: "mint", label: "Mint authority", state: mintA === false ? "pass" : mintA ? "fail" : "unknown",
       value: mintA === false ? "Revoked" : mintA ? "Active" : "Not reported", note: mintA ? "Someone can still create new tokens and dilute holders." : mintA === false ? "No new tokens can be created." : "CoinGecko has no authority data for this token." },
@@ -67,8 +70,8 @@ export async function checkToken(q: string, amount: number, origin: string) {
       value: buySlip === null ? "Unknown" : `~${pct(buySlip)}`, note: buySlip === null ? "No liquidity figure for this pool." : `You pay about ${pct(buySlip)} above the current price. Selling ${dollars(amount)} later costs about ${pct(sellSlip!)}. Pool fees come on top. An estimate from the pool's liquidity; Jupiter may route better.` },
     { key: "trading", label: "Trading quality", state: hardRisks.length ? "fail" : "pass",
       value: `${pool.buyers24.toLocaleString("en-US")} buyers / ${pool.sellers24.toLocaleString("en-US")} sellers`, note: hardRisks.length ? hardRisks.join(". ") + "." : "No fake volume or one-sided trading in the last 24 hours." },
-    { key: "smart", label: "Most profitable wallets", state: !smart || known === 0 ? "unknown" : inNow / known >= 0.5 ? "pass" : inNow / known >= 0.25 ? "warn" : "fail",
-      value: !smart || known === 0 ? "Not reported" : `${inNow} of ${known} still in`, note: !smart || known === 0 ? "No profitable traders reported for this token." : inNow / known >= 0.5 ? "Most of the wallets that made money here still hold." : "Most of the wallets that made money here have sold." },
+    { key: "smart", label: "Most profitable wallets", state: !smart || known === 0 ? "unknown" : inNow / known >= 0.5 ? "pass" : inNow / known >= 0.25 || matureToken ? "warn" : "fail",
+      value: !smart || known === 0 ? "Not reported" : `${inNow} of ${known} still in`, note: !smart || known === 0 ? "No profitable traders reported for this token." : inNow / known >= 0.5 ? "Most of the wallets that made money here still hold." : matureToken ? "Most of the wallets that made money here have sold, which is normal for a token trading over a month." : "Most of the wallets that made money here have sold." },
     { key: "read", label: "Compass read", state: !readOk ? "unknown" : ov!.dir === "bullish" ? "pass" : ov!.dir === "bearish" ? "fail" : "warn",
       value: !readOk ? "Too new" : `${ov!.strong ? "Strong " : ""}${ov!.dir === "bullish" ? "Buy" : ov!.dir === "bearish" ? "Sell" : "Neutral"}`, note: readOk ? readSummary(read!.timeframes, ov!) : "Not enough chart history for a read yet." },
   ];
@@ -86,7 +89,6 @@ export async function checkToken(q: string, amount: number, origin: string) {
   const res = lv?.levels.filter((l) => l.kind === "resistance" && !l.edge).sort((x, y) => Math.abs(x.distancePct) - Math.abs(y.distancePct))[0] || null;
 
   const n = (Array.isArray(news) ? news : Array.isArray(news?.data) ? news.data : [])[0];
-  const ageDays = pool.createdAt ? (Date.now() - Date.parse(pool.createdAt)) / 86400_000 : null;
 
   return {
     found: true as const, q, amount,

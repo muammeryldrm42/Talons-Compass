@@ -42,7 +42,7 @@ export default function LaunchpadsPage() {
         <h1>{lead ? `${lead.name} took ${lead.share.toFixed(0)}% of today's launchpad volume on Solana` : "Which Solana launchpad is winning today"}</h1>
         <p>
           {hardiest ? `${hardiest.name} launches last best: ${Math.round((hardiest.life.alive! / hardiest.life.sample) * 100)}% of tokens it launched a day ago still traded in the last hour. ` : ""}
-          Pump.fun, LetsBonk, Meteora DBC and Boop.fun compared on how fast tokens launch, how much today&apos;s launches trade, the best launch of the day,
+          Pump.fun, LetsBonk, StonkFun, Bags.fm, Meteora DBC and Moonshot compared on how fast tokens launch, how much today&apos;s launches trade, the best launch of the day,
           and how many tokens are still alive a day later.
         </p>
       </section>

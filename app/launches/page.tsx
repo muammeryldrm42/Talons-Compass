@@ -21,7 +21,7 @@ const FILTERS = [
   { key: "clean", label: "Passed checks" },
   { key: "danger", label: "Rug signs" },
 ] as const;
-const DEX: Record<string, string> = { "pump-fun": "Pump.fun", pumpswap: "PumpSwap", "raydium-launchlab": "LetsBonk", "meteora-dbc": "Meteora DBC", "boop-fun": "Boop.fun", raydium: "Raydium", "raydium-clmm": "Raydium", meteora: "Meteora", "meteora-dlmm": "Meteora", orca: "Orca" };
+const DEX: Record<string, string> = { "pump-fun": "Pump.fun", pumpswap: "PumpSwap", "raydium-launchlab": "LetsBonk", "meteora-dbc": "Meteora DBC", "boop-fun": "Boop.fun", "letsbonk-fun": "LetsBonk", stonkfun: "StonkFun", "bags-fm": "Bags.fm", moonshot: "Moonshot", moonit: "Moonit", heaven: "Heaven", raydium: "Raydium", "raydium-clmm": "Raydium", meteora: "Meteora", "meteora-dlmm": "Meteora", orca: "Orca" };
 
 const usd = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(1)}K` : `$${Math.round(n)}`);
 function age(sec: number) { const s = Math.max(0, Math.floor(Date.now() / 1000 - sec)); return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.floor(s / 60)} min ago` : `${Math.floor(s / 3600)}h ago`; }

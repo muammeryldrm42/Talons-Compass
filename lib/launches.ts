@@ -34,7 +34,7 @@ export function subscribeMessages() {
 }
 
 // Fallback: the newest Solana pools, as launch events
-const LAUNCHPAD_DEX = new Set(["pump-fun", "raydium-launchlab", "meteora-dbc", "boop-fun"]);
+const LAUNCHPAD_DEX = new Set(["pump-fun", "raydium-launchlab", "letsbonk-fun", "meteora-dbc", "boop-fun", "stonkfun", "bags-fm", "moonshot", "moonit", "heaven", "memefun", "daos-fun"]);
 export async function pollNewest(): Promise<LaunchEvent[]> {
   const j = await cg<any>(`/onchain/networks/solana/new_pools?include=base_token,dex&page=1`, 10);
   const names = new Map<string, any>();

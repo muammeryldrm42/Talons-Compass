@@ -4,10 +4,12 @@
 import { cg, tokenImages, toPoolRow, PoolRow, isStable } from "@/lib/cg";
 
 export const LAUNCHPADS = [
-  { id: "pump-fun", name: "Pump.fun", note: "Bonding curve on pump.fun; tokens graduate to PumpSwap" },
-  { id: "raydium-launchlab", name: "LetsBonk", note: "Raydium LaunchLab, home of letsbonk.fun" },
-  { id: "meteora-dbc", name: "Meteora DBC", note: "Meteora dynamic bonding curve, used by Believe, Bags and others" },
-  { id: "boop-fun", name: "Boop.fun", note: "Bonding curve on boop.fun" },
+  { id: "pump-fun", dexes: ["pump-fun"], name: "Pump.fun", note: "Bonding curve on pump.fun; tokens graduate to PumpSwap" },
+  { id: "raydium-launchlab", dexes: ["raydium-launchlab", "letsbonk-fun"], name: "LetsBonk", note: "Raydium LaunchLab, home of letsbonk.fun" },
+  { id: "stonkfun", dexes: ["stonkfun"], name: "StonkFun", note: "Bonding curve launchpad on stonk.fun" },
+  { id: "bags-fm", dexes: ["bags-fm"], name: "Bags.fm", note: "Creator coins launched on bags.fm" },
+  { id: "meteora-dbc", dexes: ["meteora-dbc"], name: "Meteora DBC", note: "Meteora dynamic bonding curve, used by Believe and other launch apps" },
+  { id: "moonshot", dexes: ["moonshot"], name: "Moonshot", note: "Bonding curve on Moonshot, trading in USDC" },
 ] as const;
 
 const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
@@ -35,15 +37,28 @@ const ALIVE_H1_USD = 50;     // traded at least this much in the last hour on it
 function mf(dex: string, extra: Record<string, string>) {
   return `/onchain/pools/megafilter?${new URLSearchParams({ networks: "solana", dexes: dex, include: "base_token", ...extra }).toString()}`;
 }
+// One megafilter page for a launchpad. A launchpad listed under two DEX ids (LetsBonk) asks
+// for each id and merges the answers in the same order the single call would use.
+async function mfPage(dexes: readonly string[], extra: Record<string, string>, revalidate: number): Promise<any> {
+  if (dexes.length === 1) return cg<any>(mf(dexes[0], extra), revalidate);
+  const parts = await Promise.all(dexes.map((d) => cg<any>(mf(d, extra), revalidate).catch(() => null)));
+  if (parts.every((p) => !p)) throw new Error("No launchpad data");
+  const key = extra.sort === "pool_created_at_desc"
+    ? (p: any) => Date.parse(p?.attributes?.pool_created_at || "") || 0
+    : (p: any) => num(p?.attributes?.volume_usd?.h24);
+  const data = parts.flatMap((p) => p?.data || []).sort((a, b) => key(b) - key(a));
+  const included = parts.flatMap((p) => p?.included || []);
+  return { data, included };
+}
 const rowsOf = (j: any): PoolRow[] => { const imgs = tokenImages(j); return ((j?.data || []) as any[]).map((p) => toPoolRow(p, imgs)).filter((r): r is PoolRow => !!r && !!r.mint && !isStable(r.symbol)); };
 
 async function one(lp: (typeof LAUNCHPADS)[number], feed: FeedRow[]) {
   const [newest, today1, today2, older1, older2] = await Promise.all([
-    cg<any>(mf(lp.id, { sort: "pool_created_at_desc", page: "1" }), 0).catch(() => null),
-    cg<any>(mf(lp.id, { sort: "h24_volume_usd_desc", pool_created_hour_max: "24", page: "1" }), 300).catch(() => null),
-    cg<any>(mf(lp.id, { sort: "h24_volume_usd_desc", pool_created_hour_max: "24", page: "2" }), 300).catch(() => null),
-    cg<any>(mf(lp.id, { sort: "pool_created_at_desc", pool_created_hour_min: "24", page: "1" }), 0).catch(() => null),
-    cg<any>(mf(lp.id, { sort: "pool_created_at_desc", pool_created_hour_min: "24", page: "2" }), 0).catch(() => null),
+    mfPage(lp.dexes, { sort: "pool_created_at_desc", page: "1" }, 0).catch(() => null),
+    mfPage(lp.dexes, { sort: "h24_volume_usd_desc", pool_created_hour_max: "24", page: "1" }, 300).catch(() => null),
+    mfPage(lp.dexes, { sort: "h24_volume_usd_desc", pool_created_hour_max: "24", page: "2" }, 300).catch(() => null),
+    mfPage(lp.dexes, { sort: "pool_created_at_desc", pool_created_hour_min: "24", page: "1" }, 0).catch(() => null),
+    mfPage(lp.dexes, { sort: "pool_created_at_desc", pool_created_hour_min: "24", page: "2" }, 0).catch(() => null),
   ]);
   if (!newest && !today1) return null;
 
@@ -54,7 +69,7 @@ async function one(lp: (typeof LAUNCHPADS)[number], feed: FeedRow[]) {
   // Launch pace. First from the newest-pools feed: launches on this launchpad among the
   // newest pools on Solana, over the time those pools span.
   const now = Date.now();
-  const mine = feed.filter((f) => f.dex === lp.id).map((f) => f.at).sort((a, b) => b - a);
+  const mine = feed.filter((f) => (lp.dexes as readonly string[]).includes(f.dex)).map((f) => f.at).sort((a, b) => b - a);
   const feedSpanH = feed.length >= 20 ? (now - Math.min(...feed.map((f) => f.at))) / 3.6e6 : 0;
   let perHour: number | null = null, lastLaunchMin: number | null = null, paceWindowMin: number | null = null;
   if (feedSpanH > 0 && mine.length >= 2) {

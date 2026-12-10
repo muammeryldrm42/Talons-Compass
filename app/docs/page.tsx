@@ -231,7 +231,7 @@ export default function DocsPage() {
             <li><a href="/launches">Live launches</a>: new Solana tokens as they launch, with rug signs as they trade.</li>
             <li><a href="/fresh">Fresh and safe</a>: launches from the last 24 hours, safety checked, with every reason written out.</li>
             <li><a href="/new-listings">New on CoinGecko</a>: Solana-native tokens CoinGecko listed this week.</li>
-            <li><a href="/launchpads">Launchpads</a>: Pump.fun, LetsBonk, Meteora DBC and Boop.fun compared, including how many launches survive a day.</li>
+            <li><a href="/launchpads">Launchpads</a>: Pump.fun, LetsBonk, StonkFun, Bags.fm, Meteora DBC and Moonshot compared, including how many launches survive a day.</li>
           </ul>
           <h3>Trader tools</h3>
           <ul>
@@ -344,7 +344,7 @@ export default function DocsPage() {
             under $10K fails. Price impact treats the pool as constant product: buying $A against $R on the quote side (half the liquidity) pays about
             A / R above the current price, so under 1% passes and 3% or more fails; concentrated liquidity pools and Jupiter routing are usually better
             than this estimate, and pool fees come on top. Trading quality fails on fake volume or one-sided trading. Smart money looks at the 20 most
-            profitable wallets: half or more still holding passes, under a quarter fails. A Buy read passes, Neutral is a caution, Sell fails. Sniper and
+            profitable wallets: half or more still holding passes, under a quarter fails (only a caution on a token trading over a month, where early winners selling is normal). A Buy read passes, Neutral is a caution, Sell fails. Sniper and
             bundle wallets are not reported by CoinGecko and are not checked. Cached for 1 minute.
           </p>
         </section>
@@ -449,7 +449,7 @@ export default function DocsPage() {
           <h2>DEX share</h2>
           <p>
             DEX share reads the 200 busiest Solana pools by 24 hour volume (ten pages of <code>/onchain/networks/solana/pools</code>), drops pools whose
-            volume looks fake (more than 50 times their liquidity, or over $1M a wallet when only a handful of wallets traded), and groups the rest by DEX family. Each DEX&apos;s share is its volume over the total, for the
+            volume looks fake (more than 50 times their liquidity, or over $1M a wallet, or $50K or more traded by five wallets or fewer), and groups the rest by DEX family. Each DEX&apos;s share is its volume over the total, for the
             last 24 hours, 6 hours and hour. The change column is the 6 hour share minus the 24 hour share, because CoinGecko has no per-DEX history to
             compare against yesterday. Small DEXes outside the busiest pools read lower than their real share. Cached for 5 minutes.
           </p>
@@ -519,7 +519,7 @@ export default function DocsPage() {
             of 32 to 44 characters, and links to token pages that show a shortened address, skipping inputs, editable fields and code. Fiat, stablecoins and well known coins from other chains are never looked
             up. Each match visible on screen sends one request to <code>/api/badge</code>: an address is tried as a token mint, then as a pool; a
             cashtag goes through CoinGecko search and is accepted only when the matching coin&apos;s home chain is Solana, best market cap rank first;
-            tokenized stocks (NVDAx, SPYx) are found through CoinGecko&apos;s xStocks list. On DEX token pages a floating pill shows the read for the
+            tokenized stocks (NVDAx, SPYx) are found through CoinGecko&apos;s xStocks list. On DEX token pages and CoinGecko coin pages (the mint comes from the page&apos;s Solscan link) a floating pill shows the read for the
             page&apos;s token. DexScreener writes addresses in lower case in its own links, so the pill takes the real spelling from the page&apos;s
             Solscan link.
             The answer is the same read, summary and pool risk flags as the token page, cached for two minutes on the CDN and three minutes in the

@@ -116,7 +116,7 @@ export default function DexesPage() {
           <p className="faint fr-foot">
             Change compares a DEX&apos;s share of the last 6 hours with its share of the full 24 hours; CoinGecko keeps no daily history per DEX, so this is
             the closest honest view of who is gaining now. Counted {d.poolsCounted} pools; left out {d.excluded.pools} {d.excluded.pools === 1 ? "pool" : "pools"} ({usd(d.excluded.vol24)}) whose
-            volume looked fake: over 50 times the liquidity, or millions traded by a handful of wallets. Pools beyond the 200 busiest are not counted, so small DEXes read low. Updated{" "}
+            volume looked fake: over 50 times the liquidity, or big volume from a handful of wallets (over $1M a wallet, or $50K or more from five wallets or fewer). Pools beyond the 200 busiest are not counted, so small DEXes read low. Updated{" "}
             {new Date(d.at).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}. Data by CoinGecko API.
           </p>
         </>

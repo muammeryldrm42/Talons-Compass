@@ -2,6 +2,14 @@
 // CoinGecko categories (sectors), and symbol resolution.
 import { cg, cgMemo, toPoolRow, topPoolForMint, PoolRow, isStable, tokenImages, cleanImage } from "@/lib/cg";
 
+// CoinGecko's symbols are lower case. Keep the issuer's spelling when the pool name has it
+// (NVDAx, SPYx); every other symbol reads in capitals.
+export function displaySymbol(cgSymbol: unknown, poolSymbol: string): string {
+  const c = String(cgSymbol || "");
+  if (poolSymbol && /^[A-Z0-9.]{2,}x$/.test(poolSymbol) && poolSymbol.toLowerCase() === c.toLowerCase()) return poolSymbol;
+  return String(c || poolSymbol).toUpperCase();
+}
+
 // CoinGecko coin id -> registered Solana mint
 export async function solanaMints(): Promise<Map<string, string>> {
   const all = await cgMemo<any[]>(`/coins/list?include_platform=true`, 6 * 3600 * 1000);
@@ -53,7 +61,7 @@ export async function categoryTokens(category: string, limit: number): Promise<P
     for (const { c, mint, pool } of batch) {
       if (!pool || pool.risks.length || pool.volume24h < 50_000 || seen.has(mint)) continue;
       seen.add(mint);
-      out.push({ ...pool, mint, symbol: String(c.symbol || pool.symbol).toUpperCase(), image: cleanImage(c.image) || pool.image });
+      out.push({ ...pool, mint, symbol: displaySymbol(c.symbol, pool.symbol), image: cleanImage(c.image) || pool.image });
       if (out.length >= limit) break;
     }
   }
@@ -97,7 +105,7 @@ export async function stockTokens(limit: number): Promise<(PoolRow & { stockName
         ...p,
         mint,
         // The pool name keeps the issuer's spelling (NVDAx), CoinGecko's symbol is lower case
-        symbol: /x$/.test(p.symbol) && p.symbol.toLowerCase() === String(c.symbol || "").toLowerCase() ? p.symbol : String(c.symbol || p.symbol).toUpperCase(),
+        symbol: displaySymbol(c.symbol, p.symbol),
         stockName: String(c.name || ""),
         image: cleanImage(c.image) || p.image,
         priceUsd: Number(c.current_price) || p.priceUsd,
@@ -135,7 +143,7 @@ export async function topVolumeTokens(limit: number): Promise<PoolRow[]> {
       // Skip risky pools, and bridged tokens whose Solana pool barely trades
       if (!pool || pool.risks.length || pool.volume24h < 50_000 || seen.has(mint)) continue;
       seen.add(mint);
-      out.push({ ...pool, mint, symbol: String(c.symbol || pool.symbol).toUpperCase(), name: pool.name, image: cleanImage(c.image) || pool.image });
+      out.push({ ...pool, mint, symbol: displaySymbol(c.symbol, pool.symbol), name: pool.name, image: cleanImage(c.image) || pool.image });
       if (out.length >= limit) break;
     }
   }
@@ -159,7 +167,7 @@ export async function resolveSymbol(q: string): Promise<PoolRow | null> {
         const m = solAddr.get(c.id);
         if (!m) continue;
         const pool = await topPoolForMint(m).catch(() => null);
-        if (pool) return { ...pool, mint: m, symbol: String(c.symbol || pool.symbol).toUpperCase(), image: pool.image || cleanImage(c.large || c.thumb) };
+        if (pool) return { ...pool, mint: m, symbol: displaySymbol(c.symbol, pool.symbol), image: pool.image || cleanImage(c.large || c.thumb) };
       }
     }
   } catch { /* fall back to onchain search */ }
@@ -223,7 +231,7 @@ export async function moverTokens(side: "gainers" | "losers", limit: number): Pr
     for (const { c, mint, pool } of batch) {
       if (!pool || pool.risks.length || pool.volume24h < 50_000 || seen.has(mint)) continue;
       seen.add(mint);
-      out.push({ ...pool, mint, symbol: String(c.symbol || pool.symbol).toUpperCase(), change24h: c.change, image: cleanImage(c.image) || pool.image });
+      out.push({ ...pool, mint, symbol: displaySymbol(c.symbol, pool.symbol), change24h: c.change, image: cleanImage(c.image) || pool.image });
       if (out.length >= limit) break;
     }
   }

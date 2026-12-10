@@ -91,6 +91,8 @@ const RISK_MAX_VOL_TO_LIQ = 50;
 const RISK_MIN_SELLER_SHARE = 0.1;
 const RISK_MIN_VOL_FOR_WALLETS = 1_000_000;  // only judge volume per wallet on pools trading $1M+
 const RISK_MAX_VOL_PER_WALLET = 1_000_000;   // real pools average far below $1M per trading wallet
+const RISK_MIN_VOL_FEW_WALLETS = 50_000;     // a pool trading this much in a day has more than a few wallets
+const RISK_MAX_WALLETS_FOR_VOL = 5;
 const STABLES = new Set(["usdc", "usdt", "usdg", "pyusd", "usd1", "usds", "usde", "fdusd", "dai", "usdh", "uxd", "eurc", "eurcv", "usdy", "ausd", "paxg", "xaut"]);
 
 export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: number; sellers24: number; change24h?: number }): string[] {
@@ -103,6 +105,9 @@ export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: n
   const traders = r.buyers24 + r.sellers24;
   if (traders > 0 && r.volume24h >= RISK_MIN_VOL_FOR_WALLETS && r.volume24h / traders > RISK_MAX_VOL_PER_WALLET && !flags.some((f) => /fake volume/.test(f)))
     flags.push(`$${Math.round(r.volume24h / 1e6).toLocaleString("en-US")}M traded in 24h by only ${traders} ${traders === 1 ? "wallet" : "wallets"}, a sign of fake volume`);
+  // A bot trading a pool with itself: tens of thousands of dollars, a handful of wallets
+  else if (traders > 0 && traders <= RISK_MAX_WALLETS_FOR_VOL && r.volume24h >= RISK_MIN_VOL_FEW_WALLETS && !flags.some((f) => /fake volume/.test(f)))
+    flags.push(`$${r.volume24h >= 1e6 ? `${(r.volume24h / 1e6).toFixed(1)}M` : `${Math.round(r.volume24h / 1000).toLocaleString("en-US")}K`} traded in 24h by only ${traders} ${traders === 1 ? "wallet" : "wallets"}, a sign of fake volume`);
   if (r.buyers24 >= 50 && r.sellers24 / r.buyers24 < RISK_MIN_SELLER_SHARE) flags.push(`${r.buyers24.toLocaleString("en-US")} buyers but only ${r.sellers24} sellers in 24h, holders may not be able to sell`);
   return flags;
 }
