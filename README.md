@@ -250,7 +250,7 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
 ### 🧩 Compass Everywhere: browser extension
 - **Install:** [Talons Compass on the Chrome Web Store](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci), works in Chrome, Brave, Edge and Arc
 - **A colored compass mark** after every $CASHTAG (any case) and Solana address on X, DexScreener, Birdeye, Solscan, GeckoTerminal, Telegram Web and more, including shortened addresses that link to a token page
-- **Token page pill:** on DexScreener, Birdeye, Solscan and GeckoTerminal token pages; it loads first, sits above other extensions and can be dragged out of the way
+- **Token page pill:** on DexScreener, Birdeye, Solscan and GeckoTerminal token pages, plus a mark next to the token's shortened address; it loads first, sits above other extensions and can be dragged out of the way
 - **Hover for a card:** the read, summary, pool flags, safety check and smart money, with Open, Full check and Jupiter buttons
 - **No look-alikes:** a cashtag maps only to the Solana-native coin CoinGecko lists, or to a tokenized stock in CoinGecko's xStocks list ($NVDAx); fiat, stablecoins and other chains' coins are never looked up
 - **Popup:** today's Compass Daily and a switch to turn the marks off on the current site

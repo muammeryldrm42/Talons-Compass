@@ -385,6 +385,9 @@
         return;
       }
       pill.dataset.state = "ok";
+      pageAddrs = [d.mint, d.pool].filter((a) => typeof a === "string" && a.length >= 32);
+      if (d.mint) results.set(d.mint, d);
+      markShortAddrs();
       const dir = d.read ? d.read.dir : "neutral";
       setPill(d.risky ? "#c03548" : COLORS[dir],
         d.symbol + ": " + (d.read ? (d.read.strong ? "Strong " : "") + (dir === "bullish" ? "Buy" : dir === "bearish" ? "Sell" : "Neutral") : "too new to read"),
@@ -392,16 +395,50 @@
     });
   }
 
+  // DEX token pages show the token's address shortened ("EKpQ...zcjm") next to a copy
+  // button. Once the pill knows the page's mint and pool, put a mark after those.
+  let pageAddrs = [];
+  const SHORT = /^\s*([1-9A-HJ-NP-Za-km-z]{2,8})\s*(?:\.{2,3}|\u2026)\s*([1-9A-HJ-NP-Za-km-z]{2,8})\s*$/;
+  const shortDone = new WeakSet();
+  function markShortAddrs() {
+    if (!pageAddrs.length || !settings.addresses || !document.body) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        const p = n.parentElement;
+        if (shortDone.has(n) || !p || SKIP.has(p.tagName) || p.closest(".tcx-badge, #tcx-host, #tcx-page-host")) return NodeFilter.FILTER_REJECT;
+        const t = n.nodeValue;
+        return t && t.length <= 24 && (t.includes("...") || t.includes("\u2026")) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      },
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const n of nodes) {
+      shortDone.add(n);
+      const m = n.nodeValue.match(SHORT);
+      if (!m) continue;
+      const addr = pageAddrs.find((a) => a.startsWith(m[1]) && a.endsWith(m[2]));
+      if (!addr) continue;
+      const next = n.nextSibling;
+      if (next && next.classList && next.classList.contains("tcx-badge")) continue;
+      const mint = pageAddrs[0];
+      const b = badgeEl(mint);
+      n.parentNode.insertBefore(b, next);
+      paint(b, results.get(mint));
+    }
+  }
+
   function pagePill() {
     const q = pageToken();
     if (q !== pageKey) {
       pageKey = q;
+      pageAddrs = [];
       if (!q || q === closedKey) { removePill(); return; }
       buildPill(q);
       return;
     }
     // Some sites rebuild the page and drop nodes they didn't make: put the pill back
     if (pillHost && !pillHost.isConnected) document.documentElement.append(pillHost);
+    markShortAddrs();
   }
 
   // ---------- start ----------

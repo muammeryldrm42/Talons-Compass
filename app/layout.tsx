@@ -44,6 +44,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
             <div className="top-right">
               <div className="attr attr-top">Data by <CgLink /></div>
+              <a
+                className="theme-btn chrome-btn"
+                href="https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Add the Talons Compass extension to Chrome"
+                title="Add the Talons Compass extension to Chrome"
+              >
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style={{ fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinejoin: "round" }}>
+                  <path d="M10 3.5a2 2 0 0 1 4 0V5h4a1 1 0 0 1 1 1v4h-1.5a2 2 0 0 0 0 4H19v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 0 0-4 0V19H6a1 1 0 0 1-1-1v-4h1.5a2 2 0 0 0 0-4H5V6a1 1 0 0 1 1-1h4z" />
+                </svg>
+                <span className="theme-label">Add to Chrome</span>
+              </a>
               <ToolsMenu />
               <ThemeToggle />
             </div>
