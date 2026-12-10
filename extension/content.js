@@ -260,7 +260,22 @@
     for (const [site, re] of PAGE) {
       if (h !== site && !h.endsWith("." + site)) continue;
       const m = (location.pathname + location.search).match(re);
-      if (m) return m[1];
+      if (m) return properCase(m[1]);
+    }
+    return null;
+  }
+
+  // DexScreener writes Solana addresses in lower case in its own links, but they are
+  // case sensitive. Take the real spelling from a link on the page (its Solscan links
+  // keep it); until the page has one, there is no token to ask about yet.
+  const cased = new Map(); // lower case address -> real spelling
+  function properCase(id) {
+    if (/[A-Z]/.test(id)) return id;
+    const low = id.toLowerCase();
+    if (cased.has(low)) return cased.get(low);
+    for (const a of document.querySelectorAll("a[href]")) {
+      const found = a.href.match(/[1-9A-HJ-NP-Za-km-z]{32,44}/g);
+      if (found) for (const x of found) if (x.toLowerCase() === low) { cased.set(low, x); return x; }
     }
     return null;
   }

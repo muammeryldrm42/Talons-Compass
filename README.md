@@ -4,7 +4,7 @@
 
 > ⚠️ For information only. Nothing here is financial advice.
 
-🌐 [Live app](https://compass-dusky-tau.vercel.app) · 📚 [Docs and backtest](https://compass-dusky-tau.vercel.app/docs) · 🧩 [Browser extension](https://compass-dusky-tau.vercel.app/extension) · 🔌 [MCP server](https://compass-dusky-tau.vercel.app/api/mcp)
+🌐 [Live app](https://compass-dusky-tau.vercel.app) · 📚 [Docs and backtest](https://compass-dusky-tau.vercel.app/docs) · 🧩 [Chrome extension](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci) · 🔌 [MCP server](https://compass-dusky-tau.vercel.app/api/mcp)
 
 Talons Compass runs **276 trading strategies** on live Solana DEX candles from the CoinGecko API and counts their votes into one read per token, on four timeframes. Most traders look at a handful of indicators and argue with themselves; Compass runs the whole library at once and shows where it agrees.
 
@@ -228,7 +228,7 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
 
 ### 🔀 DEX share
 - **Which Solana DEX gets the volume:** the 200 busiest pools grouped by DEX
-- **Share over 24h, 6h and the last hour,** with wash-traded pools removed
+- **Share over 24h, 6h and the last hour,** with wash-traded pools removed: volume far above liquidity, or hundreds of millions from a handful of wallets
 - **Who's gaining:** 6h share against 24h share
 
 ### 🏔️ Distance from high
@@ -248,11 +248,12 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
 - **Every purchase** and SOL held over time, next to the SOL price
 
 ### 🧩 Compass Everywhere: browser extension
+- **Install:** [Talons Compass on the Chrome Web Store](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci), works in Chrome, Brave, Edge and Arc
 - **A colored compass mark** after every $CASHTAG (any case) and Solana address on X, DexScreener, Birdeye, Solscan, GeckoTerminal, Telegram Web and more, including shortened addresses that link to a token page
 - **Token page pill:** on DexScreener, Birdeye, Solscan and GeckoTerminal token pages; it loads first, sits above other extensions and can be dragged out of the way
 - **Hover for a card:** the read, summary, pool flags, safety check and smart money, with Open, Full check and Jupiter buttons
-- **No look-alikes:** a cashtag maps only to the Solana-native coin CoinGecko lists; fiat, stablecoins and other chains' coins are never looked up
-- **Popup:** today's Compass Daily and a switch to turn dots off on the current site
+- **No look-alikes:** a cashtag maps only to the Solana-native coin CoinGecko lists, or to a tokenized stock in CoinGecko's xStocks list ($NVDAx); fiat, stablecoins and other chains' coins are never looked up
+- **Popup:** today's Compass Daily and a switch to turn the marks off on the current site
 - **Settings:** choose cashtags, addresses or both, and manage the sites it's off on
 - **Private:** only the symbols and addresses it finds are sent, never page content
 

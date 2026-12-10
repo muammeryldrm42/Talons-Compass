@@ -1,6 +1,8 @@
 # Chrome Web Store listing: Talons Compass
 
-Upload `store/chrome-web-store.zip` (manifest.json at the top level, as the store wants). The site serves `/talons-compass-extension.zip`, which has the same files inside an `extension` folder for load unpacked.
+Live listing: https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci
+
+For a new version, bump `version` in `extension/manifest.json` and upload `store/chrome-web-store.zip` (manifest.json at the top level, as the store wants) under Package, Upload new package.
 
 ## Store listing
 

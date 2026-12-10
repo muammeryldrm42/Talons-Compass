@@ -20,8 +20,8 @@ export default function ExtensionPage() {
           open it in Compass or buy on Jupiter.
         </p>
         <div className="ext-cta">
-          <a className="btn btn-ink" href="/talons-compass-extension.zip" download>Download the extension</a>
-          <span className="faint">Chrome, Brave, Edge and Arc. Free, no account.</span>
+          <a className="btn btn-ink" href="https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci" target="_blank" rel="noopener noreferrer">Add to Chrome</a>
+          <span className="faint">From the Chrome Web Store. Works in Chrome, Brave, Edge and Arc. Free, no account.</span>
         </div>
       </section>
 
@@ -29,13 +29,11 @@ export default function ExtensionPage() {
         <div className="ext-panel">
           <h2>Install in a minute</h2>
           <ol className="ext-steps">
-            <li>Download the ZIP above and unzip it.</li>
-            <li>Open <code>chrome://extensions</code> in a new tab.</li>
-            <li>Turn on <b>Developer mode</b> in the top right corner.</li>
-            <li>Click <b>Load unpacked</b> and pick the unzipped <code>extension</code> folder.</li>
+            <li>Open <a href="https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci" target="_blank" rel="noopener noreferrer">Talons Compass on the Chrome Web Store</a>.</li>
+            <li>Click <b>Add to Chrome</b>, then <b>Add extension</b>.</li>
             <li>Pin Talons Compass from the puzzle icon, then open any $WIF or $BONK post on X.</li>
           </ol>
-          <p className="faint">The Chrome Web Store listing is on its way. Until then, load unpacked works the same.</p>
+          <p className="faint">Updates install themselves. On Edge, allow extensions from other stores when it asks.</p>
         </div>
         <div className="ext-panel">
           <h2>What you get</h2>

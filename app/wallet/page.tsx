@@ -19,7 +19,7 @@ interface Holding {
 }
 interface WalletData {
   address: string; holdings: Holding[]; totalUsd: number;
-  hidden: { belowMin: number; unpriced: number; overLimit: number };
+  hidden: { belowMin: number; unpriced: number; overLimit: number; notPriced?: number };
 }
 
 // Browser wallets that expose the standard connect() API
@@ -80,7 +80,7 @@ export default function WalletPage() {
       const d = await r.json();
       if (id !== runId.current) return;
       if (!r.ok) {
-        setError(d.missingKey ? "The CoinGecko API key is missing on the server." : `Couldn't read this wallet: ${d.error || "request failed"}.`);
+        setError(d.missingKey ? "The CoinGecko API key is missing on the server." : `Couldn't read this wallet: ${String(d.error || "request failed").replace(/\.$/, "")}.`);
         setLoading(false);
         return;
       }
@@ -227,12 +227,13 @@ export default function WalletPage() {
         <div className="sheet empty">This wallet has no token worth $1 or more that CoinGecko can price. Try another address.</div>
       )}
 
-      {data && (data.hidden.belowMin > 0 || data.hidden.unpriced > 0 || data.hidden.overLimit > 0) && (
+      {data && (data.hidden.belowMin > 0 || data.hidden.unpriced > 0 || data.hidden.overLimit > 0 || (data.hidden.notPriced || 0) > 0) && (
         <p className="faint" style={{ fontSize: 13, marginTop: 10 }}>
           Not shown: {[
             data.hidden.belowMin > 0 && `${data.hidden.belowMin} worth under $1`,
             data.hidden.unpriced > 0 && `${data.hidden.unpriced} with no CoinGecko price (often spam airdrops)`,
             data.hidden.overLimit > 0 && `${data.hidden.overLimit} smaller holdings past the top 25`,
+            (data.hidden.notPriced || 0) > 0 && `${data.hidden.notPriced} not priced in time (a very large wallet)`,
           ].filter(Boolean).join(", ")}.
         </p>
       )}

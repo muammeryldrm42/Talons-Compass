@@ -1,6 +1,6 @@
 // Live Solana launches. Events come from CoinGecko's OnchainNewToken WebSocket
 // channel; when that can't be reached, the newest pools are polled instead.
-import { cg } from "@/lib/cg";
+import { cg, unescapeText } from "@/lib/cg";
 
 export interface LaunchEvent {
   type: "launchpad_new" | "launchpad_graduated" | "dex_new";
@@ -17,7 +17,7 @@ const CHANNEL = JSON.stringify({ channel: "OnchainNewToken" });
 export function parseEvent(raw: any): LaunchEvent | null {
   const m = raw && typeof raw === "object" && raw.message && typeof raw.message === "object" ? raw.message : raw;
   if (!m || m.c !== "G4" || !TYPES.has(m.ty) || m.n !== "solana" || !ADDR.test(String(m.ta || ""))) return null;
-  const s = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 40) : null);
+  const s = (v: unknown) => (typeof v === "string" && v.trim() ? unescapeText(v.trim()).slice(0, 40) : null);
   return {
     type: m.ty, mint: m.ta, name: s(m.tn), symbol: s(m.tsy),
     pool: ADDR.test(String(m.pa || "")) ? m.pa : null, fromPool: ADDR.test(String(m.fpa || "")) ? m.fpa : null,

@@ -96,7 +96,8 @@ export async function stockTokens(limit: number): Promise<(PoolRow & { stockName
       return {
         ...p,
         mint,
-        symbol: String(c.symbol || p.symbol).toUpperCase(),
+        // The pool name keeps the issuer's spelling (NVDAx), CoinGecko's symbol is lower case
+        symbol: /x$/.test(p.symbol) && p.symbol.toLowerCase() === String(c.symbol || "").toLowerCase() ? p.symbol : String(c.symbol || p.symbol).toUpperCase(),
         stockName: String(c.name || ""),
         image: cleanImage(c.image) || p.image,
         priceUsd: Number(c.current_price) || p.priceUsd,
@@ -227,4 +228,20 @@ export async function moverTokens(side: "gainers" | "losers", limit: number): Pr
     }
   }
   return { tokens: out, sources };
+}
+
+// The Solana mint of a tokenized stock by its symbol (NVDAx, SPYx). These trade on
+// several chains, so the Solana-native symbol search skips them.
+export async function stockMintForSymbol(symbol: string): Promise<string | null> {
+  const want = symbol.replace(/^\$/, "").toLowerCase();
+  if (!/^[a-z0-9]{2,11}x$/.test(want)) return null;
+  const markets = await cg<any[]>(
+    `/coins/markets?vs_currency=usd&category=xstocks-ecosystem&order=market_cap_desc&per_page=100&page=1&price_change_percentage=24h`,
+    600
+  );
+  const hit = (markets || []).find((c) => String(c?.symbol || "").toLowerCase() === want);
+  if (!hit) return null;
+  const all = await cgMemo<any[]>(`/coins/list?include_platform=true`, 6 * 3600 * 1000);
+  const a = (all || []).find((c) => c?.id === hit.id)?.platforms?.solana;
+  return typeof a === "string" && a ? a : null;
 }

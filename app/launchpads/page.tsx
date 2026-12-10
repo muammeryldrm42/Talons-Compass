@@ -13,7 +13,7 @@ interface Resp { launchpads: Lp[]; totalVolume: number; aliveRule: number; at: s
 
 const usd = (n: number) => (n >= 1e9 ? `$${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(0)}K` : `$${n.toFixed(0)}`);
 const pct = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(Math.abs(n) >= 100 ? 0 : 1)}%`;
-const ago = (m: number | null) => (m === null ? "-" : m < 1 ? "under a minute ago" : m < 60 ? `${Math.round(m)} min ago` : m < 48 * 60 ? `${(m / 60).toFixed(1)} h ago` : m < 60 * 24 * 60 ? `${Math.round(m / 1440)} days ago` : "months ago");
+const ago = (m: number | null) => (m === null ? "-" : m < 1 ? "under a minute ago" : m < 60 ? `${Math.round(m)} min ago` : m < 48 * 60 ? `${(m / 60).toFixed(1)} h ago` : m < 60 * 24 * 60 ? `${Math.round(m / 1440)} days ago` : m < 365 * 24 * 60 ? "months ago" : "over a year ago");
 const lastLine = (l: { lastLaunchMin: number | null; paceWindowMin?: number | null }) =>
   l.lastLaunchMin !== null ? `last one ${ago(l.lastLaunchMin)}` : l.paceWindowMin ? `none in the last ${l.paceWindowMin} min` : "last one: not known";
 const pace = (p: number | null) => (p === null ? "-" : p >= 10 ? `${Math.round(p).toLocaleString("en-US")} an hour` : p >= 1 ? `${p.toFixed(1)} an hour` : `${(p * 24).toFixed(1)} a day`);

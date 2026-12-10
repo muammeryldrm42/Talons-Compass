@@ -4,6 +4,7 @@ import { cg, topPoolForMint, isStable, toPoolRow, tokenImages, PoolRow, WSOL_MIN
 import { readPool } from "@/lib/read";
 import { readSummary } from "@/lib/summary";
 import { nativeCoinsForSymbol } from "@/lib/insights";
+import { stockMintForSymbol } from "@/lib/universe";
 
 export const ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 export const SYMBOL = /^\$?[A-Za-z][A-Za-z0-9]{0,11}$/;
@@ -29,6 +30,9 @@ export async function fromSymbol(sym: string): Promise<PoolRow | null> {
     const pool = await topPoolForMint(c.mint).catch(() => null);
     if (pool) return { ...pool, mint: c.mint };
   }
+  // Tokenized stocks (NVDAx) live on several chains: look them up in CoinGecko's xStocks list
+  const stock = await stockMintForSymbol(s).catch(() => null);
+  if (stock) return topPoolForMint(stock).catch(() => null);
   return null;
 }
 

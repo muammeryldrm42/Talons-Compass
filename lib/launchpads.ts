@@ -68,7 +68,9 @@ async function one(lp: (typeof LAUNCHPADS)[number], feed: FeedRow[]) {
     const behind = fresh.length > 0 && now - fresh[0] > STALE_H * 3.6e6 && newestToday > fresh[0];
     if (!behind && fresh.length >= 2) {
       const spanH = (fresh[0] - fresh[fresh.length - 1]) / 3.6e6;
-      perHour = spanH > 0 ? (fresh.length - 1) / spanH : null;
+      // No launch in the last day: old gaps between launches are not today's pace
+      const idle = now - fresh[0] > 24 * 3.6e6;
+      perHour = spanH > 0 && !idle ? (fresh.length - 1) / spanH : null;
       lastLaunchMin = Math.max(0, (now - fresh[0]) / 60000);
     } else if (feedSpanH > 0) {
       // Too few launches to measure: say how long the feed looked without one
@@ -91,7 +93,9 @@ async function one(lp: (typeof LAUNCHPADS)[number], feed: FeedRow[]) {
   sampleAgeH = ages.length ? ages.reduce((a, x) => a + x, 0) / ages.length : null;
   // A sample far older than a day means CoinGecko's list sorted by creation time is behind
   const lifeBehind = sampleAgeH !== null && sampleAgeH > LIFE_MAX_AGE_H && today.length > 0;
-  if (sample.length && !lifeBehind) {
+  // Nothing launched today and the "day old" sample is far older: there were no launches a day ago
+  const lifeNone = sampleAgeH !== null && sampleAgeH > LIFE_MAX_AGE_H && !today.length;
+  if (sample.length && !lifeBehind && !lifeNone) {
     try {
       const j = await cg<any>(`/onchain/networks/solana/tokens/multi/${sample.map((r) => r.mint).join(",")}?include=top_pools`, 600);
       const pools = new Map<string, any>();
@@ -113,7 +117,9 @@ async function one(lp: (typeof LAUNCHPADS)[number], feed: FeedRow[]) {
     perHour, lastLaunchMin, paceWindowMin,
     today: { counted: clean.length, capped: today.length >= 40, volume, up, best: best && { symbol: best.symbol, mint: best.mint, image: best.image, change24h: best.change24h, liquidity: best.liquidity, volume24h: best.volume24h },
       top: clean.slice(0, 5).map((r) => ({ symbol: r.symbol, mint: r.mint, image: r.image, change24h: r.change24h, volume24h: r.volume24h })) },
-    life: lifeBehind ? { sample: 0, alive: null, graduated: null, ageH: null, behind: true } : { sample: sample.length, alive, graduated, ageH: sampleAgeH, behind: false },
+    life: lifeBehind ? { sample: 0, alive: null, graduated: null, ageH: null, behind: true }
+      : lifeNone ? { sample: 0, alive: null, graduated: null, ageH: null, behind: false }
+      : { sample: sample.length, alive, graduated, ageH: sampleAgeH, behind: false },
   };
 }
 

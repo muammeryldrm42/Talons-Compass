@@ -13,6 +13,24 @@ export function hasKey(): boolean {
   return !!process.env.COINGECKO_API_KEY;
 }
 
+// CoinGecko sends some token names and symbols HTML escaped ("W&amp;K"). React escapes text
+// itself, so turn the common entities back into characters once, here.
+const ENT: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+export function unescapeText(v: string): string {
+  if (v.indexOf("&") < 0) return v;
+  return v.replace(/&(#x[0-9a-fA-F]{1,6}|#[0-9]{1,7}|amp|lt|gt|quot|apos|nbsp);/g, (m, e: string) => {
+    if (e[0] !== "#") return ENT[e];
+    const n = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+    return n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : m;
+  });
+}
+export function unescapeDeep<T>(x: T): T {
+  if (typeof x === "string") return unescapeText(x) as unknown as T;
+  if (Array.isArray(x)) { for (let i = 0; i < x.length; i++) x[i] = unescapeDeep(x[i]); return x; }
+  if (x && typeof x === "object") { for (const k of Object.keys(x)) (x as any)[k] = unescapeDeep((x as any)[k]); return x; }
+  return x;
+}
+
 export async function cg<T = any>(path: string, revalidate = 60): Promise<T> {
   const key = process.env.COINGECKO_API_KEY;
   if (!key) throw new CgError("COINGECKO_API_KEY is not set", 500);
@@ -28,7 +46,7 @@ export async function cg<T = any>(path: string, revalidate = 60): Promise<T> {
     } catch { /* keep default */ }
     throw new CgError(msg, res.status);
   }
-  return res.json() as Promise<T>;
+  return unescapeDeep(await res.json()) as T;
 }
 
 // Large responses (over the 2MB data cache limit) are cached in memory instead.
@@ -43,7 +61,7 @@ export async function cgMemo<T = any>(path: string, ttlMs: number): Promise<T> {
     cache: "no-store",
   });
   if (!res.ok) throw new CgError(`CoinGecko ${res.status}`, res.status);
-  const data = await res.json();
+  const data = unescapeDeep(await res.json());
   memo.set(path, { at: Date.now(), data });
   return data as T;
 }
@@ -71,6 +89,8 @@ export interface PoolRow {
 export const RISK_MIN_LIQUIDITY = 50_000;
 const RISK_MAX_VOL_TO_LIQ = 50;
 const RISK_MIN_SELLER_SHARE = 0.1;
+const RISK_MIN_VOL_FOR_WALLETS = 1_000_000;  // only judge volume per wallet on pools trading $1M+
+const RISK_MAX_VOL_PER_WALLET = 1_000_000;   // real pools average far below $1M per trading wallet
 const STABLES = new Set(["usdc", "usdt", "usdg", "pyusd", "usd1", "usds", "usde", "fdusd", "dai", "usdh", "uxd", "eurc", "eurcv", "usdy", "ausd", "paxg", "xaut"]);
 
 export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: number; sellers24: number; change24h?: number }): string[] {
@@ -79,6 +99,10 @@ export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: n
   if (r.liquidity < RISK_MIN_LIQUIDITY) flags.push(r.liquidity < 1000 ? "Almost no liquidity in the pool" : "Low liquidity");
   if (r.liquidity >= 1000 && r.volume24h / r.liquidity > RISK_MAX_VOL_TO_LIQ) flags.push(`24h volume is ${Math.round(r.volume24h / r.liquidity).toLocaleString("en-US")}x the liquidity, a sign of fake volume`);
   else if (r.liquidity < 1000 && r.volume24h > 100_000) flags.push("Large trading volume on an empty pool, a sign of fake volume");
+  // A handful of wallets trading hundreds of millions: the volume (and often the liquidity) is staged
+  const traders = r.buyers24 + r.sellers24;
+  if (traders > 0 && r.volume24h >= RISK_MIN_VOL_FOR_WALLETS && r.volume24h / traders > RISK_MAX_VOL_PER_WALLET && !flags.some((f) => /fake volume/.test(f)))
+    flags.push(`$${Math.round(r.volume24h / 1e6).toLocaleString("en-US")}M traded in 24h by only ${traders} ${traders === 1 ? "wallet" : "wallets"}, a sign of fake volume`);
   if (r.buyers24 >= 50 && r.sellers24 / r.buyers24 < RISK_MIN_SELLER_SHARE) flags.push(`${r.buyers24.toLocaleString("en-US")} buyers but only ${r.sellers24} sellers in 24h, holders may not be able to sell`);
   return flags;
 }
@@ -109,7 +133,8 @@ export function toPoolRow(p: any, images?: Map<string, string>): PoolRow | null 
   const baseId: string = p?.relationships?.base_token?.data?.id || "";
   const mint = baseId.startsWith("solana_") ? baseId.slice(7) : "";
   const name: string = a.name || "";
-  const symbol = name.split("/")[0]?.trim() || name;
+  // Wrapped SOL is SOL to anyone reading the list
+  const symbol = mint === WSOL_MINT ? "SOL" : name.split("/")[0]?.trim() || name;
   const row: PoolRow = {
     address: a.address,
     name,

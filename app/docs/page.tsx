@@ -391,7 +391,8 @@ export default function DocsPage() {
             pools divided by the hours between the newest and the oldest of them. Today&apos;s volume adds up the 40 busiest pools created in the last 24
             hours, without fake-volume or one-sided pools; it is trading on the launchpad itself, before graduation. For survival, up to 30 tokens
             created just over 24 hours ago are looked up together with their top pools on every DEX; a token is alive if its busiest pool traded $50 or
-            more in the last hour. Cached for 5 minutes.
+            more in the last hour. A launchpad with no launch in the last day shows no pace and no survival rate, instead of numbers built from old
+            launches. Cached for 5 minutes.
           </p>
         </section>
 
@@ -448,7 +449,7 @@ export default function DocsPage() {
           <h2>DEX share</h2>
           <p>
             DEX share reads the 200 busiest Solana pools by 24 hour volume (ten pages of <code>/onchain/networks/solana/pools</code>), drops pools whose
-            volume is more than 50 times their liquidity, and groups the rest by DEX family. Each DEX&apos;s share is its volume over the total, for the
+            volume looks fake (more than 50 times their liquidity, or over $1M a wallet when only a handful of wallets traded), and groups the rest by DEX family. Each DEX&apos;s share is its volume over the total, for the
             last 24 hours, 6 hours and hour. The change column is the 6 hour share minus the 24 hour share, because CoinGecko has no per-DEX history to
             compare against yesterday. Small DEXes outside the busiest pools read lower than their real share. Cached for 5 minutes.
           </p>
@@ -458,7 +459,7 @@ export default function DocsPage() {
           <h2>Multi chart</h2>
           <p>
             Each panel resolves its token with the same lookup as the browser extension (<code>/api/badge</code>): a cashtag goes to the Solana-native coin
-            CoinGecko lists with that symbol, an address is tried as a mint and then as a pool. The chart and past signal arrows are the token page&apos;s, in
+            CoinGecko lists with that symbol (tokenized stocks like NVDAx through CoinGecko&apos;s xStocks list), an address is tried as a mint and then as a pool. The chart and past signal arrows are the token page&apos;s, in
             a compact form. Panels refresh every 2 minutes while the tab is visible, and only re-fetch what the CDN has not cached.
           </p>
         </section>
@@ -514,13 +515,16 @@ export default function DocsPage() {
         <section id="extension">
           <h2>Browser extension</h2>
           <p>
-            The Compass Everywhere extension scans the text of the pages it runs on for cashtags (uppercase, two to ten characters) and base58 strings
-            of 32 to 44 characters, skipping inputs, editable fields and code. Fiat, stablecoins and well known coins from other chains are never looked
+            The Compass Everywhere extension scans the text of the pages it runs on for cashtags (two to ten characters, any case) and base58 strings
+            of 32 to 44 characters, and links to token pages that show a shortened address, skipping inputs, editable fields and code. Fiat, stablecoins and well known coins from other chains are never looked
             up. Each match visible on screen sends one request to <code>/api/badge</code>: an address is tried as a token mint, then as a pool; a
-            cashtag goes through CoinGecko search and is accepted only when the matching coin&apos;s home chain is Solana, best market cap rank first.
+            cashtag goes through CoinGecko search and is accepted only when the matching coin&apos;s home chain is Solana, best market cap rank first;
+            tokenized stocks (NVDAx, SPYx) are found through CoinGecko&apos;s xStocks list. On DEX token pages a floating pill shows the read for the
+            page&apos;s token. DexScreener writes addresses in lower case in its own links, so the pill takes the real spelling from the page&apos;s
+            Solscan link.
             The answer is the same read, summary and pool risk flags as the token page, cached for two minutes on the CDN and three minutes in the
-            extension. Hovering a dot also loads the safety panel and smart money for that token.{" "}
-            <a href="/extension">Install it</a>.
+            extension. Hovering a mark also loads the safety panel and smart money for that token.{" "}
+            <a href="https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci" target="_blank" rel="noopener noreferrer">Add it from the Chrome Web Store</a>.
           </p>
         </section>
 

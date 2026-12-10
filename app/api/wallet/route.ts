@@ -11,15 +11,50 @@ const MIN_VALUE_USD = 1;   // skip dust and airdropped spam
 const MAX_HOLDINGS = 25;
 const BATCH = 30;          // addresses per CoinGecko tokens/multi call
 
+// Exchange and program wallets can hold millions of token accounts: the answer runs to
+// hundreds of megabytes and never fits in one request. Stop early and say so.
+const RPC_TIMEOUT_MS = 12_000;
+const RPC_MAX_BYTES = 30 * 1024 * 1024;
+const PRICE_DEADLINE_MS = 22_000;  // stop asking CoinGecko for prices before the function times out
+const PRICE_PARALLEL = 4;
+class WalletTooBig extends Error {}
+
 async function rpc(method: string, params: unknown[]) {
-  const r = await fetch(RPC, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-    cache: "no-store",
-  });
+  let r: Response;
+  try {
+    r = await fetch(RPC, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
+    });
+  } catch (e: any) {
+    if (e?.name === "TimeoutError" || e?.name === "AbortError") throw new WalletTooBig("timeout");
+    throw e;
+  }
   if (!r.ok) throw new Error(`Solana RPC ${r.status}`);
-  const j = await r.json();
+  // Read with a size cap instead of r.json(), which would hold the whole answer in memory
+  const reader = r.body?.getReader();
+  if (!reader) throw new Error("Solana RPC sent no answer");
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > RPC_MAX_BYTES) { await reader.cancel().catch(() => {}); throw new WalletTooBig("size"); }
+      parts.push(value);
+    }
+  } catch (e: any) {
+    if (e instanceof WalletTooBig || e?.name === "TimeoutError" || e?.name === "AbortError") throw new WalletTooBig("read");
+    throw e;
+  }
+  const buf = new Uint8Array(size);
+  let at = 0;
+  for (const p of parts) { buf.set(p, at); at += p.byteLength; }
+  const j = JSON.parse(new TextDecoder().decode(buf));
   if (j.error) throw new Error(`Solana RPC: ${j.error.message || "error"}`);
   return j.result;
 }
@@ -71,8 +106,11 @@ export async function GET(req: Request) {
     // 2. Prices, names and top pools from CoinGecko onchain
     const mints = Array.from(amounts.keys());
     const meta = new Map<string, { symbol: string; name: string; price: number; pool: string | null; image: string | null }>();
-    for (let i = 0; i < mints.length; i += BATCH) {
-      const chunk = mints.slice(i, i + BATCH);
+    const started = Date.now();
+    const chunks: string[][] = [];
+    for (let i = 0; i < mints.length; i += BATCH) chunks.push(mints.slice(i, i + BATCH));
+    let notPriced = 0; // mints left unchecked when time ran out
+    const priceChunk = async (chunk: string[], first: boolean) => {
       try {
         const j = await cg<any>(`/onchain/networks/solana/tokens/multi/${chunk.join(",")}?include=top_pools`, 120);
         for (const t of j?.data || []) {
@@ -88,8 +126,15 @@ export async function GET(req: Request) {
           });
         }
       } catch (e) {
-        if (i === 0) throw e; // first batch failing usually means a key or plan problem
+        if (first) throw e; // first batch failing usually means a key or plan problem
       }
+    };
+    for (let i = 0; i < chunks.length; i += PRICE_PARALLEL) {
+      if (Date.now() - started > PRICE_DEADLINE_MS) {
+        for (const c of chunks.slice(i)) notPriced += c.length;
+        break;
+      }
+      await Promise.all(chunks.slice(i, i + PRICE_PARALLEL).map((c, k) => priceChunk(c, i + k === 0)));
     }
 
     const holdings: Holding[] = [];
@@ -112,9 +157,15 @@ export async function GET(req: Request) {
       address,
       holdings: top,
       totalUsd: holdings.reduce((a, h) => a + h.valueUsd, 0),
-      hidden: { belowMin: amounts.size - unpriced - holdings.length, unpriced, overLimit: Math.max(0, holdings.length - MAX_HOLDINGS) },
+      hidden: { belowMin: amounts.size - unpriced - holdings.length, unpriced: unpriced - notPriced, overLimit: Math.max(0, holdings.length - MAX_HOLDINGS), notPriced },
     });
   } catch (e) {
+    if (e instanceof WalletTooBig) {
+      return Response.json(
+        { error: "This wallet holds too many token accounts to read here. Exchange and program wallets often do; try a personal wallet." },
+        { status: 422 }
+      );
+    }
     return errorJson(e);
   }
 }
