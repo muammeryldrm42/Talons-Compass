@@ -670,8 +670,8 @@ export default function DocsPage() {
         <section id="built">
           <h2>Built during the hackathon</h2>
           <p>
-            The strategy library (<code>lib/strategies</code>, <code>lib/registry.ts</code>, <code>lib/indicators.ts</code>) comes from our earlier project,
-            Strategy DEX. Everything else was built from December 1, 2026:
+            The strategy library (<code>lib/strategies</code>, <code>lib/registry.ts</code>, <code>lib/indicators.ts</code>) is our own work, written
+            before the hackathon. Everything else was built from December 1, 2026:
           </p>
           <ul>
             <li>the CoinGecko data layer and every API route</li>
@@ -713,7 +713,7 @@ export default function DocsPage() {
           </ul>
           <h3>Positions</h3>
           <p>
-            Closer to how a spot trader on Solana would use a strategy, and the method we used in Strategy DEX: a buy vote (above the trend average) buys the token and holds it,
+            Closer to how a spot trader on Solana would use a strategy: a buy vote (above the trend average) buys the token and holds it,
             a sell vote moves to cash, no vote keeps the position. A new position is kept at least {m.minHoldBars} bars{costFree ? "" : `, and every buy or sell pays ${m.switchCostPct}%`}.
             This gives an equity curve per token, with return, Sharpe ratio, maximum drawdown and time in the market.
           </p>

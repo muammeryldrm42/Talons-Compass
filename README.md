@@ -459,23 +459,12 @@ Full results on the [Docs page](https://talons-compass.vercel.app/docs#backtest)
 app/            pages (Next.js App Router) and app/api/* server routes
 lib/            CoinGecko data layer (cg.ts), read engine (direction.ts, read.ts),
                 one module per tool (launchpads.ts, check.ts, flip.ts, ...)
-lib/strategies  the 276 strategies (from Strategy DEX)
+lib/strategies  the 276 strategies
 components/     chart, flip prices, tools menu and shared UI
 extension/      the Chrome extension (Manifest V3)
 scripts/        backtest.ts, which writes data/backtest.json
 data/           backtest results shown on /docs
 ```
-
-## 🧪 Run it locally
-
-```bash
-npm install
-cp .env.example .env.local      # add COINGECKO_API_KEY (CoinGecko Pro API)
-npm run dev                     # http://localhost:3000
-npm run backtest                # optional: rebuild data/backtest.json
-```
-
-`SOLANA_RPC_URL` is optional; the public Solana RPC is used when it is empty.
 
 ---
 
@@ -492,7 +481,7 @@ npm run backtest                # optional: rebuild data/backtest.json
 
 ## 🏗️ Built during the hackathon
 
-The strategy library (`lib/strategies`, `lib/registry.ts`, `lib/indicators.ts`) comes from our earlier project, Strategy DEX. Everything else was built from December 1, 2026:
+The strategy library (`lib/strategies`, `lib/registry.ts`, `lib/indicators.ts`) is our own work, written before the hackathon. Everything else was built from December 1, 2026:
 
 - **Engine and data:** the CoinGecko data layer, every API route, and the engine that turns votes into reads
 - **Reads:** direction table, search, token page, signal arrows, news on the chart, flip prices, wallet read, map, sectors, screener, watchlist

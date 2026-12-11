@@ -1,4 +1,4 @@
-// Strategy DEX - shared technical indicators and types
+// Shared technical indicators and types
 // Tüm stratejiler ve kullanıcı kodu bu fonksiyonlara erişir.
 
 export interface Candle {
