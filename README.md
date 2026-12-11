@@ -14,20 +14,30 @@ Around that read it adds what a trader needs before clicking buy: is the token s
 
 🏆 Built for **Long Tail: a CoinGecko API Hackathon on Solana** (Superteam Earn).
 
-### 👩‍⚖️ For judges: where to look
+### 🔎 Quick find
+
+Every detail is explained further down this README; this table is a shortcut to the parts people look for most.
 
 | What | Where |
 |---|---|
-| The 3 minute demo video | [youtu.be/ytxFXsUabHs](https://youtu.be/ytxFXsUabHs) |
-| The live app | [talons-compass.vercel.app](https://talons-compass.vercel.app) |
-| How every tool works, every CoinGecko endpoint, the full backtest | [/docs](https://talons-compass.vercel.app/docs) |
-| The browser extension (live on the Chrome Web Store) | [Talons Compass](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci) |
-| The MCP server for AI agents | `https://talons-compass.vercel.app/api/mcp` |
-| The read engine | [`lib/direction.ts`](lib/direction.ts), [`lib/read.ts`](lib/read.ts) |
-| Trading with Jupiter | [`components/TokenSwap.tsx`](components/TokenSwap.tsx) |
-| Solana RPC and onchain reads | [`app/api/wallet/route.ts`](app/api/wallet/route.ts), [`lib/holders.ts`](lib/holders.ts), [`lib/stables.ts`](lib/stables.ts) |
-| The CoinGecko data layer | [`lib/cg.ts`](lib/cg.ts) |
-| Every API route | [`app/api`](app/api) |
+| 🎬 The 3 minute demo video | [youtu.be/ytxFXsUabHs](https://youtu.be/ytxFXsUabHs) |
+| 🌐 The live app | [talons-compass.vercel.app](https://talons-compass.vercel.app) |
+| 📚 How every tool works | [Docs](https://talons-compass.vercel.app/docs) |
+| 🦎 Every CoinGecko endpoint used, and where | [Docs: data sources](https://talons-compass.vercel.app/docs#data) |
+| 📊 The full backtest, good results and bad | [Docs: backtest](https://talons-compass.vercel.app/docs#backtest), [`data/backtest.json`](data/backtest.json), [`scripts/backtest.ts`](scripts/backtest.ts) |
+| 🧩 The browser extension | [Chrome Web Store](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci), [`extension/`](extension) |
+| 🤖 The MCP server for AI agents | `https://talons-compass.vercel.app/api/mcp`, [`app/api/mcp/route.ts`](app/api/mcp/route.ts), [`lib/mcpTools.ts`](lib/mcpTools.ts) |
+| 🧭 The read engine | [`lib/direction.ts`](lib/direction.ts), [`lib/read.ts`](lib/read.ts) |
+| 🧠 The 276 strategies | [`lib/strategies`](lib/strategies), [`lib/registry.ts`](lib/registry.ts), [`lib/indicators.ts`](lib/indicators.ts) |
+| 🛡️ Rug and fake volume filters | `riskFlags` and `markCopycats` in [`lib/cg.ts`](lib/cg.ts) |
+| ✅ Check before buying | [`lib/check.ts`](lib/check.ts) |
+| 🔍 Screener and its presets | [`lib/screener.ts`](lib/screener.ts), [`app/api/screener/route.ts`](app/api/screener/route.ts) |
+| 🚀 Live launches stream and onchain logos | [`lib/launches.ts`](lib/launches.ts), [`app/api/launches`](app/api/launches), [`lib/onchainLogo.ts`](lib/onchainLogo.ts) |
+| 🪐 Trading with Jupiter | [`components/TokenSwap.tsx`](components/TokenSwap.tsx) |
+| ⛓️ Solana RPC and onchain reads | [`app/api/wallet/route.ts`](app/api/wallet/route.ts), [`lib/holders.ts`](lib/holders.ts), [`lib/solanaAddress.ts`](lib/solanaAddress.ts), [`lib/stables.ts`](lib/stables.ts) |
+| 🦎 The CoinGecko data layer | [`lib/cg.ts`](lib/cg.ts) |
+| 🗂️ Every API route | [`app/api`](app/api) |
+| 🔒 Privacy | [Privacy page](https://talons-compass.vercel.app/privacy) |
 
 ---
 
