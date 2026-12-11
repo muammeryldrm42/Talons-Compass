@@ -4,7 +4,9 @@
 
 > ⚠️ For information only. Nothing here is financial advice.
 
-🌐 [Live app](https://talons-compass.vercel.app) · 📚 [Docs and backtest](https://talons-compass.vercel.app/docs) · 🧩 [Chrome extension](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci) · 🔌 [MCP server](https://talons-compass.vercel.app/api/mcp)
+[![Watch the 3 minute demo](https://img.youtube.com/vi/ytxFXsUabHs/maxresdefault.jpg)](https://youtu.be/ytxFXsUabHs)
+
+🎬 [3 minute demo video](https://youtu.be/ytxFXsUabHs) · 🌐 [Live app](https://talons-compass.vercel.app) · 📚 [Docs and backtest](https://talons-compass.vercel.app/docs) · 🧩 [Chrome extension](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci) · 🔌 [MCP server](https://talons-compass.vercel.app/api/mcp)
 
 Talons Compass runs **276 trading strategies** on live Solana DEX candles from the CoinGecko API and counts their votes into one read per token, on four timeframes. Most traders look at a handful of indicators and argue with themselves; Compass runs the whole library at once and shows where it agrees.
 
@@ -16,6 +18,7 @@ Around that read it adds what a trader needs before clicking buy: is the token s
 
 | What | Where |
 |---|---|
+| The 3 minute demo video | [youtu.be/ytxFXsUabHs](https://youtu.be/ytxFXsUabHs) |
 | The live app | [talons-compass.vercel.app](https://talons-compass.vercel.app) |
 | How every tool works, every CoinGecko endpoint, the full backtest | [/docs](https://talons-compass.vercel.app/docs) |
 | The browser extension (live on the Chrome Web Store) | [Talons Compass](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci) |
@@ -55,6 +58,7 @@ Every token page carries **Jupiter's own swap (Jupiter Plugin)** next to the cha
 - **Solana DEX candles:** every read, chart, signal arrow and the backtest run on onchain pool candles, not exchange tickers, so long-tail tokens with no CEX listing get the same read as SOL
 - **Launchpads as DEXes:** Pump.fun, LetsBonk, StonkFun, Bags.fm, Meteora DBC and Moonshot pools are read directly, from the first minutes of a token's life
 - **Live launches:** new Solana pools stream in as they open, each checked for 15 minutes; a card turns red when liquidity is pulled
+- **Token metadata:** logos of brand-new tokens read from their Metaplex metadata account or Token-2022 metadata extension, before any indexer has them
 - **Token safety:** mint and freeze authority and the honeypot flag from onchain token info
 - **Real holders:** liquidity pools and program vaults are left out because their addresses sit off the ed25519 curve; burn addresses and exchange wallets are left out too
 - **Smart money and insiders:** the most profitable traders on a token, and what team, treasury and vesting wallets did with their supply in 30 days, from onchain transfers
@@ -165,6 +169,8 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
 - **Real time:** CoinGecko's `OnchainNewToken` WebSocket, filtered to Solana: launchpad launches, graduations to a DEX and tokens launched straight on a DEX
 - **Self-checking cards:** 40 seconds after launch and every 90 seconds for 15 minutes: liquidity, volume, buyers and sellers, mint and freeze authority, honeypot flag
 - **Rug signs:** a card turns red when liquidity removals reach half of what the pool held
+- **Logos from the first second:** CoinGecko's logo when there is one; for tokens minutes old, the image is read from the token's own onchain metadata (Metaplex or Token-2022) through Solana RPC
+- **One click to the read:** every card opens the token's Compass read, a full check or a Jupiter swap
 - **Counters:** launches, graduations and pulled pools since you opened the page, each token counted once
 - **Safe by design:** the socket runs on the server so the key never reaches the browser; if it can't connect, the page polls the newest pools every 10 seconds and says which mode it's in
 

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Compass Everywhere, the browser extension | Talons Compass",
-  description: "See the Compass read, safety check and smart money on any Solana token where you already see it: X, DexScreener, Birdeye, Solscan, GeckoTerminal and Telegram Web.",
+  description: "See the Compass read, safety check and smart money on any Solana token where you already see it: X, Telegram Web, Discord, Reddit, DexScreener, GeckoTerminal, CoinGecko, Birdeye and Solscan.",
 };
 
 const SITES = ["X (Twitter)", "DexScreener", "Birdeye", "Solscan", "GeckoTerminal", "CoinGecko", "Telegram Web", "Discord", "Reddit"];

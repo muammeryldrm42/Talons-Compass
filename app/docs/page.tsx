@@ -319,6 +319,13 @@ export default function DocsPage() {
             info (mint and freeze authority, honeypot flag) and the pool&apos;s liquidity removals over $100. Liquidity counts as pulled when removals add
             up to half or more of what the pool held. Counters count each token once since the page was opened.
           </p>
+          <p>
+            Logos come from <code>/api/launches/logo</code>, which takes a mint and nothing else. It returns CoinGecko&apos;s logo when the token has
+            one. A token minutes old has none yet, so the route reads the token&apos;s own metadata from Solana RPC (the Metaplex metadata account,
+            or the metadata extension of a Token-2022 mint, which new Pump.fun tokens use), follows its URI to the image, and serves it if it is a
+            PNG, JPEG, WebP, GIF or AVIF under 600 KB. Only public https hosts are fetched, IPFS files are asked from a second and third gateway when
+            the first is busy, and a token without a logo shows its first letter. Every card links to the token&apos;s Compass read.
+          </p>
         </section>
 
         <section id="flip">

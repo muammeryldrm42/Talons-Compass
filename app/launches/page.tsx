@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { TokenLogo } from "@/components/TokenLogo";
 
 interface Ev { type: "launchpad_new" | "launchpad_graduated" | "dex_new"; mint: string; name: string | null; symbol: string | null; pool: string | null; fromPool: string | null; dex: string | null; t: number }
 interface Check {
@@ -143,6 +144,7 @@ export default function LaunchesPage() {
             return (
               <li key={c.mint} className={`la-card la-${k?.verdict || "new"}`}>
                 <div className="la-top">
+                  <TokenLogo src={`/api/launches/logo?mint=${c.mint}`} symbol={c.symbol || "?"} size={36} />
                   <div className="la-id">
                     <b className="la-sym">{c.symbol || "Unnamed"}</b>
                     <span className="faint la-name">{c.name && c.name !== c.symbol ? c.name : c.mint.slice(0, 6) + "..." + c.mint.slice(-4)}</span>
@@ -179,6 +181,7 @@ export default function LaunchesPage() {
                 )}
 
                 <div className="la-actions">
+                  <Link className="btn btn-ink" href={`/token/${c.mint}`}>Compass read</Link>
                   <Link className="btn" href={`/check?q=${c.mint}`}>Check before buying</Link>
                   <a className="btn" href={`https://jup.ag/swap/SOL-${c.mint}`} target="_blank" rel="noopener noreferrer">Jupiter</a>
                 </div>

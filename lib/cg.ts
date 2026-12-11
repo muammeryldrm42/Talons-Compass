@@ -50,7 +50,8 @@ export async function cg<T = any>(path: string, revalidate = 60): Promise<T> {
     headers: { "x-cg-pro-api-key": key, accept: "application/json" },
     next: { revalidate },
   });
-  let res = await get();
+  // A connection CoinGecko closes midway ("other side closed") is retried once before it counts as a failure
+  let res = await get().catch(() => new Promise((r) => setTimeout(r, 300)).then(get));
   // A burst of visitors can hit the per-minute rate limit: wait briefly and ask once more
   for (let i = 0; i < RETRIES_429 && res.status === 429; i++) {
     await res.body?.cancel().catch(() => {});
@@ -79,7 +80,8 @@ export async function cgMemo<T = any>(path: string, ttlMs: number): Promise<T> {
     headers: { "x-cg-pro-api-key": key, accept: "application/json" },
     cache: "no-store",
   });
-  let res = await get();
+  // A connection CoinGecko closes midway ("other side closed") is retried once before it counts as a failure
+  let res = await get().catch(() => new Promise((r) => setTimeout(r, 300)).then(get));
   for (let i = 0; i < RETRIES_429 && res.status === 429; i++) {
     await res.body?.cancel().catch(() => {});
     await new Promise((r) => setTimeout(r, retryWait(res, i)));

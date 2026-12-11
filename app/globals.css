@@ -990,6 +990,8 @@ a.br-chip:hover { border-color: var(--ink-3); }
 .la-clean { border-left-color: var(--buy); }
 .la-danger { border-left-color: var(--sell); }
 .la-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.la-top > .tlogo { flex: none; align-self: center; }
+.la-top > .la-id { flex: 1; }
 .la-id { display: grid; min-width: 0; }
 .la-sym { font-family: var(--font-display); font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .la-name { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1000,7 +1002,7 @@ a.br-chip:hover { border-color: var(--ink-3); }
 .la-wait { font-size: 13px; margin: 0; }
 .la-stats { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink-2); }
 .la-stats b { color: var(--ink); }
-.la-actions { display: flex; gap: 6px; margin-top: auto; }
+.la-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 .la-actions .btn { padding: 5px 10px; font-size: 13px; }
 
 /* Futures */

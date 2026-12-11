@@ -5,6 +5,7 @@
 import bt from "@/data/backtest.json";
 import { TOOLS, LISTS } from "@/lib/mcpTools";
 import { readSummary } from "@/lib/summary";
+import { isStable } from "@/lib/cg";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -36,6 +37,12 @@ async function api(origin: string, path: string) {
 const norm = (x: string) => x.replace(/^\$/, "").trim().toLowerCase();
 
 // Symbol, name or mint -> the token's deepest Solana pool
+// A Buy or Sell read on a stablecoin means nothing: the read tools say so instead of reading it
+function notStable<T extends { symbol: string; mint: string }>(t: T): T {
+  if (isStable(t.symbol, t.mint)) throw new ToolError(`${t.symbol} is a stablecoin pegged to a fixed price, so Compass doesn't read it. Ask about a token that trades freely.`);
+  return t;
+}
+
 async function resolveToken(origin: string, input: string) {
   const q = (input || "").trim();
   if (!q) throw new ToolError("Give a token symbol, name or mint address.");
@@ -107,7 +114,7 @@ async function readTokens(origin: string, tokens: any[]) {
 async function callTool(name: string, args: any, origin: string): Promise<any> {
   switch (name) {
     case "get_token_read": {
-      const t = await resolveToken(origin, args.token);
+      const t = notStable(await resolveToken(origin, args.token));
       const d = await api(origin, `/api/direction?pool=${t.address}&mint=${t.mint}`);
       return { token: tokenInfo(t, origin), ...summarizeRead(d), note: "A market read from historical price patterns, not financial advice." };
     }
@@ -162,7 +169,7 @@ async function callTool(name: string, args: any, origin: string): Promise<any> {
 
     case "get_signal_history": {
       const tf = ["15m", "1h", "4h", "1d"].includes(args.timeframe) ? args.timeframe : "4h";
-      const t = await resolveToken(origin, args.token);
+      const t = notStable(await resolveToken(origin, args.token));
       const d = await api(origin, `/api/signals?pool=${t.address}&mint=${t.mint}&tf=${tf}`);
       return {
         token: { symbol: t.symbol, mint: t.mint }, timeframe: tf, candlesRead: d.bars,
@@ -291,7 +298,7 @@ async function callTool(name: string, args: any, origin: string): Promise<any> {
     }
 
     case "get_flip_prices": {
-      const t = await resolveToken(origin, args.token);
+      const t = notStable(await resolveToken(origin, args.token));
       const d = await api(origin, `/api/flip?pool=${t.address}&mint=${t.mint}`);
       const lv = (f: any) => (f ? { price: f.price, changePct: r2(f.pct), readBecomes: CALL(f.to) } : null);
       const row = (r: any) => (r.ok
