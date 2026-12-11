@@ -78,7 +78,7 @@ export async function freshTokens() {
   const scanned = raw.length;
 
   // A new pool for an old coin is not a new token: coins CoinGecko already lists are left out
-  const rows = dedupe(raw, imgs).filter((t) => t.mint && t.mint !== WSOL_MINT && !isStable(t.symbol));
+  const rows = dedupe(raw, imgs).filter((t) => t.mint && t.mint !== WSOL_MINT && !isStable(t.symbol, t.mint));
   const listed = await pool(rows, (t) => coinIdForMint(t.mint).catch(() => null));
   // Several new tokens under one name are a token farm's copies: each gets the copycat flag
   const fresh = markCopycats(rows.filter((_, i) => !listed[i])).slice(0, CANDIDATES);

@@ -26,7 +26,7 @@ export async function categorySolanaPools(id: string): Promise<{ rows: PoolRow[]
     const a = p.attributes || {};
     if (!a.volume_usd && a.h24_volume_usd !== undefined) a.volume_usd = { h24: a.h24_volume_usd };
   }
-  const rows = dedupe(sol, tokenImages(j)).filter((r) => !r.risks.length && !isStable(r.symbol));
+  const rows = dedupe(sol, tokenImages(j)).filter((r) => !r.risks.length && !isStable(r.symbol, r.mint));
   return { rows, totalVolume };
 }
 

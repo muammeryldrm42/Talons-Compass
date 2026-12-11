@@ -15,7 +15,7 @@ export async function athList() {
   const tokens = (markets || [])
     .map((c) => ({ c, meta: byId.get(c.id) }))
     // Solana-native only: coins bridged in from other chains have their real history elsewhere
-    .filter(({ c, meta }) => meta?.mint && meta.solanaOnly && !isStable(String(c.symbol || "")) && !isWrapper(String(c.symbol || "")) && (num(c.market_cap) ?? 0) >= MIN_MCAP && (num(c.ath) ?? 0) > 0)
+    .filter(({ c, meta }) => meta?.mint && meta.solanaOnly && !isStable(String(c.symbol || ""), meta.mint) && !isWrapper(String(c.symbol || "")) && (num(c.market_cap) ?? 0) >= MIN_MCAP && (num(c.ath) ?? 0) > 0)
     .slice(0, LIMIT)
     .map(({ c, meta }) => {
       const price = num(c.current_price) ?? 0, ath = num(c.ath) ?? 0;

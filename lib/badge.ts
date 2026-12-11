@@ -41,7 +41,7 @@ export async function badge(q: string, origin: string) {
   const pool = isAddr ? await fromAddress(q) : await fromSymbol(q);
   if (!pool || !pool.mint) return { found: false as const, q };
   const symbol = pool.mint === WSOL_MINT ? "SOL" : pool.symbol;
-  if (isStable(symbol)) return { found: false as const, q, reason: "stablecoin" };
+  if (isStable(symbol, pool.mint)) return { found: false as const, q, reason: "stablecoin" };
   let read: any = null, summary = "";
   try {
     const r = await readPool(pool.address, pool.mint);

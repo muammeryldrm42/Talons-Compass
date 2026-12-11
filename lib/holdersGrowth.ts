@@ -31,7 +31,7 @@ async function pool<T, R>(items: T[], fn: (x: T) => Promise<R>): Promise<R[]> {
 export async function holderGrowthList() {
   const [tr, top] = await Promise.all([trendingTokens(40).catch(() => ({ tokens: [] as any[] })), topVolumeTokens(40).catch(() => [] as any[])]);
   const seen = new Set<string>();
-  const tokens = [...tr.tokens, ...top].filter((t) => t?.mint && ADDR.test(t.mint) && t.mint !== WSOL_MINT && !isStable(t.symbol) && !seen.has(t.mint) && seen.add(t.mint)).slice(0, 60);
+  const tokens = [...tr.tokens, ...top].filter((t) => t?.mint && ADDR.test(t.mint) && t.mint !== WSOL_MINT && !isStable(t.symbol, t.mint) && !seen.has(t.mint) && seen.add(t.mint)).slice(0, 60);
   const growth = await pool(tokens, (t) => holderGrowth(t.mint).catch(() => null));
   const rows = tokens.map((t, i) => ({ mint: t.mint, symbol: t.symbol, name: t.name, image: t.image || null, price: t.priceUsd, change24h: t.change24h, liquidity: t.liquidity, g: growth[i] }))
     .filter((r) => r.g)

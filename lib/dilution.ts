@@ -26,7 +26,7 @@ export async function dilutionList() {
     cg<any[]>(`/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=150&page=1`, 1800),
   ]);
   const tokens = (markets || [])
-    .filter((c) => { const m = byId.get(c.id); return m?.mint && m.solanaOnly && !isStable(String(c.symbol || "")) && !isWrapper(String(c.symbol || "")); })
+    .filter((c) => { const m = byId.get(c.id); return m?.mint && m.solanaOnly && !isStable(String(c.symbol || ""), m.mint) && !isWrapper(String(c.symbol || "")); })
     .map((c) => ({ id: String(c.id), symbol: String(c.symbol || "").toUpperCase(), name: String(c.name || ""), image: typeof c.image === "string" ? c.image : null, mint: byId.get(c.id)!.mint!, price: num(c.current_price), ...shape(c) }))
     // A zero market cap or circulating supply means CoinGecko hasn't verified it, not that nothing circulates
     .filter((t) => (t.marketCap ?? 0) >= MIN_MCAP && (t.circulating ?? 0) > 0 && (t.circulatingPct !== null || t.fdvRatio !== null));

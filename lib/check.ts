@@ -24,7 +24,7 @@ export async function checkToken(q: string, amount: number, origin: string) {
   if (!pool || !pool.mint) return { found: false as const, q };
   const mint = pool.mint;
   const symbol = mint === WSOL_MINT ? "SOL" : pool.symbol;
-  if (isStable(symbol)) return { found: false as const, q, reason: "stablecoin" };
+  if (isStable(symbol, mint)) return { found: false as const, q, reason: "stablecoin" };
 
   const [info, holders, smart, read, candles, coinId] = await Promise.all([
     cg<any>(`/onchain/networks/solana/tokens/${mint}/info`, 600).catch(() => null),

@@ -11,7 +11,7 @@ export async function mostSearched() {
   const mints = await Promise.all(all.map((c) => solanaMint(String(c.id), index).catch(() => null)));
   const tokens = all
     .map((c, i) => ({ c, i, mint: mints[i] }))
-    .filter(({ c, mint }) => mint && !isStable(String(c.symbol || "")))
+    .filter(({ c, mint }) => mint && !isStable(String(c.symbol || ""), mint))
     .map(({ c, i, mint }) => {
       const d = c.data || {};
       return {

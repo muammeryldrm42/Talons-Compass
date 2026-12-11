@@ -39,7 +39,7 @@ export async function solanaFutures() {
   ]);
   // Solana-native coins only, plus SOL itself
   const ids = ["solana", ...(markets || [])
-    .filter((c) => { const m = byId.get(c.id); return m?.mint && m.solanaOnly && !isStable(String(c.symbol || "")) && !isWrapper(String(c.symbol || "")); })
+    .filter((c) => { const m = byId.get(c.id); return m?.mint && m.solanaOnly && !isStable(String(c.symbol || ""), m.mint) && !isWrapper(String(c.symbol || "")); })
     .map((c) => String(c.id))].slice(0, 250);
   const raw = await cg<any[]>(`/derivatives/underlyings?coin_ids=${ids.join(",")}&underlying_type=coin&order=open_interest_desc&per_page=250`, 300);
   const list = rows(Array.isArray(raw) ? raw : [], (id) => (id === "solana" ? "So11111111111111111111111111111111111111112" : byId.get(id)?.mint || null));

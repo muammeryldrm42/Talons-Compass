@@ -53,7 +53,7 @@ async function mfPage(dexes: readonly string[], extra: Record<string, string>, r
   const included = parts.flatMap((p) => p?.included || []);
   return { data, included };
 }
-const rowsOf = (j: any): PoolRow[] => { const imgs = tokenImages(j); return ((j?.data || []) as any[]).map((p) => toPoolRow(p, imgs)).filter((r): r is PoolRow => !!r && !!r.mint && !isStable(r.symbol)); };
+const rowsOf = (j: any): PoolRow[] => { const imgs = tokenImages(j); return ((j?.data || []) as any[]).map((p) => toPoolRow(p, imgs)).filter((r): r is PoolRow => !!r && !!r.mint && !isStable(r.symbol, r.mint)); };
 
 const FEED_MIN = 20; // fewer rows than this and the feed can't measure a pace
 

@@ -39,7 +39,7 @@ export async function insiderList() {
     coinIndex(),
     cg<any[]>(`/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=80&page=1`, 3600).then((l) => (Array.isArray(l) ? l.slice(0, 80) : [])),
   ]);
-  const coins = (markets || []).filter((c) => { const m = byId.get(c.id); return m?.mint && m.solanaOnly && !isStable(String(c.symbol || "")) && !isWrapper(String(c.symbol || "")); });
+  const coins = (markets || []).filter((c) => { const m = byId.get(c.id); return m?.mint && m.solanaOnly && !isStable(String(c.symbol || ""), m.mint) && !isWrapper(String(c.symbol || "")); });
   const found = await Promise.all(coins.map(async (c) => {
     const b = await breakdown(c.id);
     if (!b) return null;

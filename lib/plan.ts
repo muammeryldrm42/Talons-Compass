@@ -25,7 +25,7 @@ export async function planTrade(q: string, opts: { entry: number | null; bank: n
   if (!pool || !pool.mint) return { found: false as const, q };
   const mint = pool.mint;
   const symbol = mint === WSOL_MINT ? "SOL" : pool.symbol;
-  if (isStable(symbol)) return { found: false as const, q, reason: "stablecoin" };
+  if (isStable(symbol, mint)) return { found: false as const, q, reason: "stablecoin" };
 
   const [c1, c4, read] = await Promise.all([candles(pool.address, mint, "hour"), candles(pool.address, mint, "hour4"), readPool(pool.address, mint).catch(() => null)]);
   const price = pool.priceUsd;

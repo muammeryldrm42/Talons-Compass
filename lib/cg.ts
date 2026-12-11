@@ -124,7 +124,27 @@ const RISK_MAX_DAY_GAIN_PCT = 50_000;         // 500x in a day: a staged price, 
 const RISK_FAKE_LIQ_MIN = 250_000;           // only judge the liquidity to value ratio on sizable pools
 const RISK_FAKE_LIQ_SHARE = 0.8;             // a pool worth 80%+ of the whole token holds nearly all its supply
 const RISK_FAKE_LIQ_DAYS = 30;               // old pools of minted on demand assets (stock tokens) can hold most supply
-const STABLES = new Set(["usdc", "usdt", "usdg", "pyusd", "usd1", "usds", "usde", "fdusd", "dai", "usdh", "uxd", "eurc", "eurcv", "usdy", "ausd", "paxg", "xaut"]);
+// Stablecoins, pegged assets and gold tokens: a Buy or Sell read on them means nothing.
+// The list covers every stablecoin DefiLlama tracks on Solana with $1M or more circulating (Dec 2026).
+const STABLES = new Set([
+  "usdc", "usdt", "usdg", "pyusd", "usd1", "usds", "usde", "fdusd", "dai", "usdh", "uxd", "eurc", "eurcv", "usdy", "ausd", "paxg", "xaut",
+  "usdgo", "sofid", "ousd", "usx", "cash", "squsd", "usd.infra", "jupusd", "cfusd", "usdb", "usdtb", "usdpt", "usdk", "moveusd", "sbc",
+  "hyusd", "usdv", "lavausd", "usdu", "apxusd", "eusd", "usdky", "pusd", "europ", "usdcv", "usdp", "usd+", "vchf",
+]);
+// Stablecoins whose ticker is also a common word (M, XO, YU) are matched by mint only, so a meme coin of that name still gets read
+const STABLE_MINTS = new Set([
+  "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH", "72puLt71H93Z9CzHuBRTwFpL4TG3WZUhnoCC7p8gxigu", "APhcqtzE73es3KAGiVksZFMLGwJDiAey5qZKUrQHEHfS",
+  "ousd2mJsPEckLHcSCDxyKD7NDGARZcfLbDZkKiatYHB", "6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG", "dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL",
+  "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD", "8yXrtJ54jZtE84xEBzTESKuegjcAkAuDrdAhRd8i8n3T", "xoUSDq85Rjsb6SbUwJyreFgeWQvxdkT7R3c3g7s6p5Y",
+  "HVWf8JmLoHs99Lw8Psf3fyqAtA4crWxCPkrmSdNjhNH3", "DBAzBUXaLj1qANCseUPZz4sp9F8d2sc78C4vKjhbTGMA", "5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E",
+  "USDvUSpnhCr9yBgj3UyVrD239HRUv4RsHwH2FxsWuMk", "9zNQRsGLjNKwCUU5Gq5LR8beUCPzQMVMqKAi3SSZh54u", "9ckR7pPPvyPadACDTzLwK2ZAEeUJ3qGSnzPs8bVaHrSy",
+  "HAYQtfJEQ9DbDbaHEhxfGsWbSZ3ywthdsVB3PuB72DYe", "YUYAiJo8KVbnc6Fb6h3MnH2VGND4uGWDH4iLnw7DLEu", "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+  "HQMYCZTDq9g3oZejDRUeQsFtLKgyfvBpD3yHaTnain3L", "euro5sNHrZC2wu2RoLvy6xxoVMc3Qnd1vjxoWf4MftA", "DghpMkatCiUsofbTmid3M3kAbDTPqDwKiYHnudXeGG52",
+  "HVbpJAQGNpkgBaYBZQBR1t7yFdvaYVp2vCQQfKKEN4tM", "usdsfJbX78ktZUnoRC7dwvvQz7xH3WdkpGne76gdUia", "mzeroXDoBpRVhnEXBra27qzAMdxgpWVY3DzQW7xMVJp",
+  "AhhdRu5YZdjVkKR3wbnUDaymVQL2ucjMQ63sZ3LFHsch", "USDH1SM1ojwWUga67PGrgFWUHibbjqMvuMaDkRJTgkX", "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+  "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB", "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo", "DEkqHyPN7GMRJ5cArtQFAWefqbZb33Hyf6s5iCwjEonT",
+  "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+]);
 
 export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: number; sellers24: number; change24h?: number; createdAt?: string | null; fdv?: number | null }): string[] {
   const flags: string[] = [];
@@ -153,7 +173,8 @@ export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: n
   return flags;
 }
 
-export const isStable = (symbol: string) => STABLES.has(symbol.replace(/^\$/, "").toLowerCase());
+export const isStable = (symbol: string, mint?: string | null) =>
+  (!!mint && STABLE_MINTS.has(mint)) || STABLES.has(String(symbol || "").replace(/^\$/, "").toLowerCase());
 
 // Token logos from a response fetched with include=base_token: mint -> image URL
 export function tokenImages(j: any): Map<string, string> {

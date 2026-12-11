@@ -22,7 +22,7 @@ export async function GET(req: Request) {
   try {
     const j = await cg<any>(`/onchain/pools/megafilter?${toMegafilter(f, page)}`, 120);
     // A Buy or Sell read on a stablecoin means nothing, so stablecoin pools are left out like on every other list
-    const tokens = dedupe(j?.data || [], tokenImages(j)).filter((t) => !isStable(t.symbol));
+    const tokens = dedupe(j?.data || [], tokenImages(j)).filter((t) => !isStable(t.symbol, t.mint));
     // Copycats: this week's tokens that share a name with another mint in the same results
     markCopycats(tokens);
     const reads: Record<string, PoolRead | { error: string }> = {};

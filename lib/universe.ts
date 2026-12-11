@@ -27,7 +27,7 @@ export async function trendingTokens(limit: number): Promise<{ tokens: PoolRow[]
   const imgs = new Map<string, string>();
   for (const p of pages) tokenImages(p).forEach((v, k) => imgs.set(k, v));
   const all = dedupe(pages.flatMap((p) => p?.data || []), imgs);
-  const rows = all.filter((r) => !r.risks.length && !isStable(r.symbol));
+  const rows = all.filter((r) => !r.risks.length && !isStable(r.symbol, r.mint));
   return { tokens: rows.slice(0, limit), filtered: all.length - rows.length };
 }
 
@@ -50,7 +50,7 @@ export async function categoryTokens(category: string, limit: number): Promise<P
     600
   );
   const sol = await solanaMints();
-  const candidates = (markets || []).filter((c) => sol.has(c.id) && !isStable(String(c.symbol || "")) && !isWrapper(String(c.symbol || "")));
+  const candidates = (markets || []).filter((c) => sol.has(c.id) && !isStable(String(c.symbol || ""), sol.get(c.id)) && !isWrapper(String(c.symbol || "")));
   const out: PoolRow[] = [];
   const seen = new Set<string>();
   for (let i = 0; i < candidates.length && i < 40 && out.length < limit; i += 10) {
@@ -131,7 +131,7 @@ export async function topVolumeTokens(limit: number): Promise<PoolRow[]> {
     const a = c?.platforms?.solana;
     if (a && typeof a === "string") solAddr.set(c.id, a);
   }
-  const candidates = (markets || []).filter((c) => solAddr.has(c.id) && !isStable(String(c.symbol || "")));
+  const candidates = (markets || []).filter((c) => solAddr.has(c.id) && !isStable(String(c.symbol || ""), solAddr.get(c.id)));
   const out: PoolRow[] = [];
   const seen = new Set<string>();
   for (let i = 0; i < candidates.length && out.length < limit; i += 10) {
