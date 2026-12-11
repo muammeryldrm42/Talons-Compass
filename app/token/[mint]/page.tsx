@@ -40,7 +40,9 @@ export default function TokenPage({ params }: { params: { mint: string } }) {
     setMetaState("loading"); setToken(null); setRead(null); setReadState("loading");
     (async () => {
       try {
-        const r = await fetch(`/api/universe?mint=${mint}`);
+        // Live launches passes the pool it got from the launch stream: a brand-new token may not have its pools listed yet
+        const known = new URLSearchParams(window.location.search).get("pool");
+        const r = await fetch(`/api/universe?mint=${mint}${known && ADDR.test(known) ? `&pool=${known}` : ""}`);
         const d = await r.json();
         if (!alive) return;
         // CoinGecko answers 404 for an address with no token: that is "no pool", not a load failure

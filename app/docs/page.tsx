@@ -323,8 +323,11 @@ export default function DocsPage() {
             Logos come from <code>/api/launches/logo</code>, which takes a mint and nothing else. It returns CoinGecko&apos;s logo when the token has
             one. A token minutes old has none yet, so the route reads the token&apos;s own metadata from Solana RPC (the Metaplex metadata account,
             or the metadata extension of a Token-2022 mint, which new Pump.fun tokens use), follows its URI to the image, and serves it if it is a
-            PNG, JPEG, WebP, GIF or AVIF under 600 KB. Only public https hosts are fetched, IPFS files are asked from a second and third gateway when
-            the first is busy, and a token without a logo shows its first letter. Every card links to the token&apos;s Compass read.
+            PNG, JPEG, WebP, GIF or AVIF under 600 KB. Only public https hosts are fetched, IPFS files
+            are asked from several gateways at once (the first good answer wins, since a fresh upload is often slow on one), and a token
+            without a logo shows its first letter. Every card links to the token&apos;s Compass read and passes along the pool from the stream:
+            CoinGecko lists a token&apos;s pools a little after launch, so until then the token page reads that pool directly (after checking the
+            token is its base token). A token minutes old has too few candles for the strategies; its page says so until it has enough.
           </p>
         </section>
 

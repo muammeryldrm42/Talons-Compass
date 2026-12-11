@@ -181,7 +181,7 @@ export default function LaunchesPage() {
                 )}
 
                 <div className="la-actions">
-                  <Link className="btn btn-ink" href={`/token/${c.mint}`}>Compass read</Link>
+                  <Link className="btn btn-ink" href={`/token/${c.mint}${(k?.pool || c.pool) ? `?pool=${k?.pool || c.pool}` : ""}`}>Compass read</Link>
                   <Link className="btn" href={`/check?q=${c.mint}`}>Check before buying</Link>
                   <a className="btn" href={`https://jup.ag/swap/SOL-${c.mint}`} target="_blank" rel="noopener noreferrer">Jupiter</a>
                 </div>

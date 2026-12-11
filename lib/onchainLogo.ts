@@ -115,8 +115,10 @@ async function readCapped(r: Response, max: number): Promise<Uint8Array | null> 
   return out;
 }
 
-// IPFS gateways rate limit busy callers: a file on one gateway is asked from the others too
-const GATEWAYS = ["ipfs.io", "dweb.link", "gateway.pinata.cloud"];
+// Fresh IPFS files are slow or missing on some gateways (ipfs.io often times out on a new upload),
+// so the file is asked from several gateways at once and the first good answer wins
+const GATEWAYS = ["4everland.io", "gateway.pinata.cloud", "dweb.link", "ipfs.io"];
+const RACE_MS = 8000;
 function candidates(u: URL): URL[] {
   const m = u.pathname.match(/^\/ipfs\/(.+)$/) || (u.hostname.match(/^([a-z0-9]{40,})\.ipfs\./i) ? [null, u.hostname.split(".")[0] + u.pathname.replace(/^\/$/, "")] : null);
   if (!m) return [u];
@@ -126,18 +128,25 @@ function candidates(u: URL): URL[] {
 }
 
 async function getAny(u: URL, max: number): Promise<{ type: string; body: Uint8Array } | null> {
-  for (const c of candidates(u)) {
-    const r = await getPublic(c, max).catch(() => null);
-    if (r) return r;
+  const list = candidates(u);
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), RACE_MS);
+  try {
+    return await Promise.any(list.map((c) => getPublic(c, max, stop.signal).then((r) => r || Promise.reject(new Error("no answer")))));
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+    stop.abort();
   }
-  return null;
 }
 
 // Redirects are followed by hand so every hop passes the same host check
-async function getPublic(u: URL, max: number): Promise<{ type: string; body: Uint8Array } | null> {
+async function getPublic(u: URL, max: number, stop?: AbortSignal): Promise<{ type: string; body: Uint8Array } | null> {
   let url: URL | null = u;
   for (let hop = 0; hop < 3 && url; hop++) {
-    const r: Response = await fetch(url.toString(), { redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
+    const signal = stop ?? AbortSignal.timeout(TIMEOUT_MS); // the race timer aborts "stop" after RACE_MS
+    const r: Response = await fetch(url.toString(), { redirect: "manual", signal, cache: "no-store" });
     if (r.status >= 300 && r.status < 400) { url = publicUrl(new URL(r.headers.get("location") || "", url).toString()); continue; }
     if (!r.ok) return null;
     const body = await readCapped(r, max);

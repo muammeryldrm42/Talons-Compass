@@ -244,8 +244,18 @@ export function markCopycats<T extends { symbol: string; mint: string; createdAt
 }
 
 // Picks the deepest pool for a token mint on Solana.
-export async function topPoolForMint(mint: string): Promise<PoolRow | null> {
-  const j = await cg<any>(`/onchain/networks/solana/tokens/${mint}/pools?include=base_token&page=1`, 3600);
+export async function topPoolForMint(mint: string, knownPool?: string | null): Promise<PoolRow | null> {
+  let j = await cg<any>(`/onchain/networks/solana/tokens/${mint}/pools?include=base_token&page=1`, 3600);
+  // A token minutes old often has no pools listed yet. That empty answer must not stay cached for an hour,
+  // so it is asked again through an address cached for 30 seconds
+  if (!(j?.data || []).length) j = await cg<any>(`/onchain/networks/solana/tokens/${mint}/pools?page=1`, 30).catch(() => j);
+  // Still nothing: a pool the caller already knows (Live launches gets it from the launch stream) is read directly,
+  // and used only if this token is really its base token
+  if (!(j?.data || []).length && knownPool && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(knownPool)) {
+    const one = await cg<any>(`/onchain/networks/solana/pools/${knownPool}?include=base_token`, 30).catch(() => null);
+    const row = one?.data ? toPoolRow(one.data, tokenImages(one)) : null;
+    if (row && row.mint === mint) return row;
+  }
   const imgs = tokenImages(j);
   const rows = ((j?.data || []) as any[]).map((p) => toPoolRow(p, imgs)).filter(Boolean) as PoolRow[];
   // Keep pools where this token is the base, so OHLCV is quoted in this token.

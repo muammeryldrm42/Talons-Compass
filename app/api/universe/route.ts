@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   try {
     if (mint) {
       if (!ADDR.test(mint)) return Response.json({ error: "Invalid mint" }, { status: 400 });
-      const p = await topPoolForMint(mint);
+      const p = await topPoolForMint(mint, u.searchParams.get("pool"));
       return Response.json({ tokens: p ? [p] : [] });
     }
 
