@@ -113,7 +113,9 @@ async function callTool(name: string, args: any, origin: string): Promise<any> {
     }
 
     case "scan_market": {
-      const list = LISTS.includes(args.list) ? args.list : "trending";
+      // An unknown list name is an error, not a silent switch to another list
+      if (args.list !== undefined && !LISTS.includes(args.list)) throw new ToolError(`Unknown list "${args.list}". Use one of: ${LISTS.join(", ")}.`);
+      const list = args.list ?? "trending";
       const dirWanted = ["buy", "sell"].includes(args.direction) ? args.direction : "any";
       const limit = Math.max(1, Math.min(15, Number(args.limit) || 10));
       const d = await api(origin, `/api/universe?list=${list}&limit=${limit}`);
@@ -179,7 +181,9 @@ async function callTool(name: string, args: any, origin: string): Promise<any> {
     }
 
     case "list_tokens": {
-      const list = LISTS.includes(args.list) ? args.list : "trending";
+      // An unknown list name is an error, not a silent switch to another list
+      if (args.list !== undefined && !LISTS.includes(args.list)) throw new ToolError(`Unknown list "${args.list}". Use one of: ${LISTS.join(", ")}.`);
+      const list = args.list ?? "trending";
       const limit = Math.max(1, Math.min(30, Number(args.limit) || 20));
       const d = await api(origin, `/api/universe?list=${list}&limit=${limit}`);
       return { list, tokens: (d.tokens || []).map((t: any) => tokenInfo(t, origin)) };

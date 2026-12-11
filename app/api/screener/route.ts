@@ -1,4 +1,4 @@
-import { cg, errorJson, tokenImages, markCopycats } from "@/lib/cg";
+import { cg, errorJson, tokenImages, markCopycats, isStable } from "@/lib/cg";
 import { dedupe } from "@/lib/universe";
 import { readPool, PoolRead } from "@/lib/read";
 import { toMegafilter, NUM_FIELDS, CHECKS } from "@/lib/screener";
@@ -21,7 +21,8 @@ export async function GET(req: Request) {
 
   try {
     const j = await cg<any>(`/onchain/pools/megafilter?${toMegafilter(f, page)}`, 120);
-    const tokens = dedupe(j?.data || [], tokenImages(j));
+    // A Buy or Sell read on a stablecoin means nothing, so stablecoin pools are left out like on every other list
+    const tokens = dedupe(j?.data || [], tokenImages(j)).filter((t) => !isStable(t.symbol));
     // Copycats: this week's tokens that share a name with another mint in the same results
     markCopycats(tokens);
     const reads: Record<string, PoolRead | { error: string }> = {};

@@ -157,7 +157,7 @@ export default function FreshPage() {
           )}
 
           <p className="faint fr-foot">
-            Scanned {d.scanned} new pools. Left out {d.listedSkipped} coins CoinGecko already lists and {d.olderSkipped} tokens that launched earlier
+            Scanned {d.scanned} new pools. Left out {d.listedSkipped} {d.listedSkipped === 1 ? "coin" : "coins"} CoinGecko already lists and {d.olderSkipped} {d.olderSkipped === 1 ? "token" : "tokens"} that launched earlier
             and only opened a new pool. Passing every check is not a guarantee: a team can still sell its tokens. Not financial advice.
             Updated {new Date(d.at).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}. Data by CoinGecko API.
           </p>

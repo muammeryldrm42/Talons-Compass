@@ -52,6 +52,12 @@ export async function GET(req: Request) {
     }
     // Search keeps risky pools (the token page warns about them) but drops empty ones
     const rows = dedupe(raw, imgs).filter((r) => r.liquidity >= 1000 || !q);
+    // An exact symbol match comes first ("jup" finds JUP before JupUSD), CoinGecko's order otherwise
+    if (q) {
+      const want = q.replace(/^\$/, "").toLowerCase();
+      const exact = (r: { symbol: string }) => (r.symbol || "").replace(/^\$/, "").toLowerCase() === want;
+      rows.sort((a, b) => Number(exact(b)) - Number(exact(a)));
+    }
     return Response.json({ tokens: rows.slice(0, limit) });
   } catch (e) {
     return errorJson(e);

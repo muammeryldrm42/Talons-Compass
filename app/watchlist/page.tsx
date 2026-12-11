@@ -71,7 +71,8 @@ export default function WatchlistPage() {
   withRead.forEach((w) => { counts[rows[w.mint]!.data!.overall.dir]++; });
   const avg = withRead.length ? withRead.reduce((a, w) => a + rows[w.mint]!.data!.overall.score, 0) / withRead.length : 0;
   const pending = list.filter((w) => !rows[w.mint] || rows[w.mint].status === "loading" || rows[w.mint].status === "queued").length;
-  const lean = avg >= 0.15 ? "leans Buy" : avg <= -0.15 ? "leans Sell" : "is split";
+  // "Split" only when Buy and Sell reads pull against each other; otherwise the middle is a Neutral read
+  const lean = avg >= 0.15 ? "leans Buy" : avg <= -0.15 ? "leans Sell" : counts.bullish && counts.bearish ? "is split" : "reads Neutral";
 
   return (
     <>

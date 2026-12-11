@@ -1,7 +1,7 @@
 import { cg, errorJson, WSOL_MINT, cleanImage } from "@/lib/cg";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const RPC = process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
@@ -15,7 +15,7 @@ const BATCH = 30;          // addresses per CoinGecko tokens/multi call
 // hundreds of megabytes and never fits in one request. Stop early and say so.
 const RPC_TIMEOUT_MS = 12_000;
 const RPC_MAX_BYTES = 30 * 1024 * 1024;
-const PRICE_DEADLINE_MS = 22_000;  // stop asking CoinGecko for prices before the function times out
+const PRICE_DEADLINE_MS = 30_000;  // from the start of the request: the RPC read and pricing together stay well inside the 60s limit
 const PRICE_PARALLEL = 4;
 class WalletTooBig extends Error {}
 
@@ -73,6 +73,7 @@ export interface Holding {
 
 // GET /api/wallet?address=<wallet>
 export async function GET(req: Request) {
+  const requestStart = Date.now();
   const address = (new URL(req.url).searchParams.get("address") || "").trim();
   if (!ADDR.test(address)) return Response.json({ error: "That is not a valid Solana address" }, { status: 400 });
 
@@ -106,7 +107,6 @@ export async function GET(req: Request) {
     // 2. Prices, names and top pools from CoinGecko onchain
     const mints = Array.from(amounts.keys());
     const meta = new Map<string, { symbol: string; name: string; price: number; pool: string | null; image: string | null }>();
-    const started = Date.now();
     const chunks: string[][] = [];
     for (let i = 0; i < mints.length; i += BATCH) chunks.push(mints.slice(i, i + BATCH));
     let notPriced = 0; // mints left unchecked when time ran out
@@ -130,7 +130,7 @@ export async function GET(req: Request) {
       }
     };
     for (let i = 0; i < chunks.length; i += PRICE_PARALLEL) {
-      if (Date.now() - started > PRICE_DEADLINE_MS) {
+      if (Date.now() - requestStart > PRICE_DEADLINE_MS) {
         for (const c of chunks.slice(i)) notPriced += c.length;
         break;
       }

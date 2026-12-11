@@ -392,7 +392,8 @@ export default function DocsPage() {
             Each launchpad is one or more DEX ids on CoinGecko: Pump.fun (pump-fun), LetsBonk (raydium-launchlab and letsbonk-fun, merged), StonkFun
             (stonkfun), Bags.fm (bags-fm), Meteora DBC (meteora-dbc) and Moonshot (moonshot). Launch pace comes from the same feed as Live launches:
             the 100 newest Solana pools across every DEX, counting the ones on each launchpad over the hours the feed covers; a launchpad with fewer than
-            two launches in that window falls back to its own newest pools, and says how long it went without one when even those are old. Today&apos;s volume adds up the 40 busiest pools created in the last 24
+            two launches in that window falls back to its own newest pools, and says how long it went without one when even those are old. If the feed itself doesn&apos;t answer (a failed page is asked once more), no pace is shown at all, because the
+            launchpad lists sorted by creation time lag far behind on busy launchpads; that answer is cached for one minute instead of five. Today&apos;s volume adds up the 40 busiest pools created in the last 24
             hours, without fake-volume, staged or one-sided pools (the best launch of the day comes from the same clean list); it is trading on the launchpad itself, before graduation. For survival, up to 30 tokens
             created just over 24 hours ago are looked up together with their top pools on every DEX; a token is alive if its busiest pool traded $50 or
             more in the last hour. A launchpad with no launch in the last day shows no pace and no survival rate, instead of numbers built from old
@@ -614,7 +615,7 @@ export default function DocsPage() {
             to CoinGecko&apos;s onchain megafilter, 20 pools at a time, and reads every match. The read and the high risk filter then run in the browser,
             so the page says how many pools each one hid. Besides the usual flags, a pool under a week old that fewer than 50 wallets traded for $50K or
             more, a price up 500 times in a day, a new pool whose liquidity is 80% or more of the token&apos;s whole value, and this week&apos;s tokens that share a name with another mint in the same results (copycats) count as
-            high risk. The Momentum preset only takes pools at least 3 days old. When only a maximum price change is set, the minimum is sent as -100%.
+            high risk. Stablecoin pools are left out, since a read on a stablecoin means nothing. The Momentum preset only takes pools at least 3 days old. When only a maximum price change is set, the minimum is sent as -100%.
             Gainers and Losers on the Direction page start from CoinGecko&apos;s top gainers and losers,
             keep the coins that have a Solana mint, and fill the list from the Solana ecosystem category, because only a few of the biggest movers on
             all chains trade on Solana. Coins need $50K of daily volume and a Solana pool with no risk flags.

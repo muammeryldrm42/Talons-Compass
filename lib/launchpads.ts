@@ -22,8 +22,11 @@ const FEED_PAGES = 5;        // newest Solana pools across every DEX, 20 per pag
 // It is current even when the launchpad lists sorted by creation time fall behind.
 type FeedRow = { dex: string; at: number };
 async function newPoolsFeed(): Promise<FeedRow[]> {
-  const pages = await Promise.all(Array.from({ length: FEED_PAGES }, (_, i) =>
-    cg<any>(`/onchain/networks/solana/new_pools?include=dex&page=${i + 1}`, 60).catch(() => null)));
+  // A page that fails once (rate limit under load) is asked again after a short pause
+  const page = (i: number) => cg<any>(`/onchain/networks/solana/new_pools?include=dex&page=${i + 1}`, 60)
+    .catch(() => new Promise((r) => setTimeout(r, 700)).then(() => cg<any>(`/onchain/networks/solana/new_pools?include=dex&page=${i + 1}`, 60)))
+    .catch(() => null);
+  const pages = await Promise.all(Array.from({ length: FEED_PAGES }, (_, i) => page(i)));
   const out: FeedRow[] = [];
   for (const j of pages) for (const p of j?.data || []) {
     const at = Date.parse(p?.attributes?.pool_created_at || "");
@@ -52,6 +55,8 @@ async function mfPage(dexes: readonly string[], extra: Record<string, string>, r
 }
 const rowsOf = (j: any): PoolRow[] => { const imgs = tokenImages(j); return ((j?.data || []) as any[]).map((p) => toPoolRow(p, imgs)).filter((r): r is PoolRow => !!r && !!r.mint && !isStable(r.symbol)); };
 
+const FEED_MIN = 20; // fewer rows than this and the feed can't measure a pace
+
 async function one(lp: (typeof LAUNCHPADS)[number], feed: FeedRow[]) {
   const [newest, today1, today2, older1, older2] = await Promise.all([
     mfPage(lp.dexes, { sort: "pool_created_at_desc", page: "1" }, 0).catch(() => null),
@@ -70,11 +75,15 @@ async function one(lp: (typeof LAUNCHPADS)[number], feed: FeedRow[]) {
   // newest pools on Solana, over the time those pools span.
   const now = Date.now();
   const mine = feed.filter((f) => (lp.dexes as readonly string[]).includes(f.dex)).map((f) => f.at).sort((a, b) => b - a);
-  const feedSpanH = feed.length >= 20 ? (now - Math.min(...feed.map((f) => f.at))) / 3.6e6 : 0;
+  const feedSpanH = feed.length >= FEED_MIN ? (now - Math.min(...feed.map((f) => f.at))) / 3.6e6 : 0;
   let perHour: number | null = null, lastLaunchMin: number | null = null, paceWindowMin: number | null = null;
   if (feedSpanH > 0 && mine.length >= 2) {
     perHour = mine.length / feedSpanH;
     lastLaunchMin = Math.max(0, (now - mine[0]) / 60000);
+  } else if (feed.length < FEED_MIN) {
+    // The newest-pools feed is down: the launchpad lists sorted by creation time lag far behind
+    // on busy launchpads (Pump.fun would show a few an hour instead of hundreds), so no pace is
+    // shown rather than a wrong one
   } else {
     // Then from the launchpad's own list sorted by creation time, unless that list is behind:
     // its newest launch is hours old while today's list already has fresher ones.
@@ -144,5 +153,5 @@ export async function launchpads() {
   if (!list.length) throw new Error("CoinGecko launchpad data is unavailable right now (megafilter needs the Analyst plan)");
   const total = list.reduce((a, l) => a + l.today.volume, 0);
   const out = list.map((l) => ({ ...l, share: total ? (l.today.volume / total) * 100 : 0 })).sort((a, b) => b.today.volume - a.today.volume);
-  return { launchpads: out, totalVolume: total, aliveRule: ALIVE_H1_USD, at: new Date().toISOString() };
+  return { launchpads: out, totalVolume: total, aliveRule: ALIVE_H1_USD, paceLive: feed.length >= FEED_MIN, at: new Date().toISOString() };
 }

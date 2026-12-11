@@ -126,7 +126,8 @@ export default function WalletPage() {
   });
   const score = wSum ? wScore / wSum : 0;
   const pending = holdings.filter((h) => h.pool && (rows[h.mint]?.status === "queued" || rows[h.mint]?.status === "loading")).length;
-  const lean = score >= 0.15 ? "leans Buy" : score <= -0.15 ? "leans Sell" : "is split";
+  // "Split" only when Buy and Sell holdings pull against each other; otherwise the middle is a Neutral read
+  const lean = score >= 0.15 ? "leans Buy" : score <= -0.15 ? "leans Sell" : expo.bullish && expo.bearish ? "is split" : "reads Neutral";
   const pct = (v: number) => (shown ? (v / shown) * 100 : 0);
 
   return (

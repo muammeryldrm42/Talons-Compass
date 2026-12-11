@@ -43,6 +43,8 @@ export default function TokenPage({ params }: { params: { mint: string } }) {
         const r = await fetch(`/api/universe?mint=${mint}`);
         const d = await r.json();
         if (!alive) return;
+        // CoinGecko answers 404 for an address with no token: that is "no pool", not a load failure
+        if (r.status === 404) { setMetaState("none"); return; }
         if (!r.ok) { setMetaState("error"); setMetaErr(d.missingKey ? "The CoinGecko API key is missing on the server." : d.error || "request failed"); return; }
         const t: Token | undefined = d.tokens?.[0];
         if (!t) { setMetaState("none"); return; }

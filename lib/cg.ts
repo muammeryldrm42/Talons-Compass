@@ -35,13 +35,28 @@ export function unescapeDeep<T>(x: T): T {
   return x;
 }
 
+// Rate limit retries: two more tries, honoring Retry-After but never waiting long inside a request
+const RETRIES_429 = 2;
+function retryWait(res: Response, i: number): number {
+  const ra = Number(res.headers.get("retry-after"));
+  const base = Number.isFinite(ra) && ra > 0 ? ra * 1000 : 800 * (i + 1);
+  return Math.min(2500, base) + Math.floor(Math.random() * 300);
+}
+
 export async function cg<T = any>(path: string, revalidate = 60): Promise<T> {
   const key = process.env.COINGECKO_API_KEY;
   if (!key) throw new CgError("COINGECKO_API_KEY is not set", 500);
-  const res = await fetch(`${BASE}${path}`, {
+  const get = () => fetch(`${BASE}${path}`, {
     headers: { "x-cg-pro-api-key": key, accept: "application/json" },
     next: { revalidate },
   });
+  let res = await get();
+  // A burst of visitors can hit the per-minute rate limit: wait briefly and ask once more
+  for (let i = 0; i < RETRIES_429 && res.status === 429; i++) {
+    await res.body?.cancel().catch(() => {});
+    await new Promise((r) => setTimeout(r, retryWait(res, i)));
+    res = await get();
+  }
   if (!res.ok) {
     let msg = `CoinGecko ${res.status}`;
     try {
@@ -60,10 +75,16 @@ export async function cgMemo<T = any>(path: string, ttlMs: number): Promise<T> {
   if (hit && Date.now() - hit.at < ttlMs) return hit.data as T;
   const key = process.env.COINGECKO_API_KEY;
   if (!key) throw new CgError("COINGECKO_API_KEY is not set", 500);
-  const res = await fetch(`${BASE}${path}`, {
+  const get = () => fetch(`${BASE}${path}`, {
     headers: { "x-cg-pro-api-key": key, accept: "application/json" },
     cache: "no-store",
   });
+  let res = await get();
+  for (let i = 0; i < RETRIES_429 && res.status === 429; i++) {
+    await res.body?.cancel().catch(() => {});
+    await new Promise((r) => setTimeout(r, retryWait(res, i)));
+    res = await get();
+  }
   if (!res.ok) throw new CgError(`CoinGecko ${res.status}`, res.status);
   const data = unescapeDeep(await res.json());
   memo.set(path, { at: Date.now(), data });

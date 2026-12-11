@@ -9,7 +9,7 @@ interface Lp {
   today: { counted: number; capped: boolean; volume: number; up: number; best: Tok | null; top: Tok[] };
   life: { sample: number; alive: number | null; graduated: number | null; ageH: number | null; behind?: boolean };
 }
-interface Resp { launchpads: Lp[]; totalVolume: number; aliveRule: number; at: string }
+interface Resp { launchpads: Lp[]; totalVolume: number; aliveRule: number; paceLive?: boolean; at: string }
 
 const usd = (n: number) => (n >= 1e9 ? `$${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(0)}K` : `$${n.toFixed(0)}`);
 const pct = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(Math.abs(n) >= 100 ? 0 : 1)}%`;
@@ -52,6 +52,7 @@ export default function LaunchpadsPage() {
 
       {d && (
         <>
+          {d.paceLive === false && <div className="banner" role="status">Launch pace is not shown for now: CoinGecko&apos;s feed of the newest Solana pools didn&apos;t answer. It is asked again within a minute.</div>}
           <ul className="lp-list">
             {d.launchpads.map((l) => {
               const alivePct = l.life.alive !== null && l.life.sample ? Math.round((l.life.alive / l.life.sample) * 100) : null;

@@ -50,7 +50,8 @@ export async function buildMemes(origin: string) {
   // 1. Launchpads: how many tokens a day, and how few survive
   const m1 = async (): Promise<Meme | null> => {
     const pads = (lp?.launchpads || []) as any[];
-    if (pads.length) {
+    // Without the live feed some launchpads have no pace and the total would be far too low
+    if (pads.length && lp?.paceLive !== false) {
       const perDay = pads.reduce((a, p) => a + (p.perHour || 0), 0) * 24;
       const sample = pads.reduce((a, p) => a + (p.life?.sample || 0), 0);
       const alive = pads.reduce((a, p) => a + (p.life?.alive || 0), 0);
