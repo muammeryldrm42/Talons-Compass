@@ -21,15 +21,51 @@ Around that read it adds what a trader needs before clicking buy: is the token s
 | The browser extension (live on the Chrome Web Store) | [Talons Compass](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci) |
 | The MCP server for AI agents | `https://talons-compass.vercel.app/api/mcp` |
 | The read engine | [`lib/direction.ts`](lib/direction.ts), [`lib/read.ts`](lib/read.ts) |
+| Trading with Jupiter | [`components/TokenSwap.tsx`](components/TokenSwap.tsx) |
+| Solana RPC and onchain reads | [`app/api/wallet/route.ts`](app/api/wallet/route.ts), [`lib/holders.ts`](lib/holders.ts), [`lib/stables.ts`](lib/stables.ts) |
 | The CoinGecko data layer | [`lib/cg.ts`](lib/cg.ts) |
 | Every API route | [`app/api`](app/api) |
 
 ---
 
+## 🟣 Read, check and trade, all on Solana
+
+Compass is not a dashboard you leave to go trade. The whole loop happens onchain on Solana, in one place:
+
+| Step | What happens | Onchain |
+|---|---|---|
+| 🧭 **Read** | 276 strategies vote on the token's own candles | Prices and candles from the token's Solana DEX pools (Raydium, Orca, Meteora, PumpSwap, launchpads) through CoinGecko's onchain API |
+| 🛡️ **Check** | Mint and freeze authority, honeypot flag, real holders, fake volume, smart money | Token accounts and authorities read onchain; pools and program vaults spotted by their off-curve addresses |
+| 🎯 **Plan** | Entry, stop, targets and size from real support and resistance | The exit is checked against the pool's onchain liquidity |
+| 🪐 **Trade** | **Buy or sell with Jupiter right on the token page** | Jupiter routes the swap across Solana DEXes; your own wallet signs it |
+| 🔔 **Watch** | Alerts when a target, the stop, a flip price or a safety flag is hit | Liquidity pulls, authority changes and smart money exits, followed live |
+
+### 🪐 Swap with Jupiter, without leaving the read
+
+Every token page carries **Jupiter's own swap (Jupiter Plugin)** next to the chart, so the moment you see the read you can act on it:
+
+- **One click to Buy or Sell:** the token is already selected; it trades against SOL, and SOL itself against USDC
+- **Best route on Solana:** Jupiter finds the route across Solana's DEXes and sends the trade
+- **Your wallet, your keys:** the trade is signed in your own wallet; Compass never holds funds, never sees a key and takes no fee
+- **Proof onchain:** a finished swap shows a link to the transaction on Solscan
+- **Jupiter everywhere you decide:** "Buy on Jupiter" in Check before buying and the Position planner, "Sell on Jupiter" in Your positions, a Jupiter button on every Live launches card and on the extension's token card on X, and a Jupiter link from the `get_trade_link` MCP tool for AI agents
+
+### ⛓️ What Compass reads onchain
+
+- **Solana DEX candles:** every read, chart, signal arrow and the backtest run on onchain pool candles, not exchange tickers, so long-tail tokens with no CEX listing get the same read as SOL
+- **Launchpads as DEXes:** Pump.fun, LetsBonk, StonkFun, Bags.fm, Meteora DBC and Moonshot pools are read directly, from the first minutes of a token's life
+- **Live launches:** new Solana pools stream in as they open, each checked for 15 minutes; a card turns red when liquidity is pulled
+- **Token safety:** mint and freeze authority and the honeypot flag from onchain token info
+- **Real holders:** liquidity pools and program vaults are left out because their addresses sit off the ed25519 curve; burn addresses and exchange wallets are left out too
+- **Smart money and insiders:** the most profitable traders on a token, and what team, treasury and vesting wallets did with their supply in 30 days, from onchain transfers
+- **Wallets:** connect Phantom, Solflare or Backpack, or paste any address; balances come straight from Solana RPC (`getBalance`, `getTokenAccountsByOwner` for SPL Token and Token-2022, which xStocks use), and connecting never signs anything
+- **Stablecoins:** supply on Solana read with `getTokenSupply`
+- **Tokenized stocks:** xStocks and other SPL stock tokens read on their Solana pools by mint
+
 ## ⚡ Try it in one minute
 
 1. **Home page:** every trending Solana token with its read on 15m, 1h, 4h and 1d.
-2. **Click any token:** chart with past Buy and Sell signals and news, a plain-language summary, the safety panel, smart money, insiders, futures and a Jupiter swap.
+2. **Click any token:** chart with past Buy and Sell signals and news, a plain-language summary, the safety panel, smart money, insiders, futures and a Jupiter swap to buy or sell on the spot.
 3. **Flip prices** on the token page: the exact prices where the read would turn Buy or Sell, drawn on the chart.
 4. **Make a video** on the token page: a 15 second vertical clip of its chart, signals and read, ready for X and TikTok.
 5. **Tools > Live launches:** Solana tokens appear as they launch; a card turns red when someone pulls the liquidity.
@@ -85,7 +121,7 @@ Around that read it adds what a trader needs before clicking buy: is the token s
 - **Safety panel:** GeckoTerminal score, mint and freeze authority, honeypot flag, holders, the 10 largest real wallets, developer holdings, official links
 - **Context lines:** check before buying link, holders and their trend, circulating supply and dilution, insider wallet activity and futures positioning, each shown only when there's real data
 - **Smart money and AI insights:** the most profitable wallets on the token, and CoinGecko's insights, news and guides for it
-- **Trade in place:** Jupiter's own swap next to the chart, signed with your wallet
+- **Trade in place with Jupiter:** Jupiter's own swap next to the chart, Buy and Sell tabs with the token preselected, signed in your wallet, with a Solscan link when it lands
 - **Star it:** one click adds it to your watchlist
 
 ### 🎯 Flip prices: what would change the read
@@ -384,7 +420,8 @@ All calls run on the server; the API key never reaches the browser. "Data by Coi
 - **Tokenized stocks:** SPL tokens, read on their Solana pools by mint
 - **Solana RPC:** wallet balances (`getBalance`, `getTokenAccountsByOwner` for SPL Token and Token-2022) and stablecoin supply (`getTokenSupply`)
 - **Real holders:** pools and program vaults are recognised because their addresses sit off the ed25519 curve
-- **Jupiter:** trades run through the embedded swap with the user's own wallet
+- **Jupiter:** trades run through the embedded Jupiter Plugin swap, routed across Solana DEXes and signed in the user's own wallet; Compass never holds funds and takes no fee
+- **Wallet connect:** Phantom, Solflare and Backpack through their standard `connect()` API, used only to read the address
 
 ---
 
