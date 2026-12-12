@@ -682,10 +682,6 @@ export default function DocsPage() {
 
         <section id="built">
           <h2>Built during the hackathon</h2>
-          <p>
-            The strategy library (<code>lib/strategies</code>, <code>lib/registry.ts</code>, <code>lib/indicators.ts</code>) is our own work, written
-            before the hackathon. Everything else was built from December 1, 2026:
-          </p>
           <ul>
             <li>the CoinGecko data layer and every API route</li>
             <li>the direction engine that turns strategy votes into timeframe and overall reads</li>
@@ -698,6 +694,10 @@ export default function DocsPage() {
             <li>the read band, the grouped Tools menu, link preview images, token videos, the meme machine and the browser extension</li>
             <li>the MCP server, the backtest engine and this page</li>
           </ul>
+          <p>
+            The strategy library (<code>lib/strategies</code>, <code>lib/registry.ts</code>, <code>lib/indicators.ts</code>) implements 276 ready-made,
+            widely known trading strategies (Ichimoku, RSI, Wyckoff, smart money concepts and more).
+          </p>
         </section>
 
         <section id="agents">

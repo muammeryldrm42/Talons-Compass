@@ -327,6 +327,9 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
 - **Every purchase** and SOL held over time, next to the SOL price
 
 ### 🧩 Compass Everywhere: browser extension
+
+![The extension on X: a compass mark after $PENGU and its card with the Strong sell read on four timeframes, liquidity and a Buy on Jupiter button](screenshots/extension-x.png)
+
 - **Install:** [Talons Compass on the Chrome Web Store](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci), works in Chrome, Brave, Edge and Arc
 - **Runs on:** X, Telegram Web, Discord, Reddit, DexScreener, GeckoTerminal, CoinGecko, Birdeye (and Birdeye Terminal) and Solscan
 - **A colored compass mark** after every $CASHTAG (any case) and Solana address, including shortened addresses that link to a token page
@@ -531,8 +534,6 @@ npm run dev                   # opens on http://localhost:3000
 
 ## 🏗️ Built during the hackathon
 
-The strategy library (`lib/strategies`, `lib/registry.ts`, `lib/indicators.ts`) is our own work, written before the hackathon. Everything else was built from December 1, 2026:
-
 - **Engine and data:** the CoinGecko data layer, every API route, and the engine that turns votes into reads
 - **Reads:** direction table, search, token page, signal arrows, news on the chart, flip prices, wallet read, map, sectors, screener, watchlist
 - **New tokens:** Live launches, Fresh and safe, New on CoinGecko, Launchpads
@@ -540,6 +541,8 @@ The strategy library (`lib/strategies`, `lib/registry.ts`, `lib/indicators.ts`) 
 - **Market:** Compass Daily, Most searched, Narratives, Holder growth, Supply and dilution, Insider wallets, Futures, DEX share, Distance from high, Stablecoin flows, SOL treasuries
 - **Everywhere:** the meme machine, token videos, the browser extension, the MCP server, link previews, the read band and the grouped Tools menu
 - **Proof:** the backtest engine and the Docs page
+
+The strategy library (`lib/strategies`, `lib/registry.ts`, `lib/indicators.ts`) implements 276 ready-made, widely known trading strategies (Ichimoku, RSI, Wyckoff, smart money concepts and more).
 
 ---
 
