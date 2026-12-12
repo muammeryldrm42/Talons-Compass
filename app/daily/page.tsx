@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CompassDial } from "@/components/Compass";
 import { TokenLogo } from "@/components/TokenLogo";
+import { Spark } from "@/components/Spark";
 
 interface Mover { symbol: string; mint: string; image: string | null; change: number; call: string | null; dir: string | null }
 interface Daily {
@@ -14,6 +15,7 @@ interface Daily {
   stables: { onSolana: number; d1: number; d7: number; d30: number; movers: { symbol: string; d7: number }[] } | null;
   treasuries: { sol: number; valueUsd: number; companies: number; knownCount: number; knownPnlUsd: number | null; knownPnlPct: number | null; biggest: { name: string; sol: number } | null } | null;
   insights: { title: string; description: string; tokens: { symbol: string; mint: string }[] }[];
+  mood: { value: number; sentiment: string; dir: string; weekAgo: { value: number; sentiment: string } | null; series: number[] } | null;
   lines: { id: string; text: string }[];
   thread: string[];
 }
@@ -69,6 +71,7 @@ export default function DailyPage() {
     const boxes: { k: string; v: string; col: string }[] = [];
     if (d.sol) boxes.push({ k: "SOL", v: d.sol.call ? `${d.sol.call}` : `$${d.sol.price.toFixed(2)}`, col: d.sol.read?.dir === "bullish" ? buy : d.sol.read?.dir === "bearish" ? sell : ink });
     if (d.sectors.length) boxes.push({ k: "Sectors", v: `${d.lean.up} Buy, ${d.lean.down} Sell`, col: ink });
+    if (d.mood) boxes.push({ k: "Fear & Greed", v: `${d.mood.value} ${d.mood.sentiment}`, col: d.mood.dir === "greed" ? buy : d.mood.dir === "fear" ? sell : ink });
     if (d.stables) boxes.push({ k: "Stablecoins, 7 days", v: signed(d.stables.d7), col: d.stables.d7 >= 0 ? buy : sell });
     if (d.treasuries?.knownPnlPct != null) boxes.push({ k: "SOL treasuries", v: `${pct(d.treasuries.knownPnlPct)}`, col: d.treasuries.knownPnlPct >= 0 ? buy : sell });
     if (d.gainers[0]) boxes.push({ k: "Top gainer", v: `${d.gainers[0].symbol} ${pct(d.gainers[0].change)}`, col: buy });
@@ -159,6 +162,20 @@ export default function DailyPage() {
             </section>
           )}
 
+          {d.mood && (
+            <section className="dl-card">
+              <h2 className="tr-h2">Market mood</h2>
+              <div className="tr-stats num">
+                <div><span>Fear &amp; Greed today</span><b className={d.mood.dir === "greed" ? "up" : d.mood.dir === "fear" ? "down" : ""}>{d.mood.value} {d.mood.sentiment}</b></div>
+                {d.mood.weekAgo && <div><span>A week ago</span><b>{d.mood.weekAgo.value} {d.mood.weekAgo.sentiment}</b></div>}
+              </div>
+              {d.mood.series.length > 1 && (
+                <div className="dl-mood"><Spark values={d.mood.series} up={d.mood.series[d.mood.series.length - 1] >= d.mood.series[0]} label={`Fear and Greed Index over the last ${d.mood.series.length} days`} /><span className="faint">Last {d.mood.series.length} days</span></div>
+              )}
+              <p className="dl-note">0 is extreme fear, 100 extreme greed. It measures the whole crypto market, not only Solana.</p>
+            </section>
+          )}
+
           {d.stables && (
             <section className="dl-card">
               <h2 className="tr-h2">Stablecoin flows</h2>
@@ -211,7 +228,7 @@ export default function DailyPage() {
           </section>
         </div>
       )}
-      {d && <p className="faint tr-note">Written by rules from live data, refreshed every 30 minutes. Data by CoinGecko API; stablecoin supply by DefiLlama. AI insights are written by CoinGecko&apos;s AI. Not financial advice.</p>}
+      {d && <p className="faint tr-note">Written by rules from live data, refreshed every 30 minutes. Data by CoinGecko API, including the Fear &amp; Greed Index; stablecoin supply by DefiLlama. AI insights are written by CoinGecko&apos;s AI. Not financial advice.</p>}
     </>
   );
 }

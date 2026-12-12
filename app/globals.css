@@ -1128,3 +1128,5 @@ a.br-chip:hover { border-color: var(--ink-3); }
 .chart:fullscreen { background: var(--surface); }
 .chart-tail { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; }
 .chart-compact .chart-tail .attr { display: none; }
+
+.dl-mood { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 12.5px; }

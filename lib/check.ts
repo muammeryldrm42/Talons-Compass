@@ -1,7 +1,7 @@
 // Check before buying: one report on a token for a given trade size. Every check
 // comes from data Compass already uses elsewhere; nothing is estimated except the
 // price impact, which is worked out from the pool's liquidity and labelled as such.
-import { cg, WSOL_MINT, isStable } from "@/lib/cg";
+import { cg, WSOL_MINT, isStable, toPoolRow, riskFlags } from "@/lib/cg";
 import { ADDR, fromAddress, fromSymbol } from "@/lib/badge";
 import { readPool } from "@/lib/read";
 import { readSummary } from "@/lib/summary";
@@ -20,20 +20,28 @@ const dollars = (n: number) => `$${n.toLocaleString("en-US")}`;
 const pct = (n: number) => `${n.toFixed(n < 1 ? 2 : 1)}%`;
 
 export async function checkToken(q: string, amount: number, origin: string) {
-  const pool = ADDR.test(q) ? await fromAddress(q) : await fromSymbol(q);
-  if (!pool || !pool.mint) return { found: false as const, q };
+  const found = ADDR.test(q) ? await fromAddress(q) : await fromSymbol(q);
+  if (!found || !found.mint) return { found: false as const, q };
+  let pool = found;
   const mint = pool.mint;
   const symbol = mint === WSOL_MINT ? "SOL" : pool.symbol;
   if (isStable(symbol, mint)) return { found: false as const, q, reason: "stablecoin" };
 
-  const [info, holders, smart, read, candles, coinId] = await Promise.all([
+  const [info, holders, smart, read, candles, coinId, detail] = await Promise.all([
     cg<any>(`/onchain/networks/solana/tokens/${mint}/info`, 600).catch(() => null),
     realTop10(mint).catch(() => null),
     topTraders(mint, "realized_pnl_usd_desc").then((t) => summarize(t.traders)).catch(() => null),
     readPool(pool.address, mint).catch(() => null),
     cg<any>(`/onchain/networks/solana/pools/${pool.address}/ohlcv/hour?aggregate=1&limit=300&currency=usd&token=${mint}`, 120).catch(() => null),
     coinIdForMint(mint).catch(() => null),
+    // The single pool answer carries the count of distinct wallets that traded, which pool lists may leave out
+    cg<any>(`/onchain/networks/solana/pools/${pool.address}`, 60).catch(() => null),
   ]);
+  const live = detail?.data ? toPoolRow(detail.data) : null;
+  if (live?.uniqueTraders24 && !pool.uniqueTraders24) {
+    pool = { ...pool, uniqueTraders24: live.uniqueTraders24, trades24: live.trades24 ?? pool.trades24 };
+    pool.risks = riskFlags({ ...pool, fdv: pool.fdv ?? null });
+  }
   const news = coinId ? await cg<any>(`/news?coin_id=${encodeURIComponent(coinId)}&per_page=3&type=news`, 900).catch(() => null) : null;
 
   const a = info?.data?.attributes || {};
@@ -71,7 +79,7 @@ export async function checkToken(q: string, amount: number, origin: string) {
     { key: "impact", label: `Price impact of ${dollars(amount)}`, state: fakeLiq || buySlip === null ? "unknown" : buySlip < 1 ? "pass" : buySlip < 3 ? "warn" : "fail",
       value: fakeLiq ? "Unreliable" : buySlip === null ? "Unknown" : `~${pct(buySlip)}`, note: fakeLiq ? "The liquidity figure is inflated by the token itself, so the real impact is far larger than any estimate from it." : buySlip === null ? "No liquidity figure for this pool." : `You pay about ${pct(buySlip)} above the current price. Selling ${dollars(amount)} later costs about ${pct(sellSlip!)}. Pool fees come on top. An estimate from the pool's liquidity; Jupiter may route better.` },
     { key: "trading", label: "Trading quality", state: hardRisks.length ? "fail" : "pass",
-      value: `${pool.buyers24.toLocaleString("en-US")} buyers / ${pool.sellers24.toLocaleString("en-US")} sellers`, note: hardRisks.length ? hardRisks.join(". ") + "." : "No fake volume or one-sided trading in the last 24 hours." },
+      value: `${pool.uniqueTraders24 ? `${pool.uniqueTraders24.toLocaleString("en-US")} wallets: ` : ""}${pool.buyers24.toLocaleString("en-US")} buyers / ${pool.sellers24.toLocaleString("en-US")} sellers`, note: hardRisks.length ? hardRisks.join(". ") + "." : "No fake volume or one-sided trading in the last 24 hours." },
     { key: "smart", label: "Most profitable wallets", state: !smart || known === 0 ? "unknown" : inNow / known >= 0.5 ? "pass" : inNow / known >= 0.25 || matureToken ? "warn" : "fail",
       value: !smart || known === 0 ? "Not reported" : `${inNow} of ${known} still in`, note: !smart || known === 0 ? "No profitable traders reported for this token." : inNow / known >= 0.5 ? "Most of the wallets that made money here still hold." : matureToken ? "Most of the wallets that made money here have sold, which is normal for a token trading over a month." : "Most of the wallets that made money here have sold." },
     { key: "read", label: "Compass read", state: !readOk ? "unknown" : ov!.dir === "bullish" ? "pass" : ov!.dir === "bearish" ? "fail" : "warn",

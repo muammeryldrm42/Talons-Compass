@@ -221,7 +221,7 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
   - **10 largest real wallets:** 30% or more is a caution, 50% fails
   - **Liquidity:** under $50K is a caution, under $10K fails
   - **Price impact of your trade:** buy and sell slippage estimated separately, under 1% passes, 3% or more fails
-  - **Trading quality:** fake volume or one-sided trading fails
+  - **Trading quality:** fake volume or one-sided trading fails; wallets are counted once with CoinGecko's distinct trader count, and thousands of trades from a few dozen wallets are flagged as bot volume
   - **Smart money:** are the 20 most profitable wallets still holding? (on a token trading over a month, early winners selling is only a caution)
   - **The Compass read:** Buy passes, Neutral is a caution, Sell fails
 - **Context:** flip prices, nearest support and resistance, pool age, CoinGecko listing, latest news
@@ -269,6 +269,7 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
 
 ### 📰 Compass Daily
 - **Today's market in one report:** SOL's read, every sector, top movers, stablecoin flows, SOL treasuries and the AI briefing
+- **Market mood:** CoinGecko's Fear & Greed Index today, a week ago and over the last 30 days
 - **Written by fixed rules,** refreshed every 30 minutes; every number links back to its tool
 - **Ready to post:** a copyable X thread and a share image
 
@@ -415,7 +416,7 @@ All calls run on the server; the API key never reaches the browser. "Data by Coi
 | `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | Candles for every read, chart, signal arrow and the backtest |
 | `/onchain/networks/solana/trending_pools` | Trending list |
 | `/onchain/networks/solana/tokens/{mint}/pools` | A token's deepest pool, age and logo |
-| `/onchain/networks/solana/pools/{pool}` | Reading a pool address from a DexScreener or GeckoTerminal link |
+| `/onchain/networks/solana/pools/{pool}` | Reading a pool address from a DexScreener or GeckoTerminal link; distinct wallets that traded it (`unique_traders`) for Check before buying |
 | `/onchain/networks/solana/pools?sort=h24_volume_usd_desc` | DEX share: the 200 busiest pools |
 | `/onchain/search/pools` | Token search |
 | `wss://stream.coingecko.com/v1` (`OnchainNewToken`) | Live launches: new tokens and graduations as they happen |
@@ -440,6 +441,7 @@ All calls run on the server; the API key never reaches the browser. "Data by Coi
 | `/insights`, `/news` | Solana AI briefing, token news and news on the chart |
 | `/companies/public_treasury/solana`, `/entities/list`, `/public_treasury/{id}`, `/transaction_history`, `/holding_chart` | SOL treasuries |
 | `/coins/solana/market_chart` | SOL price lines |
+| `/global`, `/global/fear_and_greed_chart` | Compass Daily: the Fear & Greed Index today and over 30 days |
 
 ---
 

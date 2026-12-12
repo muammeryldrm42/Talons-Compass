@@ -356,7 +356,9 @@ export default function DocsPage() {
             largest real wallets leave out pools, exchanges and burn addresses (30% or more is a caution, 50% fails). Liquidity under $50K is a caution,
             under $10K fails. Price impact treats the pool as constant product: buying $A against $R on the quote side (half the liquidity) pays about
             A / R above the current price, so under 1% passes and 3% or more fails; concentrated liquidity pools and Jupiter routing are usually better
-            than this estimate, and pool fees come on top. Trading quality fails on fake volume or one-sided trading. When a pool under 30 days old
+            than this estimate, and pool fees come on top. Trading quality fails on fake volume or one-sided trading. Wallet counts use CoinGecko&apos;s
+            count of distinct wallets that traded the pool in 24 hours when the pool reports it (buyers plus sellers counts a wallet that did both
+            twice), and a pool with 1,000 or more trades a day averaging 100 or more trades per wallet is flagged as bot-made volume. When a pool under 30 days old
             reports $250K or more of liquidity that is 80% or more of the token&apos;s whole value (FDV), the pool holds nearly the whole supply and
             the figure is the token pricing itself: Liquidity fails and the price impact is marked unreliable. Smart money looks at the 20 most
             profitable wallets: half or more still holding passes, under a quarter fails (only a caution on a token trading over a month, where early winners selling is normal). A Buy read passes, Neutral is a caution, Sell fails. Sniper and
@@ -566,7 +568,9 @@ export default function DocsPage() {
             Compass Daily calls the same endpoints the other tools use (SOL read, sector scans, gainers and losers, stablecoin flows, SOL treasuries and the
             AI briefing) and writes the report from fixed rules: a sector average of ±0.15 or more is Buy or Sell, the market leans one way when more than
             half of the sectors agree, and is mostly neutral when more than half show no direction. The report and its X thread are cached for 30
-            minutes. Every number in it links back to the tool it came from.
+            minutes. Every number in it links back to the tool it came from. The market mood line reads CoinGecko&apos;s Fear &amp; Greed Index:
+            today&apos;s value from the global market endpoint and the last 30 days from its history endpoint; it covers the whole crypto market, not
+            only Solana.
           </p>
         </section>
 

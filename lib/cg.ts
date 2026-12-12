@@ -108,6 +108,8 @@ export interface PoolRow {
   createdAt: string | null;
   buyers24: number;
   sellers24: number;
+  uniqueTraders24?: number | null; // distinct wallets that traded in 24h; buyers + sellers counts a wallet that did both twice
+  trades24?: number | null;        // buys plus sells in 24h
   risks: string[];
   image: string | null;
   marketCap?: number | null; // CoinGecko's market cap, when it knows the circulating supply
@@ -127,7 +129,9 @@ const RISK_NEW_POOL_MIN_WALLETS = 50;          // a real new pool trading $50K+ 
 const RISK_MAX_DAY_GAIN_PCT = 50_000;         // 500x in a day: a staged price, not trading
 const RISK_FAKE_LIQ_MIN = 250_000;           // only judge the liquidity to value ratio on sizable pools
 const RISK_FAKE_LIQ_SHARE = 0.8;             // a pool worth 80%+ of the whole token holds nearly all its supply
-const RISK_FAKE_LIQ_DAYS = 30;               // old pools of minted on demand assets (stock tokens) can hold most supply
+const RISK_FAKE_LIQ_DAYS = 30;
+const RISK_BOT_MIN_TRADES = 1_000;           // only judge trades per wallet on pools with this many trades a day
+const RISK_BOT_TRADES_PER_WALLET = 100;      // real traders average a few trades a day; a bot cycling a pool makes hundreds               // old pools of minted on demand assets (stock tokens) can hold most supply
 // Stablecoins, pegged assets and gold tokens: a Buy or Sell read on them means nothing.
 // The list covers every stablecoin DefiLlama tracks on Solana with $1M or more circulating (Dec 2026).
 const STABLES = new Set([
@@ -150,14 +154,15 @@ const STABLE_MINTS = new Set([
   "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
 ]);
 
-export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: number; sellers24: number; change24h?: number; createdAt?: string | null; fdv?: number | null }): string[] {
+export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: number; sellers24: number; uniqueTraders24?: number | null; trades24?: number | null; change24h?: number; createdAt?: string | null; fdv?: number | null }): string[] {
   const flags: string[] = [];
   if ((r.change24h ?? 0) <= -90) flags.push(`Price fell ${Math.abs(Math.round(r.change24h!))}% in 24 hours`);
   if (r.liquidity < RISK_MIN_LIQUIDITY) flags.push(r.liquidity < 1000 ? "Almost no liquidity in the pool" : "Low liquidity");
   if (r.liquidity >= 1000 && r.volume24h / r.liquidity > RISK_MAX_VOL_TO_LIQ) flags.push(`24h volume is ${Math.round(r.volume24h / r.liquidity).toLocaleString("en-US")}x the liquidity, a sign of fake volume`);
   else if (r.liquidity < 1000 && r.volume24h > 100_000) flags.push("Large trading volume on an empty pool, a sign of fake volume");
   // A handful of wallets trading hundreds of millions: the volume (and often the liquidity) is staged
-  const traders = r.buyers24 + r.sellers24;
+  // CoinGecko's distinct wallet count when the pool reports it; otherwise buyers plus sellers
+  const traders = r.uniqueTraders24 && r.uniqueTraders24 > 0 ? r.uniqueTraders24 : r.buyers24 + r.sellers24;
   if (traders > 0 && r.volume24h >= RISK_MIN_VOL_FOR_WALLETS && r.volume24h / traders > RISK_MAX_VOL_PER_WALLET && !flags.some((f) => /fake volume/.test(f)))
     flags.push(`$${Math.round(r.volume24h / 1e6).toLocaleString("en-US")}M traded in 24h by only ${traders} ${traders === 1 ? "wallet" : "wallets"}, a sign of fake volume`);
   // A bot trading a pool with itself: tens of thousands of dollars, a handful of wallets
@@ -168,6 +173,10 @@ export function riskFlags(r: { liquidity: number; volume24h: number; buyers24: n
   const ageDays = r.createdAt ? (Date.now() - Date.parse(r.createdAt)) / 86400_000 : null;
   if (ageDays !== null && ageDays < RISK_NEW_POOL_DAYS && traders > 0 && traders < RISK_NEW_POOL_MIN_WALLETS && r.volume24h >= RISK_MIN_VOL_FEW_WALLETS && !flags.some((f) => /fake volume|staged/.test(f)))
     flags.push(`Only ${traders} wallets traded this ${ageDays < 1 ? "day-old" : "new"} pool for $${r.volume24h >= 1e6 ? `${(r.volume24h / 1e6).toFixed(1)}M` : `${Math.round(r.volume24h / 1000).toLocaleString("en-US")}K`} in 24h, a sign of staged trading`);
+  // Thousands of trades from a few dozen wallets: bots buying and selling to each other
+  const uniq = r.uniqueTraders24 && r.uniqueTraders24 > 0 ? r.uniqueTraders24 : null;
+  if (uniq && r.trades24 && r.trades24 >= RISK_BOT_MIN_TRADES && r.trades24 / uniq >= RISK_BOT_TRADES_PER_WALLET && r.volume24h >= RISK_MIN_VOL_FEW_WALLETS && !flags.some((f) => /fake volume|staged/.test(f)))
+    flags.push(`${r.trades24.toLocaleString("en-US")} trades in 24h from only ${uniq.toLocaleString("en-US")} ${uniq === 1 ? "wallet" : "wallets"} (${Math.round(r.trades24 / uniq)} each), a sign of fake volume from trading bots`);
   if ((r.change24h ?? 0) >= RISK_MAX_DAY_GAIN_PCT)
     flags.push(`Price up ${Math.round(r.change24h! / 100).toLocaleString("en-US")}x in 24 hours, too fast for real trading`);
   // A pool that holds nearly the whole supply: its "liquidity" is the token priced by itself, not cash
@@ -219,6 +228,8 @@ export function toPoolRow(p: any, images?: Map<string, string>): PoolRow | null 
     createdAt: a.pool_created_at || null,
     buyers24: Number(a.transactions?.h24?.buyers) || 0,
     sellers24: Number(a.transactions?.h24?.sellers) || 0,
+    uniqueTraders24: Number(a.transactions?.h24?.unique_traders) || null,
+    trades24: (Number(a.transactions?.h24?.buys) || 0) + (Number(a.transactions?.h24?.sells) || 0) || null,
     risks: [],
     image: (mint && images?.get(mint)) || null,
     marketCap: Number(a.market_cap_usd) || null,

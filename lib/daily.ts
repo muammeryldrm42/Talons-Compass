@@ -3,6 +3,7 @@
 // drops its section, not the report.
 import { SECTORS } from "@/lib/sectors";
 import { WSOL } from "@/lib/format";
+import { cg } from "@/lib/cg";
 
 const T = 0.15;
 const dirOf = (s: number) => (s >= T ? "bullish" : s <= -T ? "bearish" : "neutral");
@@ -16,6 +17,33 @@ export const usd = (n: number) => {
 const signed = (n: number) => `${n >= 0 ? "+" : "-"}${usd(Math.abs(n))}`;
 const pct = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(Math.abs(n) >= 10 ? 0 : 1)}%`;
 
+// CoinGecko's Fear & Greed Index: "extreme_fear" -> "Extreme fear"
+const moodLabel = (s: unknown) => { const t = String(s || "").replace(/_/g, " ").trim(); return t ? t[0].toUpperCase() + t.slice(1) : ""; };
+const moodDir = (v: number) => (v >= 55 ? "greed" : v <= 45 ? "fear" : "neutral");
+
+// Today's value from /global, the last 30 days from the history endpoint. Either one alone is enough
+async function marketMood() {
+  const [g, h] = await Promise.all([
+    cg<any>(`/global`, 600).catch(() => null),
+    cg<any>(`/global/fear_and_greed_chart?days=30`, 3600).catch(() => null),
+  ]);
+  const series = ((h?.fear_and_greed || []) as any[])
+    .map((p) => ({ t: Number(p?.[0]), v: Number(p?.[1]), s: String(p?.[2] || "") }))
+    .filter((p) => Number.isFinite(p.t) && Number.isFinite(p.v) && p.v >= 0 && p.v <= 100)
+    .sort((a, b) => a.t - b.t);
+  const now = g?.data?.fear_and_greed_index;
+  const nowV = Number(now?.value);
+  const last = series[series.length - 1];
+  const value = Number.isFinite(nowV) && nowV >= 0 && nowV <= 100 ? nowV : last?.v;
+  if (value === undefined) return null;
+  const sentiment = moodLabel(Number.isFinite(nowV) ? now?.sentiment : last?.s);
+  // The reading closest to seven days before the latest point
+  const ref = last ? last.t - 7 * 86400_000 : 0;
+  const week = series.length > 1 ? series.reduce((b, p) => (Math.abs(p.t - ref) < Math.abs(b.t - ref) ? p : b)) : null;
+  const weekAgo = week && last && last.t - week.t >= 5 * 86400_000 ? { value: week.v, sentiment: moodLabel(week.s) } : null;
+  return { value: Math.round(value), sentiment, dir: moodDir(value), weekAgo, series: series.map((p) => p.v) };
+}
+
 async function get(origin: string, path: string): Promise<any | null> {
   try {
     const r = await fetch(`${origin}${path}`, { headers: { accept: "application/json" }, cache: "no-store" });
@@ -25,7 +53,7 @@ async function get(origin: string, path: string): Promise<any | null> {
 }
 
 export async function buildDaily(origin: string) {
-  const [sol, sectors, gainers, losers, stables, treasury, briefing] = await Promise.all([
+  const [sol, sectors, gainers, losers, stables, treasury, briefing, mood] = await Promise.all([
     (async () => {
       const u = await get(origin, `/api/universe?mint=${WSOL}`);
       const t = u?.tokens?.[0];
@@ -39,6 +67,7 @@ export async function buildDaily(origin: string) {
     get(origin, `/api/stables`),
     get(origin, `/api/treasury`),
     get(origin, `/api/insights?feed=solana`),
+    marketMood().catch(() => null),
   ]);
 
   // Sectors: average overall score of each sector's read tokens
@@ -93,6 +122,11 @@ export async function buildDaily(origin: string) {
     if (solCall) headline += `, SOL reads ${solCall}`;
   } else if (solCall) headline = `SOL reads ${solCall} today`;
   if (sol) lines.push({ id: "sol", text: `SOL trades at $${sol.price.toFixed(2)} (${pct(sol.change24h)} in 24 hours)${solCall ? ` and the 270+ strategies read it ${solCall}` : ""}.` });
+  if (mood) {
+    const was = mood.weekAgo;
+    const move = !was ? "" : was.value === mood.value ? `, the same as a week ago` : `, ${was.value < mood.value ? "up" : "down"} from ${was.value} (${was.sentiment}) a week ago`;
+    lines.push({ id: "mood", text: `The crypto market's Fear & Greed Index reads ${mood.value} (${mood.sentiment})${move}.` });
+  }
   if (sec.length) {
     const strongest = [...sec].sort((a, b) => b.avg - a.avg);
     const hi = strongest[0], lo = strongest[strongest.length - 1];
@@ -119,6 +153,7 @@ export async function buildDaily(origin: string) {
     sectors: sec, lean: { up, down, total: sec.length, dir: leanDir },
     gainers: g, losers: l,
     stables: st, treasuries: tr, insights: ins,
+    mood,
     lines,
   };
 }
