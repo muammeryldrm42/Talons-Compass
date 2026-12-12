@@ -33,15 +33,42 @@ export async function trendingTokens(limit: number): Promise<{ tokens: PoolRow[]
 
 // Stock memes: tokens whose pool is paired with a tokenized stock (SI / NVDAx) instead of SOL or USDC.
 // CoinGecko's megafilter keeps pools whose quote token is a stock (rwa_stock preset), ranked by
-// 24h trending like the Trending list, with the same risk and stablecoin filters
-const STOCK_SYMBOL = /^[A-Z0-9.]{1,6}x$/;
+// 24h trending like the Trending list, with the same risk and stablecoin filters.
+// The preset only looks at the quote side, so the base side can be a stock or gold token too
+// (TSLA / TSLAx from another issuer, XAUt0 / GLDx). Those are left out three ways:
+// - xStocks (NVDAx) and Ondo (NVDAon) tickers
+const STOCK_SYMBOL = /^[A-Z0-9.]{1,6}(x|on)$/;
+// - mints CoinGecko files under a tokenized stock, gold, commodity or issuer category
+const RWA_CATEGORY = /tokeniz|xstock|ondo|backpack-securities|bstock|stock-token|stocks-ecosystem|gold|silver|commodit/i;
+async function rwaMints(): Promise<Set<string>> {
+  const cats = await cgMemo<any[]>(`/coins/categories/list`, 24 * 3600 * 1000).catch(() => []);
+  const ids = (cats || []).map((c) => String(c?.category_id || "")).filter((id) => id && RWA_CATEGORY.test(id)).slice(0, 16);
+  const sol = await solanaMints();
+  const out = new Set<string>();
+  const pages = await Promise.all(ids.flatMap((id) => [1, 2].map((page) =>
+    cgMemo<any[]>(`/coins/markets?vs_currency=usd&category=${encodeURIComponent(id)}&per_page=250&page=${page}`, 6 * 3600 * 1000).catch(() => []))));
+  for (const list of pages) for (const c of list || []) { const m = sol.get(String(c?.id || "")); if (m) out.add(m); }
+  return out;
+}
+// - a base priced within 20% of its stock quote: the pool pairs two versions of the same asset
+const PEG_LOW = 0.8, PEG_HIGH = 1.25;
 export async function stockMemeTokens(limit: number): Promise<{ tokens: PoolRow[]; filtered: number }> {
   const q = (page: number) => new URLSearchParams({ networks: "solana", quote_token_preset: "rwa_stock", sort: "h24_trending", include: "base_token", page: String(page) }).toString();
-  const pages = await Promise.all([1, 2, 3].map((n) => cg<any>(`/onchain/pools/megafilter?${q(n)}`, 120).catch((e) => (n === 1 ? Promise.reject(e) : null))));
+  const [pages, rwa] = await Promise.all([
+    Promise.all([1, 2, 3].map((n) => cg<any>(`/onchain/pools/megafilter?${q(n)}`, 120).catch((e) => (n === 1 ? Promise.reject(e) : null)))),
+    rwaMints().catch(() => new Set<string>()),
+  ]);
+  const raw: any[] = pages.flatMap((p) => p?.data || []);
+  const pegged = new Set<string>();
+  for (const p of raw) {
+    const a = p?.attributes || {};
+    const base = Number(a.base_token_price_usd), quote = Number(a.quote_token_price_usd);
+    const id: string = p?.relationships?.base_token?.data?.id || "";
+    if (id.startsWith("solana_") && base > 0 && quote > 0 && base / quote >= PEG_LOW && base / quote <= PEG_HIGH) pegged.add(id.slice(7));
+  }
   const imgs = new Map<string, string>();
   for (const p of pages) tokenImages(p).forEach((v, k) => imgs.set(k, v));
-  // A stock traded against another stock is a stock pair, not a meme
-  const all = dedupe(pages.flatMap((p) => p?.data || []), imgs).filter((r) => !STOCK_SYMBOL.test(r.symbol));
+  const all = dedupe(raw, imgs).filter((r) => !STOCK_SYMBOL.test(r.symbol) && !rwa.has(r.mint) && !pegged.has(r.mint));
   const rows = all.filter((r) => !r.risks.length && !isStable(r.symbol, r.mint));
   return { tokens: rows.slice(0, limit), filtered: all.length - rows.length };
 }

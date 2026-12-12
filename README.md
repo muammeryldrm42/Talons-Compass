@@ -125,7 +125,7 @@ All four are taken from the live app, with live data.
 
 ### 🧭 Direction: every Solana token, four timeframes
 - **Six lists:** Trending, Top volume, Gainers, Losers, tokenized Stocks and Stock memes
-- **Stock memes:** trending Solana tokens whose pool is paired with a tokenized stock (like SI / NVDAx) instead of SOL or USDC, from CoinGecko's megafilter `rwa_stock` quote preset, with the same risk filters as Trending
+- **Stock memes:** trending Solana tokens whose pool is paired with a tokenized stock (like SI / NVDAx) instead of SOL or USDC, from CoinGecko's megafilter `rwa_stock` quote preset, with the same risk filters as Trending. Tokens that are themselves stocks or gold (xStocks, Ondo, Backpack Securities stocks, XAUt0) are left out using CoinGecko's tokenized asset categories and a price check against the stock they pair with
 - **Four reads per token:** Buy, Sell or Neutral on 15m, 1h, 4h and 1d, plus an overall read and its score
 - **Filter and sort:** show only Buy, Sell or Neutral, sort by conviction
 - **Clean lists:** wash-traded pools (volume far above liquidity), one-sided trading, honeypot flags and near-empty pools are filtered out
@@ -435,6 +435,7 @@ All calls run on the server; the API key never reaches the browser. "Data by Coi
 | `/derivatives/underlyings` | Futures: open interest, funding and volume |
 | `/onchain/categories`, `/onchain/categories/{id}/pools` | Narratives |
 | `/coins/markets` | Top volume, Sectors, Stocks, Distance from high, Supply and dilution, prices |
+| `/coins/categories/list` | Stock memes: finding CoinGecko's tokenized stock, gold and issuer categories |
 | `/coins/top_gainers_losers` | Gainers and Losers |
 | `/coins/list?include_platform=true` | Mapping coins to Solana mints and their home chain |
 | `/coins/list/new`, `/coins/{id}` | New on CoinGecko |
