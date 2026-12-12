@@ -135,7 +135,7 @@ Every token page carries **Jupiter's own swap (Jupiter Plugin)** next to the cha
 - **Safety panel:** GeckoTerminal score, mint and freeze authority, honeypot flag, holders, the 10 largest real wallets, developer holdings, official links
 - **Context lines:** check before buying link, holders and their trend, circulating supply and dilution, insider wallet activity and futures positioning, each shown only when there's real data
 - **Smart money and AI insights:** the most profitable wallets on the token, and CoinGecko's insights, news and guides for it
-- **Price or market cap:** the header shows market cap next to liquidity (FDV, labeled as such, when CoinGecko has no circulating supply), and the MC button switches the whole chart to market cap
+- **Price or market cap:** the header shows market cap next to liquidity (FDV, labeled as such, when CoinGecko has no circulating supply), and the MC button switches the whole chart to market cap; a full screen button opens the chart over the whole screen
 - **Trade in place with Jupiter:** Jupiter's own swap next to the chart, Buy and Sell tabs with the token preselected, signed in your wallet, with a Solscan link when it lands
 - **Star it:** one click adds it to your watchlist
 
@@ -462,6 +462,7 @@ Full results on the [Docs page](https://talons-compass.vercel.app/docs#backtest)
 - **Staged trading caught five ways:** volume over 50 times liquidity, over $1M per trading wallet, $50K or more from five wallets or fewer, a pool under a week old that fewer than 50 wallets trade for $50K or more, or a price up 500 times in a day; in the Screener and Fresh and safe, this week's tokens that share a name with another mint are flagged as copycats. Flagged pools never rank
 - **Fake liquidity caught:** a pool under 30 days old whose $250K+ liquidity is 80% or more of the token's whole value holds nearly all the supply, so its liquidity is the token pricing itself; the safety check fails it and calls its price impact unreliable
 - **No disguised names:** direction overrides and invisible characters are stripped from every name CoinGecko returns, so a token can't show "NO DEAL" while its name is spelled backwards
+- **No thundering herd:** heavy lists (Direction, Launchpads, Daily, Fresh and safe, Narratives and others) run once per server instance however many visitors ask at the same moment, and the CDN serves a stale copy for up to six hours while one request refreshes it, so a quiet site never makes the next visitor wait or time out
 - **Rate limits handled:** a CoinGecko 429 is retried twice after a short wait (Retry-After honored, never more than 2.5 seconds), so a burst of visitors doesn't turn into error pages
 - **Hardened routes:** the logo proxy only fetches CoinGecko and GeckoTerminal images (https, default port, redirects re-checked, size capped, raster only); the MCP server limits batches to 10 calls and returns generic errors
 - **Security headers:** `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS on every page

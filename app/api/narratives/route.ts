@@ -1,11 +1,12 @@
 import { errorJson } from "@/lib/cg";
 import { narratives, categorySolanaPools, CAT_ID } from "@/lib/narratives";
 import { readPool, PoolRead } from "@/lib/read";
+import { singleFlight } from "@/lib/singleFlight";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const CACHE = { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600" };
+const CACHE = { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=21600" };
 
 // GET /api/narratives            categories trading on Solana, hottest first
 // GET /api/narratives?id=<id>    one narrative's Solana tokens with Compass reads
@@ -27,7 +28,7 @@ export async function GET(req: Request) {
       await Promise.all(Array.from({ length: 4 }, worker));
       return Response.json({ tokens, reads }, { headers: CACHE });
     }
-    return Response.json(await narratives(), { headers: CACHE });
+    return Response.json(await singleFlight("narratives", 300_000, narratives), { headers: CACHE });
   } catch (e) {
     return errorJson(e);
   }

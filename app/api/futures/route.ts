@@ -1,5 +1,6 @@
 import { errorJson } from "@/lib/cg";
 import { solanaFutures, tokenFutures } from "@/lib/futures";
+import { singleFlight } from "@/lib/singleFlight";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -14,7 +15,7 @@ export async function GET(req: Request) {
       if (!ADDR.test(mint)) return Response.json({ error: "Invalid mint" }, { status: 400 });
       return Response.json(await tokenFutures(mint), { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900" } });
     }
-    return Response.json(await solanaFutures(), { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900" } });
+    return Response.json(await singleFlight("futures", 120_000, solanaFutures), { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=21600" } });
   } catch (e) {
     return errorJson(e);
   }

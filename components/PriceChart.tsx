@@ -75,6 +75,32 @@ const fmtCap = (v: number) => {
 
 export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = false, flip = null, cap = null }: { pool: string; mint: string; tf: string; symbol: string; height?: number; compact?: boolean; flip?: ChartFlip | null; cap?: ChartCap | null }) {
   const [asCap, setAsCap] = useState(false);
+  // Full screen: the browser's own full screen where it is offered, otherwise the chart covers the window
+  // (iPhone Safari has no full screen for page elements). Esc or the same button leaves it.
+  const root = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  const [cover, setCover] = useState(false);
+  useEffect(() => {
+    const sync = () => setFull(document.fullscreenElement === root.current);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  useEffect(() => {
+    if (!cover) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setCover(false); };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", esc);
+    return () => { window.removeEventListener("keydown", esc); document.body.style.overflow = prev; };
+  }, [cover]);
+  const toggleFull = () => {
+    if (full) { document.exitFullscreen?.().catch(() => {}); return; }
+    if (cover) { setCover(false); return; }
+    const el = root.current;
+    if (el && document.fullscreenEnabled && el.requestFullscreen) el.requestFullscreen().catch(() => setCover(true));
+    else setCover(true);
+  };
+  const isFull = full || cover;
   const asCapRef = useRef(false);
   const capRef = useRef<ChartCap | null>(cap);
   capRef.current = cap;
@@ -304,7 +330,7 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
   useEffect(() => { showFlipRef.current = showFlip; applyFlips(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [showFlip]);
 
   return (
-    <div className={`chart ${compact ? "chart-compact" : ""}`}>
+    <div ref={root} className={`chart ${compact ? "chart-compact" : ""} ${isFull ? "chart-full" : ""}`}>
       <div className="chart-head">
         <span><b>{symbol}</b> {asCap && cap ? `${cap.label === "FDV" ? "FDV" : "market cap"} in USD` : "in USD"}, {tf} candles</span>
         {cap && (
@@ -329,8 +355,15 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
           </button>
         )}
         <span className="attr">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a></span>
+        <button className="btn chart-fs" onClick={toggleFull} aria-pressed={isFull} aria-label={isFull ? "Exit full screen" : "Full screen chart"} title={isFull ? "Exit full screen (Esc)" : "Full screen"}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            {isFull
+              ? <><path d="M6.5 9.5 2 14" /><path d="M2 10.5V14h3.5" /><path d="M9.5 6.5 14 2" /><path d="M14 5.5V2h-3.5" /></>
+              : <><path d="M9.5 6.5 14 2" /><path d="M10.5 2H14v3.5" /><path d="M6.5 9.5 2 14" /><path d="M5.5 14H2v-3.5" /></>}
+          </svg>
+        </button>
       </div>
-      <div className="chart-body" style={{ height }}>
+      <div className="chart-body" style={isFull ? undefined : { height }}>
         <div ref={box} className="chart-canvas" style={{ visibility: state === "ready" ? "visible" : "hidden" }} />
         {state !== "ready" && (
           <div className="chart-overlay">
