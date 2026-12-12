@@ -328,8 +328,6 @@ A read says what Compass thinks now. Flip prices say what the price has to do fo
 
 ### 🧩 Compass Everywhere: browser extension
 
-![The extension on X: a compass mark after $PENGU and its card with the Strong sell read on four timeframes, liquidity and a Buy on Jupiter button](screenshots/extension-x.png)
-
 - **Install:** [Talons Compass on the Chrome Web Store](https://chromewebstore.google.com/detail/ogclggbjbdajhmgjlbpddheapignamci), works in Chrome, Brave, Edge and Arc
 - **Runs on:** X, Telegram Web, Discord, Reddit, DexScreener, GeckoTerminal, CoinGecko, Birdeye (and Birdeye Terminal) and Solscan
 - **A colored compass mark** after every $CASHTAG (any case) and Solana address, including shortened addresses that link to a token page
