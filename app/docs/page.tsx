@@ -281,8 +281,11 @@ export default function DocsPage() {
         <section id="token">
           <h2>Token pages and trading</h2>
           <p>
-            Every token opens its own page with price, liquidity, volume, a candlestick chart from CoinGecko data and the full read: how each strategy family
-            voted and the strongest individual votes with their reasons. Next to the chart is Jupiter&apos;s own swap (Jupiter Plugin), with the token already selected.
+            Every token opens its own page with price, liquidity, market cap, volume, a candlestick chart from CoinGecko data and the full read: how each strategy family
+            voted and the strongest individual votes with their reasons. Market cap is CoinGecko&apos;s figure (price times circulating supply); when CoinGecko
+            has no circulating supply for a token, the page shows the fully diluted value instead and labels it FDV. The MC button on the chart switches the
+            axis, the crosshair and every line label from price to market cap (or FDV): the candles, levels, flip prices and signals stay exactly where they are,
+            since market cap is the price times a fixed supply. Next to the chart is Jupiter&apos;s own swap (Jupiter Plugin), with the token already selected.
             Jupiter finds the route and sends the trade from your wallet. Compass never holds funds and does not run a DEX or an aggregator.
           </p>
           <p>

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Token, WSOL, fmtUsd, fmtPrice, fmtPct } from "@/lib/format";
+import { Token, WSOL, fmtUsd, fmtPrice, fmtPct, capOf } from "@/lib/format";
 import { CompassDial } from "@/components/Compass";
 import { PriceChart } from "@/components/PriceChart";
 import { TokenSwap } from "@/components/TokenSwap";
@@ -107,6 +107,11 @@ export default function TokenPage({ params }: { params: { mint: string } }) {
               <div><dt>Price</dt><dd>{fmtPrice(token.priceUsd)}</dd></div>
               <div><dt>24h</dt><dd className={token.change24h >= 0 ? "up" : "down"}>{fmtPct(token.change24h)}</dd></div>
               <div><dt>Liquidity</dt><dd>{fmtUsd(token.liquidity)}</dd></div>
+              {capOf(token) && (
+                <div title={capOf(token)!.label === "FDV" ? "Fully diluted value: price times total supply. CoinGecko has no circulating supply for this token." : "Price times circulating supply, from CoinGecko"}>
+                  <dt>{capOf(token)!.label}</dt><dd>{fmtUsd(capOf(token)!.value)}</dd>
+                </div>
+              )}
               <div><dt>24h volume</dt><dd>{fmtUsd(token.volume24h)}</dd></div>
               <div>
                 <dt>Mint</dt>
@@ -127,7 +132,7 @@ export default function TokenPage({ params }: { params: { mint: string } }) {
           <section className="tok-grid">
             <div>
               {readState === "ready" && read && <TfTabs data={read} tf={tf} onPick={setTf} />}
-              <PriceChart pool={token.address} mint={mint} tf={tf} symbol={token.symbol} height={430} flip={flipRow} />
+              <PriceChart pool={token.address} mint={mint} tf={tf} symbol={token.symbol} height={430} flip={flipRow} cap={capOf(token)} />
             </div>
             <aside>
               <TokenSwap mint={mint} symbol={token.symbol} />

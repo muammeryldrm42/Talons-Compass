@@ -63,7 +63,21 @@ function precisionFor(p: number) {
 // Flip prices for the shown timeframe, from /api/flip (optional)
 export interface ChartFlip { dir: string; up: { price: number; to: string } | null; down: { price: number; to: string } | null; buy: { price: number; to: string } | null; sell: { price: number; to: string } | null }
 
-export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = false, flip = null }: { pool: string; mint: string; tf: string; symbol: string; height?: number; compact?: boolean; flip?: ChartFlip | null }) {
+// Market cap view: the candles stay in price, and the axis, crosshair and line labels show price times supply
+export interface ChartCap { label: "Market cap" | "FDV"; short: "MC" | "FDV"; factor: number }
+const fmtCap = (v: number) => {
+  const a = Math.abs(v);
+  if (a >= 1e9) return `$${(v / 1e9).toFixed(a >= 1e11 ? 0 : 2)}B`;
+  if (a >= 1e6) return `$${(v / 1e6).toFixed(a >= 1e8 ? 0 : 2)}M`;
+  if (a >= 1e3) return `$${(v / 1e3).toFixed(a >= 1e5 ? 0 : 1)}K`;
+  return `$${v.toFixed(0)}`;
+};
+
+export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = false, flip = null, cap = null }: { pool: string; mint: string; tf: string; symbol: string; height?: number; compact?: boolean; flip?: ChartFlip | null; cap?: ChartCap | null }) {
+  const [asCap, setAsCap] = useState(false);
+  const asCapRef = useRef(false);
+  const capRef = useRef<ChartCap | null>(cap);
+  capRef.current = cap;
   const box = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const dataRef = useRef<Candle[] | null>(null);
@@ -201,7 +215,7 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
     const price = chart.addCandlestickSeries({
       upColor: c.up, downColor: c.down, borderUpColor: c.up, borderDownColor: c.down,
       wickUpColor: c.up, wickDownColor: c.down,
-      priceFormat: { type: "price", precision, minMove: Math.pow(10, -precision) },
+      priceFormat: priceFormatFor(precision),
     });
     price.setData(candles.map((c) => ({ time: c.time as UTCTimestamp, open: c.open, high: c.high, low: c.low, close: c.close })));
     seriesRef.current = price;
@@ -220,6 +234,20 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
     applyLevels();
     applyFlips();
   }
+
+  function priceFormatFor(precision: number) {
+    const k = capRef.current;
+    return asCapRef.current && k
+      ? { type: "custom" as const, formatter: (p: number) => fmtCap(p * k.factor), minMove: Math.pow(10, -precision) }
+      : { type: "price" as const, precision, minMove: Math.pow(10, -precision) };
+  }
+
+  useEffect(() => {
+    asCapRef.current = asCap && !!cap;
+    const d = dataRef.current;
+    if (seriesRef.current && d?.length) seriesRef.current.applyOptions({ priceFormat: priceFormatFor(precisionFor(d[d.length - 1].close)) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asCap, cap?.factor]);
 
   // Support and resistance as dashed price lines
   function applyLevels() {
@@ -278,7 +306,13 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
   return (
     <div className={`chart ${compact ? "chart-compact" : ""}`}>
       <div className="chart-head">
-        <span><b>{symbol}</b> in USD, {tf} candles</span>
+        <span><b>{symbol}</b> {asCap && cap ? `${cap.label === "FDV" ? "FDV" : "market cap"} in USD` : "in USD"}, {tf} candles</span>
+        {cap && (
+          <button className={`btn lv-toggle ${asCap ? "lv-on" : ""}`} aria-pressed={asCap} onClick={() => setAsCap((v) => !v)}
+            title={asCap ? "Show the price" : cap.label === "FDV" ? "Show the fully diluted value: price times total supply" : "Show the market cap: price times circulating supply"}>
+            {cap.short}
+          </button>
+        )}
         {levels.length > 0 && (
           <button className={`btn lv-toggle ${showLevels ? "lv-on" : ""}`} aria-pressed={showLevels} onClick={() => setShowLevels((v) => !v)}>
             Support and resistance

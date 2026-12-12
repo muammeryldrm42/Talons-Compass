@@ -12,6 +12,16 @@ export interface Token {
   risks?: string[];
   image?: string | null;
   createdAt?: string | null;
+  marketCap?: number | null;
+  fdv?: number | null;
+}
+
+// Market cap when CoinGecko has it, otherwise the fully diluted value, labeled as what it is
+export function capOf(t: { priceUsd: number; marketCap?: number | null; fdv?: number | null }): { label: "Market cap" | "FDV"; short: "MC" | "FDV"; value: number; factor: number } | null {
+  if (!(t.priceUsd > 0)) return null;
+  if (t.marketCap && t.marketCap > 0) return { label: "Market cap", short: "MC", value: t.marketCap, factor: t.marketCap / t.priceUsd };
+  if (t.fdv && t.fdv > 0) return { label: "FDV", short: "FDV", value: t.fdv, factor: t.fdv / t.priceUsd };
+  return null;
 }
 
 export const WSOL = "So11111111111111111111111111111111111111112";

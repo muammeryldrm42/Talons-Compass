@@ -110,6 +110,8 @@ export interface PoolRow {
   sellers24: number;
   risks: string[];
   image: string | null;
+  marketCap?: number | null; // CoinGecko's market cap, when it knows the circulating supply
+  fdv?: number | null;       // fully diluted value: price times total supply
 }
 
 // Red flags seen on wash-traded or honeypot pools
@@ -219,6 +221,8 @@ export function toPoolRow(p: any, images?: Map<string, string>): PoolRow | null 
     sellers24: Number(a.transactions?.h24?.sellers) || 0,
     risks: [],
     image: (mint && images?.get(mint)) || null,
+    marketCap: Number(a.market_cap_usd) || null,
+    fdv: Number(a.fdv_usd) || null,
   };
   row.risks = riskFlags({ ...row, fdv: Number(a.fdv_usd) || null });
   return row;
