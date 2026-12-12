@@ -20,7 +20,7 @@ const UNIVERSES: { key: Universe; label: string; noun: string; hint: string }[] 
   { key: "gainers", label: "Gainers", noun: "Today's biggest Solana gainers", hint: "The Solana coins up the most in 24 hours (CoinGecko top gainers and the Solana ecosystem category). Is the move still going? Each read says what the strategies see now." },
   { key: "losers", label: "Losers", noun: "Today's biggest Solana losers", hint: "The Solana coins down the most in 24 hours (CoinGecko top losers and the Solana ecosystem category). Is the drop still going? Each read says what the strategies see now." },
   { key: "stocks", label: "Stocks", noun: "Tokenized stocks on Solana", hint: "Tokenized stocks (xStocks) trading in Solana pools." },
-  { key: "stockmemes", label: "Stock memes", noun: "Trending stock meme tokens", hint: "Trending Solana tokens whose pool is paired with a tokenized stock (like SI / NVDAx) instead of SOL or USDC. Pools with fake volume or almost no liquidity are left out; small pools stay, so check the liquidity before trading." },
+  { key: "stockmemes", label: "Stock memes", noun: "Trending stock meme tokens", hint: "Trending Solana tokens whose pool is paired with a tokenized stock (like SI / NVDAx) instead of SOL or USDC. Pools with fake volume or almost no liquidity are left out." },
 ];
 
 const CONCURRENCY = 4;

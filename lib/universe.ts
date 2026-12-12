@@ -53,8 +53,9 @@ async function rwaMints(): Promise<Set<string>> {
 // - a base priced within 20% of its stock quote: the pool pairs two versions of the same asset
 const PEG_LOW = 0.8, PEG_HIGH = 1.25;
 export async function stockMemeTokens(limit: number): Promise<{ tokens: PoolRow[]; filtered: number }> {
-  // Empty pools (under $1K) are left out in the query itself, so the three pages hold tokens that can be listed
-  const q = (page: number) => new URLSearchParams({ networks: "solana", quote_token_preset: "rwa_stock", sort: "h24_trending", reserve_in_usd_min: "1000", include: "base_token", page: String(page) }).toString();
+  // The $50K liquidity floor is asked in the query itself, so the three pages hold pools that can be listed
+  // instead of a page of small pools that the risk filter would drop afterwards
+  const q = (page: number) => new URLSearchParams({ networks: "solana", quote_token_preset: "rwa_stock", sort: "h24_trending", reserve_in_usd_min: "50000", include: "base_token", page: String(page) }).toString();
   const [pages, rwa] = await Promise.all([
     Promise.all([1, 2, 3].map((n) => cg<any>(`/onchain/pools/megafilter?${q(n)}`, 120).catch((e) => (n === 1 ? Promise.reject(e) : null)))),
     rwaMints().catch(() => new Set<string>()),
@@ -70,9 +71,7 @@ export async function stockMemeTokens(limit: number): Promise<{ tokens: PoolRow[
   const imgs = new Map<string, string>();
   for (const p of pages) tokenImages(p).forEach((v, k) => imgs.set(k, v));
   const all = dedupe(raw, imgs).filter((r) => !STOCK_SYMBOL.test(r.symbol) && !rwa.has(r.mint) && !pegged.has(r.mint));
-  // Stock memes are small pools by nature: the $50K low liquidity flag alone does not drop one here.
-  // Every other flag does (fake volume, staged trading, fake liquidity, almost no liquidity, one-sided trading)
-  const rows = all.filter((r) => !r.risks.some((x) => x !== "Low liquidity") && !isStable(r.symbol, r.mint));
+  const rows = all.filter((r) => !r.risks.length && !isStable(r.symbol, r.mint));
   return { tokens: rows.slice(0, limit), filtered: all.length - rows.length };
 }
 

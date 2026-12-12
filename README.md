@@ -125,7 +125,7 @@ All four are taken from the live app, with live data.
 
 ### 🧭 Direction: every Solana token, four timeframes
 - **Six lists:** Trending, Top volume, Gainers, Losers, tokenized Stocks and Stock memes
-- **Stock memes:** trending Solana tokens whose pool is paired with a tokenized stock (like SI / NVDAx) instead of SOL or USDC, from CoinGecko's megafilter `rwa_stock` quote preset, with Trending's risk filters except the $50K liquidity floor (stock memes are small pools; pools under $1K are still left out). Tokens that are themselves stocks or gold (xStocks, Ondo, Backpack Securities stocks, XAUt0) are left out using CoinGecko's tokenized asset categories and a price check against the stock they pair with
+- **Stock memes:** trending Solana tokens whose pool is paired with a tokenized stock (like SI / NVDAx) instead of SOL or USDC, from CoinGecko's megafilter `rwa_stock` quote preset, with the same risk filters as Trending; the $50K liquidity floor is part of the CoinGecko query, so the list fills with pools that pass it. Tokens that are themselves stocks or gold (xStocks, Ondo, Backpack Securities stocks, XAUt0) are left out using CoinGecko's tokenized asset categories and a price check against the stock they pair with
 - **Four reads per token:** Buy, Sell or Neutral on 15m, 1h, 4h and 1d, plus an overall read and its score
 - **Filter and sort:** show only Buy, Sell or Neutral, sort by conviction
 - **Clean lists:** wash-traded pools (volume far above liquidity), one-sided trading, honeypot flags and near-empty pools are filtered out
