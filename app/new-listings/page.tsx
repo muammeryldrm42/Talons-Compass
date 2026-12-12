@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { TokenLogo } from "@/components/TokenLogo";
-import { fmtPrice } from "@/lib/format";
 
 type St = "pass" | "warn" | "fail" | "unknown";
 interface Row {
@@ -101,7 +100,7 @@ export default function NewListingsPage() {
               <table className="grid">
                 <caption className="sr-only">New Solana listings on CoinGecko</caption>
                 <thead>
-                  <tr><th>Token</th><th>Listed</th><th className="hide-sm">Price</th><th className="hide-sm">24h</th><th className="hide-sm">Market cap</th><th className="hide-sm">Volume</th><th className="hide-sm">Safety</th><th>Read</th></tr>
+                  <tr><th>Token</th><th>Listed</th><th className="hide-sm">24h</th><th className="hide-sm">Market cap</th><th className="hide-sm">Volume</th><th className="hide-sm">Safety</th><th>Read</th></tr>
                 </thead>
                 <tbody>
                   {shown.map((r) => {
@@ -115,7 +114,6 @@ export default function NewListingsPage() {
                           </div>
                         </td>
                         <td className="faint">{ago(r.listedAt)}</td>
-                        <td className="num hide-sm">{r.price === null ? "-" : fmtPrice(r.price)}</td>
                         <td className={`num hide-sm ${(r.change24h ?? 0) >= 0 ? "up" : "down"}`}>{pct(r.change24h)}</td>
                         <td className="num hide-sm">{usd(r.marketCap)}</td>
                         <td className="num hide-sm">{usd(r.volume24h)}</td>

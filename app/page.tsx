@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Dir } from "@/lib/direction";
 import { Token, fmtUsd, fmtPrice, fmtPct } from "@/lib/format";
+import { CapValue } from "@/components/CapValue";
 import { Search } from "@/components/Search";
 import { StarButton } from "@/components/StarButton";
 import { TokenLogo } from "@/components/TokenLogo";
@@ -120,6 +121,8 @@ export default function DirectionPage() {
     view = [...view].sort((a, b) => key(b) - key(a));
   }
 
+  // Stocks and the most traded tokens read better by price; launches and movers by market cap
+  const showPrice = universe === "stocks" || universe === "top";
   return (
     <>
       <section className="hero">
@@ -175,7 +178,7 @@ export default function DirectionPage() {
             <thead>
               <tr>
                 <th>Token</th>
-                <th className="hide-sm">Price</th>
+                <th className="hide-sm">{showPrice ? "Price" : "Market cap"}</th>
                 <th>24h</th>
                 <th className="hide-sm">Liquidity</th>
                 {TFS.map((tf) => <th key={tf} className="hide-sm">{tf}</th>)}
@@ -196,7 +199,7 @@ export default function DirectionPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="hide-sm">{fmtPrice(t.priceUsd)}</td>
+                  <td className="hide-sm">{showPrice ? fmtPrice(t.priceUsd) : <CapValue t={t} />}</td>
                   <td className={t.change24h >= 0 ? "up" : "down"}>{fmtPct(t.change24h)}</td>
                   <td className="muted hide-sm">{fmtUsd(t.liquidity)}</td>
                   {TFS.map((tf) => <td key={tf} className="hide-sm"><TfCell row={row} tf={tf} /></td>)}

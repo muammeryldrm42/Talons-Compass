@@ -56,7 +56,7 @@ export async function badge(q: string, origin: string) {
   return {
     found: true as const, q,
     symbol, name: pool.name.split(" / ")[0] || symbol, mint: pool.mint, pool: pool.address, image: pool.image,
-    price: pool.priceUsd, change24h: pool.change24h, liquidity: pool.liquidity, risky: pool.risks.length > 0, risks: pool.risks,
+    price: pool.priceUsd, change24h: pool.change24h, liquidity: pool.liquidity, marketCap: pool.marketCap ?? null, fdv: pool.fdv ?? null, risky: pool.risks.length > 0, risks: pool.risks,
     read, summary,
     url: `${origin}/token/${pool.mint}`,
   };

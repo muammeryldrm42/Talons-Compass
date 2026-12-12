@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { PriceChart } from "@/components/PriceChart";
 import { TokenLogo } from "@/components/TokenLogo";
-import { fmtPrice, fmtPct } from "@/lib/format";
+import { fmtPct } from "@/lib/format";
+import { CapValue } from "@/components/CapValue";
 
 interface Badge {
   found: boolean; q: string; symbol: string; name: string; mint: string; pool: string; image: string | null;
-  price: number; change24h: number; liquidity: number; risky: boolean; risks: string[];
+  price: number; change24h: number; liquidity: number; marketCap?: number | null; fdv?: number | null; risky: boolean; risks: string[];
   read: { dir: string; strong: boolean; score: number; tf: Record<string, string | null> } | null; summary: string;
 }
 type Slot = { q: string; tf: string };
@@ -68,7 +69,7 @@ function Panel({ slot, index, tick, onChange, height }: { slot: Slot; index: num
             <TokenLogo src={b?.image ?? null} symbol={b?.symbol || slot.q} size={26} />
             <div className="mc-id">
               {b ? <Link href={`/token/${b.mint}`} className="tok tok-link">{b.symbol}</Link> : <b>{slot.q}</b>}
-              {b && <span className="num mc-px">{fmtPrice(b.price)} <span className={b.change24h >= 0 ? "up" : "down"}>{fmtPct(b.change24h)}</span></span>}
+              {b && <span className="num mc-px">MC <CapValue t={{ priceUsd: b.price, marketCap: b.marketCap, fdv: b.fdv }} /> <span className={b.change24h >= 0 ? "up" : "down"}>{fmtPct(b.change24h)}</span></span>}
             </div>
             <button className="btn mc-swap" onClick={() => { setText(""); setEditing(true); }} aria-label={`Change token in chart ${index + 1}`}>Change</button>
           </>

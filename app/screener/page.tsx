@@ -2,7 +2,8 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Token, fmtUsd, fmtPrice, fmtPct } from "@/lib/format";
+import { Token, fmtUsd, fmtPct } from "@/lib/format";
+import { CapValue } from "@/components/CapValue";
 import { NUM_FIELDS, CHECKS, SORTS, READS, DEFAULTS, PRESETS, Filters } from "@/lib/screener";
 import { StarButton } from "@/components/StarButton";
 import { TokenLogo } from "@/components/TokenLogo";
@@ -204,7 +205,7 @@ function Screener() {
             <thead>
               <tr>
                 <th>Token</th>
-                <th className="hide-sm">Price</th>
+                <th className="hide-sm">Market cap</th>
                 <th>24h</th>
                 <th className="hide-sm">Liquidity</th>
                 <th className="hide-sm">Volume</th>
@@ -229,7 +230,7 @@ function Screener() {
                         </div>
                       </div>
                     </td>
-                    <td className="hide-sm">{fmtPrice(t.priceUsd)}</td>
+                    <td className="hide-sm"><CapValue t={t} /></td>
                     <td className={t.change24h >= 0 ? "up" : "down"}>{fmtPct(t.change24h)}</td>
                     <td className="muted hide-sm">{fmtUsd(t.liquidity)}</td>
                     <td className="muted hide-sm">{fmtUsd(t.volume24h)}</td>

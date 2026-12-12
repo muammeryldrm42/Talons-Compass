@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { TokenLogo } from "@/components/TokenLogo";
 import { StarButton } from "@/components/StarButton";
-import { fmtUsd, fmtPrice, fmtPct } from "@/lib/format";
+import { fmtUsd, fmtPct } from "@/lib/format";
+import { CapValue } from "@/components/CapValue";
 
 type CheckState = "pass" | "warn" | "fail" | "unknown";
 interface Check { key: string; label: string; state: CheckState; note: string }
@@ -114,7 +115,7 @@ export default function FreshPage() {
                       <div className="tok-sub">{age(t.ageHours)}{t.gtScore !== null && <> · GT score {Math.round(t.gtScore)}</>}</div>
                     </div>
                     <div className="fr-px num">
-                      <b>{fmtPrice(t.priceUsd)}</b>
+                      <b><CapValue t={t} /></b>
                       <span className={t.change24h >= 0 ? "up" : "down"}>{fmtPct(t.change24h)}</span>
                     </div>
                     <StarButton mint={t.mint} pool={t.address} symbol={t.symbol} name={t.name} />

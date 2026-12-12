@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Token, WSOL, fmtUsd, fmtPrice, fmtPct } from "@/lib/format";
+import { Token, WSOL, fmtUsd, fmtPct } from "@/lib/format";
+import { CapValue } from "@/components/CapValue";
 import { SECTORS } from "@/lib/sectors";
 import { squarify, Rect, hexToRgb, mix, rgb, luminance } from "@/lib/treemap";
 import { CompassDial } from "@/components/Compass";
@@ -305,7 +306,7 @@ export default function MapPage() {
           <div className="map-tip" style={{ left: Math.min(hover.x + 14, W - 230), top: Math.min(hover.y + 14, H - 130) }}>
             <b>{hover.tile.t.symbol}</b> <span className="faint">{hover.tile.t.stockName || hover.tile.t.name}</span>
             <div>{hover.tile.r ? <span style={{ color: CALL[hover.tile.r.overall.dir].color, fontWeight: 600 }}>{hover.tile.r.overall.strong ? `Strong ${CALL[hover.tile.r.overall.dir].label.toLowerCase()}` : CALL[hover.tile.r.overall.dir].label} {hover.tile.r.overall.score >= 0 ? "+" : ""}{hover.tile.r.overall.score.toFixed(2)}</span> : <span className="faint">No read</span>}</div>
-            <div className="num">{fmtPrice(hover.tile.t.priceUsd)} <span className={hover.tile.t.change24h >= 0 ? "up" : "down"}>{fmtPct(hover.tile.t.change24h)}</span></div>
+            <div className="num">MC <CapValue t={hover.tile.t} /> <span className={hover.tile.t.change24h >= 0 ? "up" : "down"}>{fmtPct(hover.tile.t.change24h)}</span></div>
             <div className="faint num">Volume {fmtUsd(hover.tile.t.volume24h)}, liquidity {fmtUsd(hover.tile.t.liquidity)}</div>
           </div>
         )}

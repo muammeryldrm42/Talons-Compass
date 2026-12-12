@@ -3,6 +3,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Token, fmtUsd, fmtPrice, fmtPct } from "@/lib/format";
+import { CapValue } from "@/components/CapValue";
 import type { Trader } from "@/lib/smart";
 import { TokenLogo } from "@/components/TokenLogo";
 import { CALL, DirResult } from "@/components/Reads";
@@ -160,7 +161,7 @@ function Smart() {
             <TokenLogo src={token.image} symbol={token.symbol} size={36} />
             <div>
               <Link href={`/token/${token.mint}`} className="sm-sym">{token.symbol}</Link>
-              <div className="faint sm-sub">{fmtPrice(token.priceUsd)} <span className={token.change24h >= 0 ? "up" : "down"}>{fmtPct(token.change24h)}</span>{read && <> · Compass <b style={{ color: CALL[read.overall.dir].color }}>{callLabel(read)}</b></>}</div>
+              <div className="faint sm-sub">MC <CapValue t={token} /> <span className={token.change24h >= 0 ? "up" : "down"}>{fmtPct(token.change24h)}</span>{read && <> · Compass <b style={{ color: CALL[read.overall.dir].color }}>{callLabel(read)}</b></>}</div>
             </div>
           </div>
           {summary && summary.count > 0 && (

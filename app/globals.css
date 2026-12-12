@@ -1117,3 +1117,6 @@ a.br-chip:hover { border-color: var(--ink-3); }
   .tab { white-space: nowrap; padding: 6px 9px; }
   .chrome-btn { padding-left: 9px; padding-right: 9px; }
 }
+
+/* FDV tag next to a value shown instead of market cap */
+.cap-tag { font-size: 0.78em; font-weight: 500; }

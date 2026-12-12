@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { TokenLogo } from "@/components/TokenLogo";
-import { fmtPrice } from "@/lib/format";
 
 interface Row {
   id: string; symbol: string; name: string; mint: string; image: string | null; searchRank: number; marketCapRank: number | null;
@@ -92,10 +91,9 @@ export default function SearchedPage() {
                     <div className="tok-sub">{r.name}{r.marketCapRank ? ` · market cap #${r.marketCapRank}` : ""}</div>
                   </div>
                   <div className="ms-px num">
-                    <b>{r.price === null ? "-" : fmtPrice(r.price)}</b>
+                    <b>{usd(r.marketCap)}</b>
                     <span className={(r.change24h ?? 0) >= 0 ? "up" : "down"}>{pct(r.change24h)}</span>
                   </div>
-                  <div className="ms-mc num hide-sm"><span>Market cap</span><b>{usd(r.marketCap)}</b></div>
                   <div className="ms-read">
                     {rd === "loading" || rd === undefined ? <span className="faint loading">Reading</span>
                       : rd === "none" ? <span className="faint">No read yet</span>

@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Dir } from "@/lib/direction";
-import { Token, fmtUsd, fmtPrice, fmtPct } from "@/lib/format";
+import { Token, fmtUsd, fmtPct } from "@/lib/format";
+import { CapValue } from "@/components/CapValue";
 import { CompassDial } from "@/components/Compass";
 import { StarButton } from "@/components/StarButton";
 import { TokenLogo } from "@/components/TokenLogo";
@@ -107,7 +108,7 @@ export default function WatchlistPage() {
             <thead>
               <tr>
                 <th>Token</th>
-                <th className="hide-sm">Price</th>
+                <th className="hide-sm">Market cap</th>
                 <th>24h</th>
                 <th className="hide-sm">Liquidity</th>
                 {TFS.map((tf) => <th key={tf} className="hide-sm">{tf}</th>)}
@@ -131,7 +132,7 @@ export default function WatchlistPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="hide-sm">{t ? fmtPrice(t.priceUsd) : <span className="faint">-</span>}</td>
+                    <td className="hide-sm">{t ? <CapValue t={t} /> : <span className="faint">-</span>}</td>
                     <td className={t ? (t.change24h >= 0 ? "up" : "down") : ""}>{t ? fmtPct(t.change24h) : <span className="faint">-</span>}</td>
                     <td className="muted hide-sm">{t ? fmtUsd(t.liquidity) : "-"}</td>
                     {TFS.map((tf) => <td key={tf} className="hide-sm"><TfCell row={row} tf={tf} /></td>)}

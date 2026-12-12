@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { TokenLogo } from "@/components/TokenLogo";
-import { fmtPrice } from "@/lib/format";
 
 interface Row {
   id: string; symbol: string; name: string; image: string | null; mint: string; price: number; marketCap: number | null; rank: number | null;
@@ -114,7 +113,7 @@ export default function AthPage() {
               <table className="grid">
                 <caption className="sr-only">Distance from all-time high</caption>
                 <thead>
-                  <tr><th>Token</th><th className="hide-sm">Price</th><th>From high</th><th className="hide-sm">Back to high</th><th className="hide-sm">High set</th><th className="hide-sm">30d</th><th>Read</th></tr>
+                  <tr><th>Token</th><th className="hide-sm">Market cap</th><th>From high</th><th className="hide-sm">Back to high</th><th className="hide-sm">High set</th><th className="hide-sm">30d</th><th>Read</th></tr>
                 </thead>
                 <tbody>
                   {shown.map((r) => {
@@ -124,10 +123,10 @@ export default function AthPage() {
                         <td>
                           <div className="tok-cell">
                             <TokenLogo src={r.image} symbol={r.symbol} size={26} />
-                            <div><Link href={`/token/${r.mint}`} className="tok tok-link">{r.symbol}</Link><div className="tok-sub">{r.name} · {mcap(r.marketCap)}</div></div>
+                            <div><Link href={`/token/${r.mint}`} className="tok tok-link">{r.symbol}</Link><div className="tok-sub">{r.name}</div></div>
                           </div>
                         </td>
-                        <td className="num hide-sm">{fmtPrice(r.price)}</td>
+                        <td className="num hide-sm">{mcap(r.marketCap)}</td>
                         <td>
                           <div className="ath-cell num">
                             <span className={r.fromAth! >= NEAR_WITHIN ? "up" : r.fromAth! <= RECOVERY_BELOW ? "down" : ""}>{pct(r.fromAth)}</span>
