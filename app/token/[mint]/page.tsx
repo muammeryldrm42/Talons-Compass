@@ -11,6 +11,7 @@ import { StarButton } from "@/components/StarButton";
 import { TokenLogo } from "@/components/TokenLogo";
 import { DirResult, CALL, TfTabs, Breakdown } from "@/components/Reads";
 import { SafetyPanel } from "@/components/SafetyPanel";
+import { TokenLinks } from "@/components/TokenLinks";
 import { FuturesBox } from "@/components/FuturesBox";
 import { InsiderBox } from "@/components/InsiderBox";
 import { SupplyBox } from "@/components/SupplyBox";
@@ -118,6 +119,7 @@ export default function TokenPage({ params }: { params: { mint: string } }) {
                 <dd><button className="linkish" onClick={copyMint} title="Copy mint address">{copied ? "Copied" : short(mint)}</button></dd>
               </div>
               <div><dt>Pool</dt><dd title={token.address}>{short(token.address)}{token.dex ? ` on ${token.dex}` : ""}</dd></div>
+              <TokenLinks mint={mint} />
             </dl>
           </section>
 

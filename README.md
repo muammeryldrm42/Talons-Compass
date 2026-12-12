@@ -146,6 +146,7 @@ All four are taken from the live app, with live data.
 - **Flip prices on the chart:** solid lines where the read on that timeframe would change
 - **Support and resistance:** optional lines from prices where the chart turned at least twice (off by default)
 - **Safety panel:** GeckoTerminal score, mint and freeze authority, honeypot flag, holders, the 10 largest real wallets, developer holdings, official links
+- **Official links up top:** the token's website, X, Telegram and Discord from CoinGecko sit beside the mint and pool too
 - **Context lines:** check before buying link, holders and their trend, circulating supply and dilution, insider wallet activity and futures positioning, each shown only when there's real data
 - **Smart money and AI insights:** the most profitable wallets on the token, and CoinGecko's insights, news and guides for it
 - **Price or market cap:** the header shows market cap next to liquidity (FDV, labeled as such, when CoinGecko has no circulating supply), and the MC button switches the whole chart to market cap; a full screen button opens the chart over the whole screen

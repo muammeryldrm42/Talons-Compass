@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { loadTokenInfo } from "@/lib/tokenInfoClient";
 
 interface Info {
   available: boolean;
@@ -79,11 +80,10 @@ export function SafetyPanel({ mint, isStock }: { mint: string; isStock: boolean 
   useEffect(() => {
     let alive = true;
     setState("loading"); setInfo(null);
-    fetch(`/api/tokeninfo?mint=${mint}`)
-      .then(async (r) => {
-        const d = await r.json();
+    loadTokenInfo(mint)
+      .then(({ ok, data: d }) => {
         if (!alive) return;
-        if (!r.ok) { setState("error"); return; }
+        if (!ok) { setState("error"); return; }
         if (!d.available) { setState("none"); return; }
         setInfo(d); setState("ready");
       })
