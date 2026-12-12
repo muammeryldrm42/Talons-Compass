@@ -1,12 +1,12 @@
 import { cg, errorJson, topPoolForMint, tokenImages } from "@/lib/cg";
-import { dedupe, stockTokens, topVolumeTokens, resolveSymbol, trendingTokens, moverTokens } from "@/lib/universe";
+import { dedupe, stockTokens, stockMemeTokens, topVolumeTokens, resolveSymbol, trendingTokens, moverTokens } from "@/lib/universe";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 const ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
-// GET /api/universe?list=trending|top|gainers|losers|new|stocks
+// GET /api/universe?list=trending|top|gainers|losers|new|stocks|stockmemes
 // GET /api/universe?q=<name or symbol>
 // GET /api/universe?mint=<token mint>
 // GET /api/universe?resolve=<symbol or name>   best match, CoinGecko-listed tokens first
@@ -31,6 +31,7 @@ export async function GET(req: Request) {
     }
 
     if (list === "stocks") return Response.json({ tokens: await stockTokens(limit) });
+    if (list === "stockmemes") return Response.json(await stockMemeTokens(limit));
     if (list === "gainers" || list === "losers") return Response.json(await moverTokens(list, Math.min(limit, 15)));
 
     let raw: any[] = [];
@@ -48,7 +49,7 @@ export async function GET(req: Request) {
       raw = j?.data || [];
       imgs = tokenImages(j);
     } else {
-      return Response.json({ error: "Use list=trending|top|gainers|losers|new|stocks, q= or mint=" }, { status: 400 });
+      return Response.json({ error: "Use list=trending|top|gainers|losers|new|stocks|stockmemes, q= or mint=" }, { status: 400 });
     }
     // Search keeps risky pools (the token page warns about them) but drops empty ones
     const rows = dedupe(raw, imgs).filter((r) => r.liquidity >= 1000 || !q);

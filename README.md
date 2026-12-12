@@ -124,7 +124,8 @@ All four are taken from the live app, with live data.
 ## ✨ What's inside
 
 ### 🧭 Direction: every Solana token, four timeframes
-- **Five lists:** Trending, Top volume, Gainers, Losers and tokenized Stocks
+- **Six lists:** Trending, Top volume, Gainers, Losers, tokenized Stocks and Stock memes
+- **Stock memes:** trending Solana tokens whose pool is paired with a tokenized stock (like SI / NVDAx) instead of SOL or USDC, from CoinGecko's megafilter `rwa_stock` quote preset, with the same risk filters as Trending
 - **Four reads per token:** Buy, Sell or Neutral on 15m, 1h, 4h and 1d, plus an overall read and its score
 - **Filter and sort:** show only Buy, Sell or Neutral, sort by conviction
 - **Clean lists:** wash-traded pools (volume far above liquidity), one-sided trading, honeypot flags and near-empty pools are filtered out
@@ -422,7 +423,7 @@ All calls run on the server; the API key never reaches the browser. "Data by Coi
 | `wss://stream.coingecko.com/v1` (`OnchainNewToken`) | Live launches: new tokens and graduations as they happen |
 | `/onchain/networks/solana/pools/{pool}/liquidity_events` | Live launches: liquidity pulled out of a new pool |
 | `/onchain/networks/solana/new_pools` | Launchpads: launch pace from the newest pools on every DEX; Live launches: fallback when the stream can't be reached |
-| `/onchain/pools/megafilter` | Screener, Fresh and safe, Launchpads (each launchpad is its own DEX id) |
+| `/onchain/pools/megafilter` | Screener, Fresh and safe, Launchpads (each launchpad is its own DEX id), Stock memes (`quote_token_preset=rwa_stock`) |
 | `/onchain/networks/solana/tokens/{mint}/info` | Safety: GeckoTerminal score, authorities, honeypot flag, holders |
 | `/onchain/networks/solana/tokens/{mint}/top_holders` | The 10 largest real wallets |
 | `/onchain/networks/solana/tokens/{mint}/holders_chart` | Holder growth |
@@ -449,7 +450,7 @@ All calls run on the server; the API key never reaches the browser. "Data by Coi
 
 - **Onchain prices:** every price, candle and liquidity figure comes from Solana DEX pools (Raydium, Orca, Meteora, PumpSwap and others) through CoinGecko
 - **Launchpads:** Pump.fun, LetsBonk, StonkFun, Bags.fm, Meteora DBC and Moonshot read as their own DEXes
-- **Tokenized stocks:** SPL tokens, read on their Solana pools by mint
+- **Tokenized stocks:** SPL tokens, read on their Solana pools by mint; Stock memes lists the tokens whose liquidity is paired with them
 - **Solana RPC:** wallet balances (`getBalance`, `getTokenAccountsByOwner` for SPL Token and Token-2022) and stablecoin supply (`getTokenSupply`)
 - **Real holders:** pools and program vaults are recognised because their addresses sit off the ed25519 curve
 - **Jupiter:** trades run through the embedded Jupiter Plugin swap, routed across Solana DEXes and signed in the user's own wallet; Compass never holds funds and takes no fee

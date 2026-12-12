@@ -94,7 +94,7 @@ const ENDPOINTS: [string, string][] = [
   ["wss://stream.coingecko.com/v1 (OnchainNewToken)", "Live launches: new tokens and graduations as they happen"],
   ["/onchain/networks/solana/pools/{pool}/liquidity_events", "Live launches: liquidity pulled out of a new pool"],
   ["/onchain/networks/solana/new_pools", "Live launches: fallback when the stream can't be reached"],
-  ["/onchain/pools/megafilter", "Screener, Fresh and safe, and Launchpads (each launchpad is its own DEX id)"],
+  ["/onchain/pools/megafilter", "Screener, Fresh and safe, Launchpads (each launchpad is its own DEX id) and Stock memes (pools paired with a tokenized stock)"],
   ["/onchain/networks/solana/tokens/{mint}/info", "Safety: GeckoTerminal score, mint and freeze authority, honeypot flag, holders, links"],
   ["/onchain/networks/solana/tokens/{mint}/top_holders", "The 10 largest real wallets"],
   ["/onchain/networks/solana/tokens/multi/{mints}", "Wallet holdings, and launchpad survival with each token's top pools"],
@@ -221,7 +221,7 @@ export default function DocsPage() {
           <h2>What&apos;s inside</h2>
           <h3>Reads</h3>
           <ul>
-            <li><a href="/">Direction table</a>: trending, top volume, gainers, losers and tokenized stocks, each read on four timeframes.</li>
+            <li><a href="/">Direction table</a>: trending, top volume, gainers, losers, tokenized stocks and stock memes (trending tokens whose pool is paired with a tokenized stock, like SI / NVDAx, from CoinGecko&apos;s megafilter with the rwa_stock quote preset), each read on four timeframes.</li>
             <li>Token pages: chart with past signals, news markers and flip prices, plain-language summary, safety panel, smart money, news and a Jupiter swap.</li>
             <li>Flip prices: the prices at which the read would change, overall and on every timeframe.</li>
             <li><a href="/wallet">Wallet read</a>, <a href="/map">Solana map</a>, <a href="/sectors">Sectors</a>, <a href="/screener">Screener</a> and the <a href="/watchlist">Watchlist</a>.</li>

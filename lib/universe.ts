@@ -31,6 +31,21 @@ export async function trendingTokens(limit: number): Promise<{ tokens: PoolRow[]
   return { tokens: rows.slice(0, limit), filtered: all.length - rows.length };
 }
 
+// Stock memes: tokens whose pool is paired with a tokenized stock (SI / NVDAx) instead of SOL or USDC.
+// CoinGecko's megafilter keeps pools whose quote token is a stock (rwa_stock preset), ranked by
+// 24h trending like the Trending list, with the same risk and stablecoin filters
+const STOCK_SYMBOL = /^[A-Z0-9.]{1,6}x$/;
+export async function stockMemeTokens(limit: number): Promise<{ tokens: PoolRow[]; filtered: number }> {
+  const q = (page: number) => new URLSearchParams({ networks: "solana", quote_token_preset: "rwa_stock", sort: "h24_trending", include: "base_token", page: String(page) }).toString();
+  const pages = await Promise.all([1, 2, 3].map((n) => cg<any>(`/onchain/pools/megafilter?${q(n)}`, 120).catch((e) => (n === 1 ? Promise.reject(e) : null))));
+  const imgs = new Map<string, string>();
+  for (const p of pages) tokenImages(p).forEach((v, k) => imgs.set(k, v));
+  // A stock traded against another stock is a stock pair, not a meme
+  const all = dedupe(pages.flatMap((p) => p?.data || []), imgs).filter((r) => !STOCK_SYMBOL.test(r.symbol));
+  const rows = all.filter((r) => !r.risks.length && !isStable(r.symbol, r.mint));
+  return { tokens: rows.slice(0, limit), filtered: all.length - rows.length };
+}
+
 // Dollar-pegged yield tokens, staked SOL and LP index tokens follow other
 // assets, so a direction read on them says little about the sector.
 const WRAPPERS = new Set(["jlp", "inf", "hsol", "lst"]);

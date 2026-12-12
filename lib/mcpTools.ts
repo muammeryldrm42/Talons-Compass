@@ -1,5 +1,5 @@
 // Tool definitions of the Talons Compass MCP server (used by the server and the Docs page)
-export const LISTS = ["trending", "top", "gainers", "losers", "stocks"] as const;
+export const LISTS = ["trending", "top", "gainers", "losers", "stocks", "stockmemes"] as const;
 
 export const TOOLS = [
   {
@@ -13,7 +13,7 @@ export const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        list: { type: "string", enum: [...LISTS], description: "trending (24h trending pools), top (most traded CoinGecko-listed Solana tokens), gainers or losers (biggest 24h movers on Solana) or stocks (tokenized stocks, xStocks). Default trending." },
+        list: { type: "string", enum: [...LISTS], description: "trending (24h trending pools), top (most traded CoinGecko-listed Solana tokens), gainers or losers (biggest 24h movers on Solana) stocks (tokenized stocks, xStocks) or stockmemes (trending tokens whose pool is paired with a tokenized stock, like SI / NVDAx). Default trending." },
         direction: { type: "string", enum: ["buy", "sell", "any"], description: "Only Buy reads, only Sell reads, or both (default any)." },
         limit: { type: "number", description: "How many tokens to read, 1 to 15 (default 10)." },
       },
@@ -45,7 +45,7 @@ export const TOOLS = [
   },
   {
     name: "list_tokens",
-    description: "List the tokens in a Compass list without reading them: trending, top volume or tokenized stocks. Wash-traded and near-empty pools are already filtered out.",
+    description: "List the tokens in a Compass list without reading them: trending, top volume, movers, tokenized stocks or stock memes (tokens paired with a tokenized stock). Wash-traded and near-empty pools are already filtered out.",
     inputSchema: { type: "object", properties: { list: { type: "string", enum: [...LISTS] }, limit: { type: "number", description: "1 to 30, default 20." } }, required: ["list"], additionalProperties: false },
   },
   {

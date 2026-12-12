@@ -11,7 +11,7 @@ import { TokenLogo } from "@/components/TokenLogo";
 import { CompassDial } from "@/components/Compass";
 import { RowState, Filter, hasRead, TfCell, OverallCell } from "@/components/Reads";
 
-type Universe = "trending" | "top" | "gainers" | "losers" | "stocks";
+type Universe = "trending" | "top" | "gainers" | "losers" | "stocks" | "stockmemes";
 const TFS = ["15m", "1h", "4h", "1d"] as const;
 
 const UNIVERSES: { key: Universe; label: string; noun: string; hint: string }[] = [
@@ -20,6 +20,7 @@ const UNIVERSES: { key: Universe; label: string; noun: string; hint: string }[] 
   { key: "gainers", label: "Gainers", noun: "Today's biggest Solana gainers", hint: "The Solana coins up the most in 24 hours (CoinGecko top gainers and the Solana ecosystem category). Is the move still going? Each read says what the strategies see now." },
   { key: "losers", label: "Losers", noun: "Today's biggest Solana losers", hint: "The Solana coins down the most in 24 hours (CoinGecko top losers and the Solana ecosystem category). Is the drop still going? Each read says what the strategies see now." },
   { key: "stocks", label: "Stocks", noun: "Tokenized stocks on Solana", hint: "Tokenized stocks (xStocks) trading in Solana pools." },
+  { key: "stockmemes", label: "Stock memes", noun: "Trending stock meme tokens", hint: "Trending Solana tokens whose pool is paired with a tokenized stock (like SI / NVDAx) instead of SOL or USDC. Pools with fake volume or almost no liquidity are left out." },
 ];
 
 const CONCURRENCY = 4;
@@ -213,7 +214,7 @@ export default function DirectionPage() {
       ) : (
         !loadingList && !error && (
           <div className="sheet empty">
-            {universe === "stocks" ? "No tokenized stock pools on Solana right now. Try Trending, or add a token by name." : "This list is empty right now. Try another list or add a token by name."}
+            {universe === "stocks" ? "No tokenized stock pools on Solana right now. Try Trending, or add a token by name." : universe === "stockmemes" ? "No token paired with a tokenized stock is trending without risk flags right now. Try Trending, or add a token by name." : "This list is empty right now. Try another list or add a token by name."}
           </div>
         )
       )}
