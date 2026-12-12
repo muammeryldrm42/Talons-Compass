@@ -21,6 +21,8 @@ Every detail is explained further down this README; this table is a shortcut to 
 | What | Where |
 |---|---|
 | 🎬 The 3 minute demo video | [youtu.be/ytxFXsUabHs](https://youtu.be/ytxFXsUabHs) |
+| 📸 Screenshots | [Screenshots](#-screenshots) |
+| 🧪 Run it yourself | [Run it locally](#-run-it-locally) |
 | 🌐 The live app | [talons-compass.vercel.app](https://talons-compass.vercel.app) |
 | 📚 How every tool works | [Docs](https://talons-compass.vercel.app/docs) |
 | 🦎 Every CoinGecko endpoint used, and where | [Docs: data sources](https://talons-compass.vercel.app/docs#data) |
@@ -75,6 +77,16 @@ Every token page carries **Jupiter's own swap (Jupiter Plugin)** next to the cha
 - **Wallets:** connect Phantom, Solflare or Backpack, or paste any address; balances come straight from Solana RPC (`getBalance`, `getTokenAccountsByOwner` for SPL Token and Token-2022, which xStocks use), and connecting never signs anything
 - **Stablecoins:** supply on Solana read with `getTokenSupply`
 - **Tokenized stocks:** xStocks and other SPL stock tokens read on their Solana pools by mint
+
+## 📸 Screenshots
+
+| Direction: every token read on four timeframes | Token page: chart, read, market cap and a Jupiter swap |
+|---|---|
+| ![Direction list with Buy, Sell and Neutral reads on 15m, 1h, 4h and 1d](screenshots/direction.jpg) | ![JUP token page with the read, the candlestick chart and the Jupiter swap](screenshots/token.jpg) |
+| **Check before buying: safety, liquidity, price impact and smart money in one report** | **Live launches: new Solana tokens as they launch, checked for 15 minutes** |
+| ![Check before buying report for WIF with nine checks](screenshots/check.jpg) | ![Live launches stream with launchpad launches and graduations](screenshots/launches.jpg) |
+
+All four are taken from the live app, with live data.
 
 ## ⚡ Try it in one minute
 
@@ -483,6 +495,26 @@ extension/      the Chrome extension (Manifest V3)
 scripts/        backtest.ts, which writes data/backtest.json
 data/           backtest results shown on /docs
 ```
+
+---
+
+## 🧪 Run it locally
+
+You need Node.js 18.17 or newer and a CoinGecko API key. The Analyst plan or higher is needed for the onchain megafilter, top traders and holder data (the hackathon's complimentary Analyst key works).
+
+```bash
+git clone https://github.com/muammeryldrm42/talons-compass.git
+cd talons-compass
+npm install
+cp .env.example .env.local    # then put your key in COINGECKO_API_KEY
+npm run dev                   # opens on http://localhost:3000
+```
+
+- **Environment:** `COINGECKO_API_KEY` is required and stays on the server; it is never sent to the browser. `SOLANA_RPC_URL` is optional: the public Solana RPC is used when it is empty, and a free Helius or other RPC is more reliable for wallet reads.
+- **Production build:** `npm run build` then `npm start`.
+- **Backtest:** `npm run backtest` replays every strategy and rewrites `data/backtest.json`, which the Docs page shows.
+- **MCP server:** while the app runs, AI agents can connect to `http://localhost:3000/api/mcp`.
+- **Browser extension:** open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick the `extension/` folder. To point it at your local app, put `http://localhost:3000` in the Server field of its settings.
 
 ---
 

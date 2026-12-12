@@ -1126,3 +1126,5 @@ a.br-chip:hover { border-color: var(--ink-3); }
 .chart.chart-full { position: fixed; inset: 0; z-index: 1000; margin: 0; border: 0; border-radius: 0; display: flex; flex-direction: column; background: var(--surface); }
 .chart.chart-full .chart-body { flex: 1; height: auto; min-height: 0; }
 .chart:fullscreen { background: var(--surface); }
+.chart-tail { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; }
+.chart-compact .chart-tail .attr { display: none; }

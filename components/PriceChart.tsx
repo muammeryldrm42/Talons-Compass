@@ -354,6 +354,7 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
             News ({placed.groups.reduce((a, g) => a + g.items.length, 0)})
           </button>
         )}
+        <span className="chart-tail">
         <span className="attr">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a></span>
         <button className="btn chart-fs" onClick={toggleFull} aria-pressed={isFull} aria-label={isFull ? "Exit full screen" : "Full screen chart"} title={isFull ? "Exit full screen (Esc)" : "Full screen"}>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -362,6 +363,7 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
               : <><path d="M9.5 6.5 14 2" /><path d="M10.5 2H14v3.5" /><path d="M6.5 9.5 2 14" /><path d="M5.5 14H2v-3.5" /></>}
           </svg>
         </button>
+        </span>
       </div>
       <div className="chart-body" style={isFull ? undefined : { height }}>
         <div ref={box} className="chart-canvas" style={{ visibility: state === "ready" ? "visible" : "hidden" }} />
