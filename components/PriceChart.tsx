@@ -233,7 +233,8 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
       layout: { background: { type: ColorType.Solid, color: c.bg }, textColor: c.text, fontFamily: "IBM Plex Sans, sans-serif", fontSize: 12 },
       grid: { vertLines: { color: c.grid }, horzLines: { color: c.grid } },
       rightPriceScale: { borderColor: c.border },
-      timeScale: { borderColor: c.border, timeVisible: tf !== "1d", secondsVisible: false },
+      // fixLeftEdge: no empty space before the first candle, as on exchange charts
+      timeScale: { borderColor: c.border, timeVisible: tf !== "1d", secondsVisible: false, fixLeftEdge: true, rightOffset: 4 },
       crosshair: { vertLine: { color: c.brass, labelBackgroundColor: c.ink }, horzLine: { color: c.brass, labelBackgroundColor: c.ink } },
       autoSize: true,
     });
@@ -244,29 +245,50 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
       priceFormat: priceFormatFor(precision),
     });
     price.setData(candles.map((c) => ({ time: c.time as UTCTimestamp, open: c.open, high: c.high, low: c.low, close: c.close })));
+    // Candles keep to the area above the volume bars, so the two never overlap
+    price.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: 0.22 } });
     seriesRef.current = price;
-    const vol = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "" });
+    // Volume bars sit at the foot without a label or line of their own on the price axis
+    const vol = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "", lastValueVisible: false, priceLineVisible: false });
     vol.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     vol.setData(candles.map((c) => ({ time: c.time as UTCTimestamp, value: c.volume, color: c.close >= c.open ? "rgba(12,127,98,0.28)" : "rgba(192,53,72,0.28)" })));
-    chart.timeScale().fitContent();
+    chartRef.current = chart;
+    frameView();
     chart.subscribeCrosshairMove((param) => {
       const g = param.time !== undefined ? groupsRef.current.get(param.time as number) : undefined;
       if (!g || !param.point || !showNewsRef.current) { setTip(null); return; }
       setTip({ x: param.point.x, y: param.point.y, g });
     });
-    chartRef.current = chart;
     linesRef.current = [];
     applyMarkers();
     applyLevels();
     applyFlips();
   }
 
+  // Prices below zero only exist in the axis padding under a small-cap chart; they are left blank
   function priceFormatFor(precision: number) {
     const k = capRef.current;
     return asCapRef.current && k
-      ? { type: "custom" as const, formatter: (p: number) => fmtCap(p * k.factor), minMove: Math.pow(10, -precision) }
-      : { type: "price" as const, precision, minMove: Math.pow(10, -precision) };
+      ? { type: "custom" as const, formatter: (p: number) => (p < 0 ? "" : fmtCap(p * k.factor)), minMove: Math.pow(10, -precision) }
+      : { type: "custom" as const, formatter: (p: number) => (p < 0 ? "" : p.toFixed(precision)), minMove: Math.pow(10, -precision) };
   }
+
+  // The latest candles at a readable width, about one per 7 pixels, the way exchange charts open.
+  // A shorter history fills the whole width with wider candles, so there is never an empty side
+  function frameView() {
+    const chart = chartRef.current, d = dataRef.current, el = box.current;
+    if (!chart || !d?.length || !el) return;
+    const fit = Math.max(30, Math.round(el.clientWidth / 7));
+    chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, d.length - fit), to: d.length - 1 + 4 });
+  }
+
+  // Entering or leaving full screen changes the width: frame the latest candles again once the new size is in
+  useEffect(() => {
+    let a = 0, b = 0;
+    a = requestAnimationFrame(() => { b = requestAnimationFrame(() => frameView()); });
+    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isFull]);
 
   useEffect(() => {
     asCapRef.current = asCap && !!cap;
