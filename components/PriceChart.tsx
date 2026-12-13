@@ -232,8 +232,7 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
       layout: { background: { type: ColorType.Solid, color: c.bg }, textColor: c.text, fontFamily: "IBM Plex Sans, sans-serif", fontSize: 12 },
       grid: { vertLines: { color: c.grid }, horzLines: { color: c.grid } },
       rightPriceScale: { borderColor: c.border },
-      // fixLeftEdge: no empty space before the first candle, as on exchange charts
-      timeScale: { borderColor: c.border, timeVisible: tf !== "1d", secondsVisible: false, fixLeftEdge: true, rightOffset: 4 },
+      timeScale: { borderColor: c.border, timeVisible: tf !== "1d", secondsVisible: false, rightOffset: 4 },
       crosshair: { vertLine: { color: c.brass, labelBackgroundColor: c.ink }, horzLine: { color: c.brass, labelBackgroundColor: c.ink } },
       autoSize: true,
     });
