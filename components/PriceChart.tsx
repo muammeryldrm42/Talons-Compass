@@ -75,8 +75,8 @@ const fmtCap = (v: number) => {
 
 export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = false, flip = null, cap = null }: { pool: string; mint: string; tf: string; symbol: string; height?: number; compact?: boolean; flip?: ChartFlip | null; cap?: ChartCap | null }) {
   const [asCap, setAsCap] = useState(false);
-  // Full screen: the browser's own full screen where it is offered, otherwise the chart covers the window
-  // (iPhone Safari has no full screen for page elements). Esc or the same button leaves it.
+  // Full screen: the chart covers the browser tab (cover). The browser's own full screen is not used,
+  // so the address bar and tabs stay; `full` only follows it if the visitor turns it on themselves.
   const root = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
   const [cover, setCover] = useState(false);
@@ -93,12 +93,11 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
     window.addEventListener("keydown", esc);
     return () => { window.removeEventListener("keydown", esc); document.body.style.overflow = prev; };
   }, [cover]);
+  // Expanding fills the browser tab, the way exchange charts do: the browser's own bars and tabs stay,
+  // and the page underneath does not scroll. Esc or the same button brings the chart back
   const toggleFull = () => {
     if (full) { document.exitFullscreen?.().catch(() => {}); return; }
-    if (cover) { setCover(false); return; }
-    const el = root.current;
-    if (el && document.fullscreenEnabled && el.requestFullscreen) el.requestFullscreen().catch(() => setCover(true));
-    else setCover(true);
+    setCover((v) => !v);
   };
   const isFull = full || cover;
   const asCapRef = useRef(false);
@@ -378,7 +377,7 @@ export function PriceChart({ pool, mint, tf, symbol, height = 340, compact = fal
         )}
         <span className="chart-tail">
         <span className="attr">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">CoinGecko API</a></span>
-        <button className="btn chart-fs" onClick={toggleFull} aria-pressed={isFull} aria-label={isFull ? "Exit full screen" : "Full screen chart"} title={isFull ? "Exit full screen (Esc)" : "Full screen"}>
+        <button className="btn chart-fs" onClick={toggleFull} aria-pressed={isFull} aria-label={isFull ? "Shrink chart" : "Expand chart"} title={isFull ? "Shrink chart (Esc)" : "Expand chart"}>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
             {isFull
               ? <><path d="M6.5 9.5 2 14" /><path d="M2 10.5V14h3.5" /><path d="M9.5 6.5 14 2" /><path d="M14 5.5V2h-3.5" /></>
