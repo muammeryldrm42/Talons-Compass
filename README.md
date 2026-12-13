@@ -149,7 +149,7 @@ All four are taken from the live app, with live data.
 - **Official links up top:** the token's website, X, Telegram and Discord from CoinGecko sit beside the mint and pool too
 - **Context lines:** check before buying link, holders and their trend, circulating supply and dilution, insider wallet activity and futures positioning, each shown only when there's real data
 - **Smart money and AI insights:** the most profitable wallets on the token, and CoinGecko's insights, news and guides for it
-- **Price or market cap:** the header shows market cap next to liquidity (FDV, labeled as such, when CoinGecko has no circulating supply), and the MC button switches the whole chart to market cap; a full screen button opens the chart over the whole screen
+- **Price or market cap:** the header shows market cap next to liquidity (FDV, labeled as such, when CoinGecko has no circulating supply), and the MC button switches the whole chart to market cap; an expand button fills the browser tab with the chart, opening on the latest candles
 - **Trade in place with Jupiter:** Jupiter's own swap next to the chart, Buy and Sell tabs with the token preselected, signed in your wallet, with a Solscan link when it lands
 - **Star it:** one click adds it to your watchlist
 
@@ -349,7 +349,7 @@ Any MCP client (Claude, Cursor and others) can ask Compass directly. **15 read-o
 |---|---|
 | `get_token_read` | The full read for one token, with votes and strongest signals |
 | `scan_market` | Which tokens in a list have the strongest Buy or Sell read right now |
-| `list_tokens` | Trending, top volume or tokenized stocks, already cleaned |
+| `list_tokens` | Trending, top volume, movers, tokenized stocks or stock memes, already cleaned |
 | `search_tokens` | Find a token by symbol, name or mint |
 | `get_signal_history` | Where the read changed side over the last 120 candles |
 | `read_wallet` | A wallet's holdings, each read, and its overall read |
